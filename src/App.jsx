@@ -18,6 +18,10 @@ import EnvironmentalPanel from './components/EnvironmentalPanel'
 import DroneResponsePanel from './components/DroneResponsePanel'
 import DroneRouteLayer from './components/DroneRouteLayer'
 import TweaksPanel from './components/TweaksPanel'
+import GalileoSatelliteLayer from './components/GalileoSatelliteLayer'
+import GnssDroneLayer from './components/GnssDroneLayer'
+import SatelliteMonitor from './components/SatelliteMonitor'
+import ScenarioPanel from './components/ScenarioPanel'
 import { MoonIcon, SunIcon } from './constants/tokens'
 
 delete L.Icon.Default.prototype._getIconUrl
@@ -29,14 +33,17 @@ L.Icon.Default.mergeOptions({
 
 const DS_MOCK = 'mock'
 const DS_LIVE = 'live'
+
+const PASSKEYS = ['Galileo', 'GNSS', 'Copernicus', 'Sentinel', 'Drone', 'Waypoint', 'NDVI', 'HDOP']
+
 const MODES = [
-  { key: 'all',   label: 'All' },
-  { key: 'env',   label: '🌱 Environment' },
-  { key: 'drone', label: '🚁 Drones' },
+  { key: 'all',     label: '🌍 All' },
+  { key: 'env',     label: '🌱 Environment' },
+  { key: 'drone',   label: '🚁 Drones' },
+  { key: 'gnss',    label: '📡 GNSS' },
 ]
 
 export default function App() {
-  // Follow browser/system color scheme
   const prefersDark = typeof window !== 'undefined'
     ? window.matchMedia('(prefers-color-scheme: dark)').matches
     : true
@@ -51,10 +58,12 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [liveError, setLiveError] = useState(null)
   const [challengeMode, setChallengeMode] = useState('all')
+  const [selectedId, setSelectedId] = useState(null)
   const [tweaksDensity, setTweaksDensity] = useState('comfortable')
   const [tweaksGlass, setTweaksGlass] = useState(82)
   const [tweaksAnim, setTweaksAnim] = useState('normal')
-  const [selectedId, setSelectedId] = useState(null)
+  const [showScenarios, setShowScenarios] = useState(false)
+  const [showSatMonitor, setShowSatMonitor] = useState(false)
 
   const loadLiveData = useCallback(async () => {
     setLoading(true)
@@ -64,7 +73,6 @@ export default function App() {
       setLiveData(data)
       setLastUpdated(new Date().toLocaleTimeString())
       setLiveFailed(false)
-      // Fetch real environmental metrics for Africa events
       if (data.length > 0) {
         const coords = data.map(d => ({ id: d.id, lat: d.lat, lng: d.lng }))
         batchFetchEnvironmental(coords).then(envResults => {
@@ -87,17 +95,13 @@ export default function App() {
     }
   }, [])
 
-
   useEffect(() => {
     if (dataSource === DS_LIVE) loadLiveData()
     else setLiveFailed(false)
   }, [dataSource, loadLiveData])
 
-  // Live = real data only, Mock = curated sample
   const [liveFailed, setLiveFailed] = useState(false)
-  const activeData = dataSource === DS_LIVE
-    ? liveData
-    : mockData
+  const activeData = dataSource === DS_LIVE ? liveData : mockData
 
   const filteredData = useMemo(() => {
     return activeData.filter(d => {
@@ -117,8 +121,15 @@ export default function App() {
   }, [filteredData])
 
   const handleItemClick = (d) => {
-    setFlyTo({ ...d })
+    setFlyTo({ ...d, zoom: 8 })
     setSelectedId(d.id)
+  }
+
+  const handleActivateScenario = (scenario) => {
+    setFlyTo({ lat: scenario.lat, lng: scenario.lng, zoom: 9 })
+    setChallengeMode('drone')
+    setShowScenarios(false)
+    setShowSatMonitor(true)
   }
 
   const tileUrl = darkMode
@@ -127,23 +138,37 @@ export default function App() {
 
   const tokens = getThemeTokens(darkMode)
 
+  const isGnssMode = challengeMode === 'gnss' || challengeMode === 'all'
+  const isDroneMode = challengeMode === 'drone' || challengeMode === 'all'
+  const isEnvMode   = challengeMode === 'env'   || challengeMode === 'all'
+
   return (
     <div style={{ width:'100vw', height:'100vh', background: tokens.bg, position:'relative', overflow:'hidden' }}>
       <MapContainer
-        center={[8, 22]} zoom={3.5} minZoom={3} maxZoom={10}
+        center={[8, 22]} zoom={3.5} minZoom={3} maxZoom={12}
         maxBounds={[[-40, -25], [42, 60]]} maxBoundsViscosity={1.0}
         scrollWheelZoom={true}
         style={{ width:'100%', height:'100%' }} zoomControl={true}
       >
         <TileLayer
-          attribution='<a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://www.openstreetmap.org/copyright">OSM</a> · <a href="https://carto.com/">CARTO</a>'
+          attribution='<a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://www.gsc-europa.eu/">Galileo</a> · <a href="https://www.esa.int/">ESA Copernicus</a> · <a href="https://www.openstreetmap.org/copyright">OSM</a>'
           url={tileUrl} key={tileUrl}
         />
         <ScaleControl position="bottomleft" imperial={false} />
+
         {filteredData.map(d => <DisasterMarker key={d.id} data={d} selected={selectedId === d.id} />)}
-        {(challengeMode === 'drone' || challengeMode === 'all') && (
-          <DroneRouteLayer data={filteredData} t={tokens} />
+
+        {isGnssMode && (
+          <GalileoSatelliteLayer t={tokens} visible={true} />
         )}
+
+        {isDroneMode && (
+          <>
+            <DroneRouteLayer data={filteredData} t={tokens} />
+            <GnssDroneLayer data={filteredData} t={tokens} visible={true} />
+          </>
+        )}
+
         <MapController flyTo={flyTo} />
       </MapContainer>
 
@@ -161,6 +186,22 @@ export default function App() {
         dataSource={dataSource} eventCount={filteredData.length}
         challengeMode={challengeMode} onModeChange={setChallengeMode}
         modes={MODES}
+        extraActions={
+          <div style={{ display:'flex', gap:4 }}>
+            <button onClick={() => setShowScenarios(v => !v)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+              background: showScenarios ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showScenarios ? 'rgba(59,130,246,0.3)' : tokens.border),
+              color: tokens.primary,
+            }}>🎯 Scenarios</button>
+            <button onClick={() => setShowSatMonitor(v => !v)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+              background: showSatMonitor ? 'rgba(139,92,246,0.2)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showSatMonitor ? 'rgba(139,92,246,0.3)' : tokens.border),
+              color: tokens.primary,
+            }}>🛰 Satellite</button>
+          </div>
+        }
       />
 
       <Sidebar
@@ -170,27 +211,53 @@ export default function App() {
         t={tokens} dataSource={dataSource} loading={loading}
       />
 
-      {(challengeMode === 'env' || challengeMode === 'all') && (
-        <EnvironmentalPanel data={filteredData} t={tokens} style={challengeMode === 'all' ? { bottom: 300 } : undefined} />
-      )}
-      {(challengeMode === 'drone' || challengeMode === 'all') && (
-        <DroneResponsePanel data={filteredData} t={tokens} onClose={() => setChallengeMode('env')} />
+      {isEnvMode && (
+        <EnvironmentalPanel data={filteredData} t={tokens}
+          style={challengeMode === 'all' ? { bottom: 300 } : undefined}
+        />
       )}
 
-<StatsBar data={filteredData} t={tokens} dataSource={dataSource} />
+      {isDroneMode && (
+        <DroneResponsePanel data={filteredData} t={tokens}
+          onClose={() => setChallengeMode('env')}
+        />
+      )}
+
+      {showSatMonitor && (
+        <SatelliteMonitor data={filteredData} t={tokens} />
+      )}
+
+      {showScenarios && (
+        <ScenarioPanel t={tokens} onActivateScenario={handleActivateScenario} />
+      )}
+
+      <StatsBar data={filteredData} t={tokens} dataSource={dataSource} />
       <Legend t={tokens} />
+
+      <TweaksPanel
+        density={tweaksDensity} onDensityChange={setTweaksDensity}
+        glass={tweaksGlass} onGlassChange={setTweaksGlass}
+        anim={tweaksAnim} onAnimChange={setTweaksAnim} t={tokens}
+      />
 
       <style>{`
         @keyframes ripple-expand {
           0%   { transform: scale(0.5); opacity: 0.6; }
           100% { transform: scale(2.5); opacity: 0; }
         }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .leaflet-popup-content-wrapper { border-radius: 10px !important; box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important; }
         .leaflet-popup-tip { box-shadow: none !important; }
         ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: ${tokens.scrollBg}; border-radius: 999px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Satellite orbit animation class */
+        .sat-pulse { animation: satPulse 2s ease-in-out infinite; }
+        @keyframes satPulse {
+          0%, 100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+          50%      { opacity: 1; transform: translate(-50%,-50%) scale(1.2); }
+        }
       `}</style>
     </div>
   )
