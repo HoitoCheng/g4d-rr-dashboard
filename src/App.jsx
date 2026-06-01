@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { MapContainer, TileLayer, ScaleControl } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -17,14 +17,13 @@ import DataSourceBadge from './components/DataSourceBadge'
 import EnvironmentalPanel from './components/EnvironmentalPanel'
 import DroneResponsePanel from './components/DroneResponsePanel'
 import DroneRouteLayer from './components/DroneRouteLayer'
-import TweaksPanel from './components/TweaksPanel'
-import GalileoSatelliteLayer from './components/GalileoSatelliteLayer'
 import GnssDroneLayer from './components/GnssDroneLayer'
-import SatelliteMonitor from './components/SatelliteMonitor'
-import ScenarioPanel from './components/ScenarioPanel'
+import TweaksPanel from './components/TweaksPanel'
+import GnssStationLayer from './components/GnssStationLayer'
+import GnssTimeSeriesPanel from './components/GnssTimeSeriesPanel'
+import EarlyWarningPanel from './components/EarlyWarningPanel'
 import SarGalileoPanel from './components/SarGalileoPanel'
-import GnssDeformationLayer from './components/GnssDeformationLayer'
-import { MoonIcon, SunIcon, RadarIcon, TargetIcon, GlobeIcon } from './constants/tokens'
+import { MoonIcon, SunIcon, AlertIcon, GpsIcon, TargetIcon, GlobeIcon, RadarIcon } from './constants/tokens'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -38,9 +37,9 @@ const DS_LIVE = 'live'
 
 const MODES = [
   { key: 'all',     label: 'Overview' },
-  { key: 'env',     label: 'Environment' },
-  { key: 'drone',   label: 'Drones' },
   { key: 'gnss',    label: 'GNSS' },
+  { key: 'drone',   label: 'Drones' },
+  { key: 'env',     label: 'Environment' },
 ]
 
 export default function App() {
@@ -62,8 +61,8 @@ export default function App() {
   const [tweaksDensity, setTweaksDensity] = useState('comfortable')
   const [tweaksGlass, setTweaksGlass] = useState(82)
   const [tweaksAnim, setTweaksAnim] = useState('normal')
-  const [showScenarios, setShowScenarios] = useState(false)
-  const [showSatMonitor, setShowSatMonitor] = useState(false)
+  const [showTimeSeries, setShowTimeSeries] = useState(false)
+  const [showEarlyWarning, setShowEarlyWarning] = useState(false)
   const [showSarPanel, setShowSarPanel] = useState(false)
 
   const loadLiveData = useCallback(async () => {
@@ -80,10 +79,7 @@ export default function App() {
           if (envResults.length > 0) {
             const envMap = {}
             envResults.forEach(r => { envMap[r.id] = r.env })
-            setLiveData(prev => prev.map(d => ({
-              ...d,
-              ...(envMap[d.id] || {}),
-            })))
+            setLiveData(prev => prev.map(d => ({ ...d, ...(envMap[d.id] || {}) })))
           }
         }).catch(() => {})
       }
@@ -126,12 +122,6 @@ export default function App() {
     setSelectedId(d.id)
   }
 
-  const handleActivateScenario = (scenario) => {
-    setFlyTo({ lat: scenario.lat, lng: scenario.lng, zoom: 9 })
-    setChallengeMode('drone')
-    setShowScenarios(false)
-  }
-
   const tileUrl = darkMode
     ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
     : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
@@ -151,25 +141,22 @@ export default function App() {
         style={{ width:'100%', height:'100%' }} zoomControl={true}
       >
         <TileLayer
-          attribution='<a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://www.gsc-europa.eu/">Galileo</a> · <a href="https://www.esa.int/">ESA Copernicus</a> · <a href="https://www.openstreetmap.org/copyright">OSM</a>'
+          attribution='GNSS: <a href="https://afref.org/">AFREF</a> · <a href="https://www.gsc-europa.eu/">Galileo</a> · <a href="https://www.igs.org/">IGS</a> · Disasters: <a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://www.openstreetmap.org/copyright">OSM</a>'
           url={tileUrl} key={tileUrl}
         />
         <ScaleControl position="bottomleft" imperial={false} />
 
         {filteredData.map(d => <DisasterMarker key={d.id} data={d} selected={selectedId === d.id} />)}
 
-        {isGnssMode && (
-          <>
-            <GalileoSatelliteLayer t={tokens} visible={true} />
-            <GnssDeformationLayer t={tokens} visible={true} />
-          </>
-        )}
-
         {isDroneMode && (
           <>
             <DroneRouteLayer data={filteredData} t={tokens} />
             <GnssDroneLayer data={filteredData} t={tokens} visible={true} />
           </>
+        )}
+
+        {isGnssMode && (
+          <GnssStationLayer t={tokens} visible={true} />
         )}
 
         <MapController flyTo={flyTo} />
@@ -191,34 +178,28 @@ export default function App() {
         modes={MODES}
         extraActions={
           <div style={{ display:'flex', gap:3 }}>
+            <button onClick={() => setShowEarlyWarning(v => !v)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+              display:'flex', alignItems:'center', gap:3,
+              background: showEarlyWarning ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showEarlyWarning ? 'rgba(239,68,68,0.25)' : tokens.border),
+              color: showEarlyWarning ? '#EF4444' : tokens.primary,
+              fontWeight: showEarlyWarning ? 600 : 400,
+            }}><AlertIcon size={10} /> Early Warning</button>
+            <button onClick={() => setShowTimeSeries(v => !v)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+              display:'flex', alignItems:'center', gap:3,
+              background: showTimeSeries ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showTimeSeries ? 'rgba(59,130,246,0.25)' : tokens.border),
+              color: tokens.primary,
+            }}><GpsIcon size={10} /> Time Series</button>
             <button onClick={() => setShowSarPanel(v => !v)} style={{
               padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
               display:'flex', alignItems:'center', gap:3,
               background: showSarPanel ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
               border: '1px solid ' + (showSarPanel ? 'rgba(239,68,68,0.25)' : tokens.border),
-              color: showSarPanel ? '#EF4444' : tokens.primary,
-              fontWeight: showSarPanel ? 600 : 400,
-            }}>
-              <RadarIcon size={10} /> SAR
-            </button>
-            <button onClick={() => setShowScenarios(v => !v)} style={{
-              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
-              display:'flex', alignItems:'center', gap:3,
-              background: showScenarios ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showScenarios ? 'rgba(59,130,246,0.25)' : tokens.border),
               color: tokens.primary,
-            }}>
-              <TargetIcon size={10} /> Scenarios
-            </button>
-            <button onClick={() => setShowSatMonitor(v => !v)} style={{
-              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
-              display:'flex', alignItems:'center', gap:3,
-              background: showSatMonitor ? 'rgba(139,92,246,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showSatMonitor ? 'rgba(139,92,246,0.25)' : tokens.border),
-              color: tokens.primary,
-            }}>
-              <GlobeIcon size={10} /> Monitor
-            </button>
+            }}><RadarIcon size={10} /> SAR</button>
           </div>
         }
       />
@@ -242,16 +223,16 @@ export default function App() {
         />
       )}
 
+      {showEarlyWarning && (
+        <EarlyWarningPanel t={tokens} onClose={() => setShowEarlyWarning(false)} />
+      )}
+
+      {showTimeSeries && (
+        <GnssTimeSeriesPanel t={tokens} onClose={() => setShowTimeSeries(false)} />
+      )}
+
       {showSarPanel && (
         <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)} />
-      )}
-
-      {showSatMonitor && (
-        <SatelliteMonitor data={filteredData} t={tokens} />
-      )}
-
-      {showScenarios && (
-        <ScenarioPanel t={tokens} onActivateScenario={handleActivateScenario} />
       )}
 
       <StatsBar data={filteredData} t={tokens} dataSource={dataSource} />
