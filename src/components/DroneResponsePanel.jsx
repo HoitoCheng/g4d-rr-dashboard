@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { DroneIcon, TargetIcon, GpsIcon, AlertIcon } from '../constants/tokens'
 
 const DRONE_HUBS = [
   { name: 'Nairobi Hub',     lat: -1.2921, lng: 36.8219, region: 'East Africa',       drones: 12 },
@@ -44,18 +45,11 @@ export default function DroneResponsePanel({ data, t, onClose }) {
     const deployments = data.map((d, i) => {
       const { hub, distance } = findNearestHub(d.lat, d.lng)
       const priority = d.riskLevel === 'High' ? Math.min(i % 5 + 1, 4)
-        : d.riskLevel === 'Medium' ? (i % 3 + 4)
-        : (i % 3 + 6)
-      const hasLanding = d.type !== 'Flood' || d.riskLevel !== 'High'
+        : d.riskLevel === 'Medium' ? (i % 3 + 4) : (i % 3 + 6)
       return {
-        ...d,
-        nearestHub: hub.name,
-        hubRegion: hub.region,
-        distance,
-        flightTime: flightTime(distance),
-        priority,
-        priorityInfo: priorityLabel(priority),
-        hasLandingZone: hasLanding,
+        ...d, nearestHub: hub.name, hubRegion: hub.region,
+        distance, flightTime: flightTime(distance),
+        priority, priorityInfo: priorityLabel(priority),
       }
     })
     const sorted = [...deployments].sort((a, b) => a.priority - b.priority)
@@ -74,18 +68,18 @@ export default function DroneResponsePanel({ data, t, onClose }) {
       fontSize: 10, lineHeight: 1.6,
       maxHeight: 240, overflowY: 'auto',
     }}>
-      <div style={{ fontWeight: 600, color: t.primary, fontSize: 10, marginBottom: 6, display:'flex', justifyContent:'space-between' }}>
-        <span>🚁 Drone Response Plan</span>
-          {onClose && (
-            <button onClick={onClose} style={{
-              background:'transparent',border:'none',cursor:'pointer',
-              color: t.muted, fontSize: 13, padding: '0 0 0 4px',
-              lineHeight: 1,
-            }}>✕</button>
-          )}
-        <span style={{ color: t.muted, fontSize: 9, fontWeight: 400 }}>
-          {droneData.highPriorityCount} urgent
-        </span>
+      <div style={{ fontWeight: 600, color: t.primary, fontSize: 10, marginBottom: 6, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:3 }}>
+          <DroneIcon size={12} />
+          <span>Drone Response Plan</span>
+        </div>
+        <div style={{ display:'flex', alignItems:'center', gap:4 }}>
+          <span style={{ color: t.muted, fontSize: 9, fontWeight: 400, display:'flex', alignItems:'center', gap:2 }}>
+            <AlertIcon size={9} />
+            {droneData.highPriorityCount} urgent
+          </span>
+          {onClose && <button onClick={onClose} style={{ background:'transparent',border:'none',cursor:'pointer', color: t.muted, fontSize: 13, padding: '0 0 0 4px', lineHeight: 1 }}>✕</button>}
+        </div>
       </div>
 
       <div style={{ display:'flex', gap: 8, marginBottom: 6, fontSize: 9 }}>
@@ -94,7 +88,8 @@ export default function DroneResponsePanel({ data, t, onClose }) {
       </div>
 
       <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 5 }}>
-        <div style={{ color: t.secondary, fontWeight: 500, fontSize: 9, marginBottom: 4 }}>
+        <div style={{ color: t.secondary, fontWeight: 500, fontSize: 9, marginBottom: 4, display:'flex', alignItems:'center', gap:3 }}>
+          <TargetIcon size={9} />
           Deployment Priority
         </div>
         {droneData.sorted.slice(0, 8).map(d => (
@@ -108,7 +103,7 @@ export default function DroneResponsePanel({ data, t, onClose }) {
             </div>
             <span style={{ color: t.muted, fontSize:8, flexShrink:0 }}>{d.distance}km</span>
             <span style={{ color: t.muted, fontSize:8, flexShrink:0 }}>{d.flightTime}</span>
-            <span style={{ fontSize:7, fontWeight:600, padding:'1px 4px', borderRadius:3, background:`${d.priorityInfo.color}18`, color: d.priorityInfo.color, flexShrink:0 }}>
+            <span style={{ fontSize:7, fontWeight:600, padding:'1px 4px', borderRadius:3, background:`${d.priorityInfo.color}15`, color: d.priorityInfo.color, flexShrink:0 }}>
               {d.priorityInfo.label}
             </span>
           </div>

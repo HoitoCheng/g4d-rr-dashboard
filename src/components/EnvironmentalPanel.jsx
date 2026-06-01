@@ -69,7 +69,7 @@ export default function EnvironmentalPanel({ data, t, style: extStyle }) {
         style={{ cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'space-between' }}
       >
         <div style={{ fontWeight: 600, color: t.primary, fontSize: 10 }}>
-          🌱 Env. Health Index
+          Environment Health Index
         </div>
         <span style={{ color: t.muted, fontSize: 9 }}>{collapsed ? '▸' : '▾'}</span>
       </div>

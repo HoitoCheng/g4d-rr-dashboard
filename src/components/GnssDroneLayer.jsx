@@ -49,7 +49,7 @@ export default function GnssDroneLayer({ data, t, visible }) {
         >
           <Tooltip permanent direction="top" offset={[0, -10]}>
             <div style={{ fontSize:9, fontWeight:700, whiteSpace:'nowrap' }}>
-              🚁 {hub.name}
+               {hub.name}
             </div>
           </Tooltip>
           <Popup>

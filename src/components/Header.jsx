@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { SatelliteIcon } from '../constants/tokens'
+import { SatelliteIcon, MODE_ICONS } from '../constants/tokens'
 
 const riskLabels = ['High', 'Medium', 'Low']
 const riskColors = {
@@ -15,7 +15,7 @@ function RealTimeClock() {
     return () => clearInterval(id)
   }, [])
   return (
-    <span style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+    <span style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', letterSpacing:'0.02em' }}>
       {time.toLocaleDateString('en-US', { month:'short', day:'numeric' })}
       {' '}
       {time.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false })}
@@ -35,39 +35,36 @@ export default function Header({ stats, t, onToggle, MoonIcon, SunIcon, dataSour
     }}>
       <div style={{ fontWeight:700, fontSize:13, color: t.primary, display:'flex', alignItems:'center', gap:6 }}>
         <SatelliteIcon />
-        G4D-RR
-        <span style={{ fontSize:8, fontWeight:400, opacity:0.5, display:'none', display:'inline' }}>
-          GNSS Disaster Risk Reduction
-        </span>
+        <span>G4D-RR</span>
       </div>
 
-      {/* Challenge modes */}
-      <div style={{ display:'flex', gap:3 }}>
+      {/* Mode buttons */}
+      <div style={{ display:'flex', gap:2 }}>
         {modes.map(m => {
           const active = m.key === challengeMode
+          const ModeIcon = MODE_ICONS[m.key]
           return (
             <button key={m.key} onClick={() => onModeChange(m.key)} style={{
-              padding:'3px 8px', borderRadius:5,
+              padding:'3px 8px', borderRadius:5, display:'flex', alignItems:'center', gap:4,
               border: active ? `1px solid ${t.border}` : '1px solid transparent',
               background: active ? (t.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)') : 'transparent',
               color: active ? t.primary : t.muted,
               cursor:'pointer', fontSize:10, fontWeight: active ? 600 : 400,
               transition:'all 0.12s',
             }}>
+              {ModeIcon && <ModeIcon />}
               {m.label}
             </button>
           )
         })}
       </div>
 
-      {/* Extra action buttons */}
       {extraActions}
 
       <div style={{ flex:1 }} />
 
       <RealTimeClock />
 
-      {/* Risk stats */}
       {riskLabels.map(r => (
         <div key={r} style={{ display:'flex', alignItems:'center', gap:3 }}>
           <div style={{ width:6, height:6, borderRadius:'50%', background: riskColors[r].dot, opacity:0.7 }} />

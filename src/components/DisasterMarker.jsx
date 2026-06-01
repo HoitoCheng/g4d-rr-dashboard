@@ -76,7 +76,7 @@ function DisasterMarker({ data, selected }) {
 
             {/* Drone info */}
             <div style={{ borderTop:'1px solid #E2E8F0', paddingTop:6, marginTop:6 }}>
-              <div style={{ fontSize:9, fontWeight:600, color:'#64748B', marginBottom:3 }}>🚁 Drone Response</div>
+              <div style={{ fontSize:9, fontWeight:600, color:'#64748B', marginBottom:3 }}>Drone Response</div>
               <div style={{ fontSize:10 }}>
                 <span style={{ color:'#94A3B8' }}>{hub.name}</span>
                 <span style={{ color:'#94A3B8' }}> · {distance}km</span>
@@ -88,7 +88,7 @@ function DisasterMarker({ data, selected }) {
             {/* Environmental metrics */}
             {hasEnv && (
               <div style={{ borderTop:'1px solid #E2E8F0', paddingTop:6, marginTop:6 }}>
-                <div style={{ fontSize:9, fontWeight:600, color:'#64748B', marginBottom:4 }}>🌱 Environmental Metrics</div>
+                <div style={{ fontSize:9, fontWeight:600, color:'#64748B', marginBottom:4 }}>Environmental Metrics</div>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2px 12px', fontSize:10 }}>
                   <span style={{ color:'#94A3B8' }}>Health Index</span><span style={{ fontWeight:600, color: envColor(data.envIndex) }}>{data.envIndex}/100</span>
                   <span style={{ color:'#94A3B8' }}>NDVI</span><span style={{ fontWeight:600, color: envColor(data.ndvi * 100) }}>{data.ndvi?.toFixed(2)}</span>

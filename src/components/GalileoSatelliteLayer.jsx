@@ -81,7 +81,7 @@ export default function GalileoSatelliteLayer({ t, visible }) {
           <Popup>
             <div style={{ minWidth:160, fontFamily:'system-ui,sans-serif' }}>
               <div style={{ fontWeight:700, fontSize:13, color: PLANE_COLORS[sat.plane - 1], marginBottom:4 }}>
-                🛰 {sat.name}
+                SV {sat.name}
               </div>
               <div style={{ fontSize:11, color:'#666', lineHeight:1.6 }}>
                 <div>PRN: {sat.prn}</div>

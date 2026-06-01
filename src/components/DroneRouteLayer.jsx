@@ -28,7 +28,7 @@ export default function DroneRouteLayer({ data, t }) {
         <Marker key={h.name} position={[h.lat, h.lng]} icon={hubIcon}>
           <Popup>
             <div style={{ fontFamily:'-apple-system,BlinkMacSystemFont,Inter,sans-serif', minWidth:160 }}>
-              <div style={{ fontSize:13, fontWeight:700, color:'#0F172A' }}>🚁 {h.name}</div>
+              <div style={{ fontSize:13, fontWeight:700, color:'#0F172A' }}> {h.name}</div>
               <div style={{ fontSize:10, color:'#64748B' }}>{h.region}</div>
               <div style={{ borderTop:'1px solid #E2E8F0', paddingTop:4, marginTop:4, fontSize:10, color:'#94A3B8' }}>
                 Active drones: <strong style={{ color:'#0F172A' }}>{h.drones}</strong><br />

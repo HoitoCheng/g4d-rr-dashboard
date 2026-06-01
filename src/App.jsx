@@ -24,7 +24,7 @@ import SatelliteMonitor from './components/SatelliteMonitor'
 import ScenarioPanel from './components/ScenarioPanel'
 import SarGalileoPanel from './components/SarGalileoPanel'
 import GnssDeformationLayer from './components/GnssDeformationLayer'
-import { MoonIcon, SunIcon } from './constants/tokens'
+import { MoonIcon, SunIcon, RadarIcon, TargetIcon, GlobeIcon } from './constants/tokens'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -37,10 +37,10 @@ const DS_MOCK = 'mock'
 const DS_LIVE = 'live'
 
 const MODES = [
-  { key: 'all',     label: '🌍 All' },
-  { key: 'env',     label: '🌱 Environment' },
-  { key: 'drone',   label: '🚁 Drones' },
-  { key: 'gnss',    label: '📡 GNSS' },
+  { key: 'all',     label: 'Overview' },
+  { key: 'env',     label: 'Environment' },
+  { key: 'drone',   label: 'Drones' },
+  { key: 'gnss',    label: 'GNSS' },
 ]
 
 export default function App() {
@@ -190,26 +190,35 @@ export default function App() {
         challengeMode={challengeMode} onModeChange={setChallengeMode}
         modes={MODES}
         extraActions={
-          <div style={{ display:'flex', gap:4 }}>
+          <div style={{ display:'flex', gap:3 }}>
             <button onClick={() => setShowSarPanel(v => !v)} style={{
               padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
-              background: showSarPanel ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showSarPanel ? 'rgba(239,68,68,0.3)' : tokens.border),
+              display:'flex', alignItems:'center', gap:3,
+              background: showSarPanel ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showSarPanel ? 'rgba(239,68,68,0.25)' : tokens.border),
               color: showSarPanel ? '#EF4444' : tokens.primary,
               fontWeight: showSarPanel ? 600 : 400,
-            }}>🆘 SAR</button>
+            }}>
+              <RadarIcon size={10} /> SAR
+            </button>
             <button onClick={() => setShowScenarios(v => !v)} style={{
               padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
-              background: showScenarios ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showScenarios ? 'rgba(59,130,246,0.3)' : tokens.border),
+              display:'flex', alignItems:'center', gap:3,
+              background: showScenarios ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showScenarios ? 'rgba(59,130,246,0.25)' : tokens.border),
               color: tokens.primary,
-            }}>🎯 Scenarios</button>
+            }}>
+              <TargetIcon size={10} /> Scenarios
+            </button>
             <button onClick={() => setShowSatMonitor(v => !v)} style={{
               padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
-              background: showSatMonitor ? 'rgba(139,92,246,0.2)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showSatMonitor ? 'rgba(139,92,246,0.3)' : tokens.border),
+              display:'flex', alignItems:'center', gap:3,
+              background: showSatMonitor ? 'rgba(139,92,246,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showSatMonitor ? 'rgba(139,92,246,0.25)' : tokens.border),
               color: tokens.primary,
-            }}>🛰 Monitor</button>
+            }}>
+              <GlobeIcon size={10} /> Monitor
+            </button>
           </div>
         }
       />
