@@ -22,6 +22,8 @@ import GalileoSatelliteLayer from './components/GalileoSatelliteLayer'
 import GnssDroneLayer from './components/GnssDroneLayer'
 import SatelliteMonitor from './components/SatelliteMonitor'
 import ScenarioPanel from './components/ScenarioPanel'
+import SarGalileoPanel from './components/SarGalileoPanel'
+import GnssDeformationLayer from './components/GnssDeformationLayer'
 import { MoonIcon, SunIcon } from './constants/tokens'
 
 delete L.Icon.Default.prototype._getIconUrl
@@ -33,8 +35,6 @@ L.Icon.Default.mergeOptions({
 
 const DS_MOCK = 'mock'
 const DS_LIVE = 'live'
-
-const PASSKEYS = ['Galileo', 'GNSS', 'Copernicus', 'Sentinel', 'Drone', 'Waypoint', 'NDVI', 'HDOP']
 
 const MODES = [
   { key: 'all',     label: '🌍 All' },
@@ -64,6 +64,7 @@ export default function App() {
   const [tweaksAnim, setTweaksAnim] = useState('normal')
   const [showScenarios, setShowScenarios] = useState(false)
   const [showSatMonitor, setShowSatMonitor] = useState(false)
+  const [showSarPanel, setShowSarPanel] = useState(false)
 
   const loadLiveData = useCallback(async () => {
     setLoading(true)
@@ -129,7 +130,6 @@ export default function App() {
     setFlyTo({ lat: scenario.lat, lng: scenario.lng, zoom: 9 })
     setChallengeMode('drone')
     setShowScenarios(false)
-    setShowSatMonitor(true)
   }
 
   const tileUrl = darkMode
@@ -159,7 +159,10 @@ export default function App() {
         {filteredData.map(d => <DisasterMarker key={d.id} data={d} selected={selectedId === d.id} />)}
 
         {isGnssMode && (
-          <GalileoSatelliteLayer t={tokens} visible={true} />
+          <>
+            <GalileoSatelliteLayer t={tokens} visible={true} />
+            <GnssDeformationLayer t={tokens} visible={true} />
+          </>
         )}
 
         {isDroneMode && (
@@ -188,6 +191,13 @@ export default function App() {
         modes={MODES}
         extraActions={
           <div style={{ display:'flex', gap:4 }}>
+            <button onClick={() => setShowSarPanel(v => !v)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+              background: showSarPanel ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (showSarPanel ? 'rgba(239,68,68,0.3)' : tokens.border),
+              color: showSarPanel ? '#EF4444' : tokens.primary,
+              fontWeight: showSarPanel ? 600 : 400,
+            }}>🆘 SAR</button>
             <button onClick={() => setShowScenarios(v => !v)} style={{
               padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
               background: showScenarios ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.06)',
@@ -199,7 +209,7 @@ export default function App() {
               background: showSatMonitor ? 'rgba(139,92,246,0.2)' : 'rgba(255,255,255,0.06)',
               border: '1px solid ' + (showSatMonitor ? 'rgba(139,92,246,0.3)' : tokens.border),
               color: tokens.primary,
-            }}>🛰 Satellite</button>
+            }}>🛰 Monitor</button>
           </div>
         }
       />
@@ -221,6 +231,10 @@ export default function App() {
         <DroneResponsePanel data={filteredData} t={tokens}
           onClose={() => setChallengeMode('env')}
         />
+      )}
+
+      {showSarPanel && (
+        <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)} />
       )}
 
       {showSatMonitor && (
@@ -251,13 +265,6 @@ export default function App() {
         ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: ${tokens.scrollBg}; border-radius: 999px; }
-
-        /* Satellite orbit animation class */
-        .sat-pulse { animation: satPulse 2s ease-in-out infinite; }
-        @keyframes satPulse {
-          0%, 100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
-          50%      { opacity: 1; transform: translate(-50%,-50%) scale(1.2); }
-        }
       `}</style>
     </div>
   )
