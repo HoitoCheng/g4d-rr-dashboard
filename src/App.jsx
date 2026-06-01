@@ -23,7 +23,7 @@ import GnssStationLayer from './components/GnssStationLayer'
 import GnssTimeSeriesPanel from './components/GnssTimeSeriesPanel'
 import EarlyWarningPanel from './components/EarlyWarningPanel'
 import SarGalileoPanel from './components/SarGalileoPanel'
-import { MoonIcon, SunIcon, AlertIcon, GpsIcon, TargetIcon, GlobeIcon, RadarIcon } from './constants/tokens'
+import { MoonIcon, SunIcon, AlertIcon, GpsIcon, GlobeIcon, RadarIcon } from './constants/tokens'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -34,6 +34,8 @@ L.Icon.Default.mergeOptions({
 
 const DS_MOCK = 'mock'
 const DS_LIVE = 'live'
+const PANEL_GAP = 8
+const PANEL_WIDTH = 300
 
 const MODES = [
   { key: 'all',     label: 'Overview' },
@@ -132,6 +134,20 @@ export default function App() {
   const isDroneMode = challengeMode === 'drone' || challengeMode === 'all'
   const isEnvMode   = challengeMode === 'env'   || challengeMode === 'all'
 
+  // Right-side panel stacking: calculate top offsets
+  const rightPanels = []
+  if (showEarlyWarning) rightPanels.push('warning')
+  if (showTimeSeries) rightPanels.push('timeseries')
+  if (showSarPanel) rightPanels.push('sar')
+
+  const getPanelStyle = (index) => {
+    if (index === 0) return {}
+    // Each panel starts 8px below the previous one (same right edge)
+    return { top: 52 + index * (PANEL_GAP + 2) }
+  }
+
+  let panelIndex = 0
+
   return (
     <div style={{ width:'100vw', height:'100vh', background: tokens.bg, position:'relative', overflow:'hidden' }}>
       <MapContainer
@@ -213,26 +229,33 @@ export default function App() {
 
       {isEnvMode && (
         <EnvironmentalPanel data={filteredData} t={tokens}
-          style={challengeMode === 'all' ? { bottom: 300 } : undefined}
+          style={challengeMode === 'all' ? { left: 508, bottom: 44 } : undefined}
         />
       )}
 
       {isDroneMode && (
         <DroneResponsePanel data={filteredData} t={tokens}
           onClose={() => setChallengeMode('env')}
+          style={challengeMode === 'all' ? { left: 295 } : undefined}
         />
       )}
 
       {showEarlyWarning && (
-        <EarlyWarningPanel t={tokens} onClose={() => setShowEarlyWarning(false)} />
+        <EarlyWarningPanel t={tokens} onClose={() => setShowEarlyWarning(false)}
+          style={getPanelStyle(panelIndex++)}
+        />
       )}
 
       {showTimeSeries && (
-        <GnssTimeSeriesPanel t={tokens} onClose={() => setShowTimeSeries(false)} />
+        <GnssTimeSeriesPanel t={tokens} onClose={() => setShowTimeSeries(false)}
+          style={getPanelStyle(panelIndex++)}
+        />
       )}
 
       {showSarPanel && (
-        <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)} />
+        <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)}
+          style={getPanelStyle(panelIndex++)}
+        />
       )}
 
       <StatsBar data={filteredData} t={tokens} dataSource={dataSource} />

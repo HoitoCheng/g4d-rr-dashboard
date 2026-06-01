@@ -17,7 +17,7 @@ const HAZARD_INFO = {
   tectonic:        { icon: 'TE', desc: 'Ongoing tectonic deformation within East African Rift system.' },
 }
 
-export default function EarlyWarningPanel({ t, onClose }) {
+export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
   const [activeTab, setActiveTab] = useState('alerts')
   const alerts = useMemo(() => getActiveAlerts(), [])
   const regionAnalysis = useMemo(() => getAfricaRegionAnalysis(), [])
@@ -35,7 +35,7 @@ export default function EarlyWarningPanel({ t, onClose }) {
 
   return (
     <div style={{
-      position: 'absolute', top: 52, right: 10, zIndex: 1000,
+      position: 'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
       width: 300, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,

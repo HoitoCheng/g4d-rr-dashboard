@@ -39,7 +39,7 @@ function priorityLabel(priority) {
   return { label: 'ROUTINE',   color: '#22C55E' }
 }
 
-export default function DroneResponsePanel({ data, t, onClose }) {
+export default function DroneResponsePanel({ data, t, onClose, style: styleProp }) {
   const droneData = useMemo(() => {
     if (!data || data.length === 0) return null
     const deployments = data.map((d, i) => {
@@ -61,7 +61,7 @@ export default function DroneResponsePanel({ data, t, onClose }) {
 
   return (
     <div style={{
-      position:'absolute', bottom: 44, left: 295, zIndex: 1000,
+      position:'absolute', bottom: 44, left: 295, zIndex: 1000, ...(styleProp || {}),
       padding: '10px 14px', borderRadius: 8, minWidth: 200,
       background: t.glassSide,
       border: `1px solid ${t.border}`,

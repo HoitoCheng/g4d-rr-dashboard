@@ -71,7 +71,7 @@ function MiniChart({ data, dataKey, color, label, unit = 'mm', height = 60 }) {
   )
 }
 
-export default function GnssTimeSeriesPanel({ t, onClose }) {
+export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
   const [selectedStation, setSelectedStation] = useState('LAGO')
   const stations = useMemo(() => getAfrefStations(), [])
   const timeSeries = useMemo(() => getStationTimeSeries(selectedStation, 24), [selectedStation])
@@ -85,7 +85,7 @@ export default function GnssTimeSeriesPanel({ t, onClose }) {
 
   return (
     <div style={{
-      position: 'absolute', top: 52, right: 10, zIndex: 1000,
+      position: 'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
       width: 260, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,

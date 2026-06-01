@@ -5,14 +5,14 @@ import { RadarIcon, ShipIcon, PersonIcon, PlaneIcon, AlertIcon, TargetIcon } fro
 const BEACON_ICONS = { EPIRB: ShipIcon, PLB: PersonIcon, ELT: PlaneIcon }
 const BEACON_COLORS = { EPIRB: '#EF4444', PLB: '#F97316', ELT: '#8B5CF6' }
 
-export default function SarGalileoPanel({ t, onClose }) {
+export default function SarGalileoPanel({ t, onClose, style: styleProp }) {
   const [activeTab, setActiveTab] = useState('beacons')
   const sarData = useMemo(() => ({ ...getSarBeacons(), rescue: getRescuePlan(), coverage: getSarCoverage() }), [])
   const { beacons, active, rescue } = sarData
 
   return (
     <div style={{
-      position:'absolute', top: 52, right: 10, zIndex: 1000,
+      position:'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
       width: 300, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,
