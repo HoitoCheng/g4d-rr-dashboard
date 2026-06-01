@@ -34,8 +34,6 @@ L.Icon.Default.mergeOptions({
 
 const DS_MOCK = 'mock'
 const DS_LIVE = 'live'
-const PANEL_GAP = 8
-const PANEL_WIDTH = 300
 
 const MODES = [
   { key: 'all',     label: 'Overview' },
@@ -43,6 +41,9 @@ const MODES = [
   { key: 'drone',   label: 'Drones' },
   { key: 'env',     label: 'Environment' },
 ]
+
+// Right panel cascade: each open panel gets a vertical offset of 310px
+const PANEL_OFFSET = 310
 
 export default function App() {
   const prefersDark = typeof window !== 'undefined'
@@ -131,22 +132,11 @@ export default function App() {
   const tokens = getThemeTokens(darkMode)
 
   const isGnssMode = challengeMode === 'gnss' || challengeMode === 'all'
-  const isDroneMode = challengeMode === 'drone' || challengeMode === 'all'
-  const isEnvMode   = challengeMode === 'env'   || challengeMode === 'all'
+  const isDroneMode = challengeMode === 'drone'
+  const isEnvMode   = challengeMode === 'env'
 
-  // Right-side panel stacking: calculate top offsets
-  const rightPanels = []
-  if (showEarlyWarning) rightPanels.push('warning')
-  if (showTimeSeries) rightPanels.push('timeseries')
-  if (showSarPanel) rightPanels.push('sar')
-
-  const getPanelStyle = (index) => {
-    if (index === 0) return {}
-    // Each panel starts 8px below the previous one (same right edge)
-    return { top: 52 + index * (PANEL_GAP + 2) }
-  }
-
-  let panelIndex = 0
+  // Right panel cascade: count open panels for offset calculation
+  const openPanels = [showEarlyWarning, showTimeSeries, showSarPanel].filter(Boolean).length
 
   return (
     <div style={{ width:'100vw', height:'100vh', background: tokens.bg, position:'relative', overflow:'hidden' }}>
@@ -227,34 +217,37 @@ export default function App() {
         t={tokens} dataSource={dataSource} loading={loading}
       />
 
-      {isEnvMode && (
-        <EnvironmentalPanel data={filteredData} t={tokens}
-          style={challengeMode === 'all' ? { left: 508, bottom: 44 } : undefined}
-        />
+      {/* Overview mode: show only EnvironmentalPanel compact */}
+      {challengeMode === 'all' && (
+        <EnvironmentalPanel data={filteredData} t={tokens} />
       )}
 
+      {/* Drone mode: show DroneResponsePanel */}
       {isDroneMode && (
         <DroneResponsePanel data={filteredData} t={tokens}
-          onClose={() => setChallengeMode('env')}
-          style={challengeMode === 'all' ? { left: 295 } : undefined}
+          onClose={() => setChallengeMode('all')}
         />
       )}
 
+      {/* Environment mode: show EnvironmentalPanel standalone */}
+      {isEnvMode && (
+        <EnvironmentalPanel data={filteredData} t={tokens} />
+      )}
+
+      {/* Right-side panels: cascade with offset */}
       {showEarlyWarning && (
         <EarlyWarningPanel t={tokens} onClose={() => setShowEarlyWarning(false)}
-          style={getPanelStyle(panelIndex++)}
+          style={{ top: 52 }}
         />
       )}
-
       {showTimeSeries && (
         <GnssTimeSeriesPanel t={tokens} onClose={() => setShowTimeSeries(false)}
-          style={getPanelStyle(panelIndex++)}
+          style={{ top: showEarlyWarning ? 52 + PANEL_OFFSET : 52 }}
         />
       )}
-
       {showSarPanel && (
         <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)}
-          style={getPanelStyle(panelIndex++)}
+          style={{ top: 52 + (showEarlyWarning ? PANEL_OFFSET : 0) + (showTimeSeries ? PANEL_OFFSET : 0) }}
         />
       )}
 

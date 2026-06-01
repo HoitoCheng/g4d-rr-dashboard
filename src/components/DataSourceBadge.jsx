@@ -3,7 +3,7 @@ export default function DataSourceBadge({ source, onToggle, loading, error, even
 
   return (
     <div style={{
-      position:'absolute', top: 56, right: 16, zIndex: 1000,
+      position:'absolute', top: 56, left: 292, zIndex: 1000,
       display:'flex', flexDirection:'column', alignItems:'flex-end', gap: 4,
     }}>
       <div style={{display:'flex', alignItems:'center', gap: 6}}>
