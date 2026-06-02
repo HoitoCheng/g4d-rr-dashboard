@@ -24,7 +24,7 @@ export default function Sidebar({ data, onItemClick, search, onSearchChange, fil
   return (
     <aside style={{
       position:'absolute', top:52, left:0, zIndex:1000,
-      width:280, height:'calc(100vh - 52px - 40px)',
+      width:280, height:'calc(100vh - 52px - 48px)',
       display:'flex', flexDirection:'column',
       background: t.glassSide,
       borderRight: `1px solid ${t.border}`,
@@ -79,7 +79,7 @@ export default function Sidebar({ data, onItemClick, search, onSearchChange, fil
         )}
       </div>
 
-      <div style={{ flex:1, overflowY:'auto', padding:'4px 6px 20px' }}>
+      <div style={{ flex:1, overflowY:'auto', padding:'4px 6px 30px' }}>
         {loading ? (
           <div style={{ textAlign:'center', padding:32, color: t.muted, fontSize:11 }}>
             <div style={{ marginBottom:8 }}>
