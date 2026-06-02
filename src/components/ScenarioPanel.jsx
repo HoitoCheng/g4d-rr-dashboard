@@ -67,7 +67,7 @@ export default function ScenarioPanel({ t, onActivateScenario }) {
   return (
     <div style={{
       position:'absolute', top: 52, right: 10, zIndex: 1000,
-      width: 280, maxHeight: 'calc(100vh - 100px)', overflowY: 'auto',
+      width: 280, maxHeight: 'calc(100vh - 160px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,
@@ -129,7 +129,7 @@ export default function ScenarioPanel({ t, onActivateScenario }) {
                 padding: '4px 6px', borderRadius: 4, marginTop: 5,
                 background: 'rgba(34,197,94,0.06)',
                 border: '1px solid rgba(34,197,94,0.12)',
-                fontSize: 8, color: '#22C55E',
+                fontSize: 10, color: '#22C55E',
               }}>
                 {s.impact}
               </div>

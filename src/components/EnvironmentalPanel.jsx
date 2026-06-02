@@ -58,6 +58,7 @@ export default function EnvironmentalPanel({ data, t, style: extStyle }) {
   return (
     <div style={{
       position:'absolute', bottom: 44, left: 295, zIndex: 1000,
+      color: t.primary,
       padding: collapsed ? '6px 12px' : '10px 14px',
       borderRadius: 8, minWidth: collapsed ? 120 : 200,
       background: t.glassSide,
@@ -71,7 +72,7 @@ export default function EnvironmentalPanel({ data, t, style: extStyle }) {
         <div style={{ fontWeight: 600, color: t.primary, fontSize: 10 }}>
           Environment Health Index
         </div>
-        <span style={{ color: t.muted, fontSize: 9 }}>{collapsed ? '▸' : '▾'}</span>
+        <span style={{ color: t.muted, fontSize: 10 }}>{collapsed ? '▸' : '▾'}</span>
       </div>
 
       {!collapsed && (
@@ -83,28 +84,28 @@ export default function EnvironmentalPanel({ data, t, style: extStyle }) {
             }}>
               {envStats.avgIndex}
             </span>
-            <span style={{ color: t.muted, fontSize: 9 }}>/100 · {envStats.total} locations</span>
+            <span style={{ color: t.muted, fontSize: 10 }}>/100 · {envStats.total} locations</span>
           </div>
 
           <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 6 }}>
-            <div style={{ color: t.secondary, marginBottom: 4, fontSize: 9, fontWeight: 500 }}>Environmental Factors</div>
+            <div style={{ color: t.secondary, marginBottom: 4, fontSize: 10, fontWeight: 500 }}>Environmental Factors</div>
             <div style={{ display:'flex', alignItems:'center', gap: 5 }}>
-              <span style={{ color: t.muted, minWidth: 44, fontSize: 9 }}>NDVI</span>
+              <span style={{ color: t.muted, minWidth: 44, fontSize: 10 }}>NDVI</span>
               <Bar value={Math.round(envStats.avgNdvi * 100)} color="#22C55E" />
             </div>
             <div style={{ display:'flex', alignItems:'center', gap: 5 }}>
-              <span style={{ color: t.muted, minWidth: 44, fontSize: 9 }}>Soil H₂O</span>
+              <span style={{ color: t.muted, minWidth: 44, fontSize: 10 }}>Soil H₂O</span>
               <Bar value={envStats.avgMoisture} color="#3B82F6" />
             </div>
             <div style={{ display:'flex', alignItems:'center', gap: 5 }}>
-              <span style={{ color: t.muted, minWidth: 44, fontSize: 9 }}>Water Stress</span>
+              <span style={{ color: t.muted, minWidth: 44, fontSize: 10 }}>Water Stress</span>
               <Bar value={envStats.avgWater} color="#F97316" />
             </div>
           </div>
 
           <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 5, marginTop: 5 }}>
-            <div style={{ color: t.secondary, fontSize: 9, fontWeight: 500, marginBottom: 3 }}>Land Degradation</div>
-            <div style={{ display:'flex', gap: 8, fontSize: 9 }}>
+            <div style={{ color: t.secondary, fontSize: 10, fontWeight: 500, marginBottom: 3 }}>Land Degradation</div>
+            <div style={{ display:'flex', gap: 8, fontSize: 10 }}>
               <span style={{ color: '#EF4444' }}>Critical: {envStats.criticalCount}</span>
               <span style={{ color: '#F97316' }}>Severe: {envStats.severeCount}</span>
               <span style={{ color: '#EAB308' }}>Moderate: {envStats.moderateCount}</span>
@@ -112,11 +113,11 @@ export default function EnvironmentalPanel({ data, t, style: extStyle }) {
           </div>
 
           <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 5, marginTop: 5 }}>
-            <div style={{ color: t.muted, fontSize: 9 }}>
+            <div style={{ color: t.muted, fontSize: 10 }}>
               <span style={{ fontWeight: 600, color: t.secondary }}>Most Critical:</span>{' '}
               {envStats.top3.map(d => d.location.split(',')[0]).join(' · ')}
             </div>
-            <div style={{ color: t.muted, fontSize: 9, marginTop: 2 }}>
+            <div style={{ color: t.muted, fontSize: 10, marginTop: 2 }}>
               <span style={{ fontWeight: 600, color: t.secondary }}>High-Risk Ratio:</span>{' '}
               <span style={{ color: envStats.highRatio > 40 ? '#EF4444' : '#EAB308' }}>{envStats.highRatio}%</span>
             </div>

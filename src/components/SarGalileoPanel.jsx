@@ -13,7 +13,8 @@ export default function SarGalileoPanel({ t, onClose, style: styleProp }) {
   return (
     <div style={{
       position:'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
-      width: 300, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
+      color: t.primary,
+      width: 300, maxHeight: 'calc(100vh - 140px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,

@@ -62,6 +62,7 @@ export default function DroneResponsePanel({ data, t, onClose, style: styleProp 
   return (
     <div style={{
       position:'absolute', bottom: 44, left: 295, zIndex: 1000, ...(styleProp || {}),
+      color: t.primary,
       padding: '10px 14px', borderRadius: 8, minWidth: 200,
       background: t.glassSide,
       border: `1px solid ${t.border}`,
@@ -74,7 +75,7 @@ export default function DroneResponsePanel({ data, t, onClose, style: styleProp 
           <span>Drone Response Plan</span>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:4 }}>
-          <span style={{ color: t.muted, fontSize: 9, fontWeight: 400, display:'flex', alignItems:'center', gap:2 }}>
+          <span style={{ color: t.muted, fontSize: 10, fontWeight: 400, display:'flex', alignItems:'center', gap:2 }}>
             <AlertIcon size={9} />
             {droneData.highPriorityCount} urgent
           </span>
@@ -82,13 +83,13 @@ export default function DroneResponsePanel({ data, t, onClose, style: styleProp 
         </div>
       </div>
 
-      <div style={{ display:'flex', gap: 8, marginBottom: 6, fontSize: 9 }}>
+      <div style={{ display:'flex', gap: 8, marginBottom: 6, fontSize: 10 }}>
         <span style={{ color: t.muted }}>Avg distance: <strong style={{ color: t.secondary }}>{droneData.avgDistance}km</strong></span>
         <span style={{ color: t.muted }}>Hubs: <strong style={{ color: t.secondary }}>4 active</strong></span>
       </div>
 
       <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 5 }}>
-        <div style={{ color: t.secondary, fontWeight: 500, fontSize: 9, marginBottom: 4, display:'flex', alignItems:'center', gap:3 }}>
+        <div style={{ color: t.secondary, fontWeight: 500, fontSize: 10, marginBottom: 4, display:'flex', alignItems:'center', gap:3 }}>
           <TargetIcon size={9} />
           Deployment Priority
         </div>

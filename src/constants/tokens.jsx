@@ -133,8 +133,8 @@ export function getThemeTokens(darkMode) {
     glassSide: darkMode ? 'rgba(32,33,38,0.90)' : 'rgba(255,255,255,0.85)',
     border: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)',
     primary: darkMode ? '#EEF0F2' : '#1A1A2E',
-    secondary: darkMode ? '#A8ABB3' : '#64748B',
-    muted: darkMode ? '#6B7280' : '#94A3B8',
+    secondary: darkMode ? '#E5E7EB' : '#64748B',
+    muted: darkMode ? '#D1D5DB' : '#94A3B8',
     inputBg: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)',
     scrollBg: darkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
   }

@@ -32,11 +32,11 @@ export default function TweaksPanel({ t, density, onDensityChange, glassOpacity,
       </div>
 
       <div style={{ marginBottom: 4 }}>
-        <div style={{ color: t.secondary, fontSize: 9, marginBottom: 2 }}>Density</div>
+        <div style={{ color: t.secondary, fontSize: 10, marginBottom: 2 }}>Density</div>
         <div style={{ display:'flex', gap: 3 }}>
           {['compact','comfortable','spacious'].map(d => (
             <button key={d} onClick={() => onDensityChange(d)} style={{
-              flex:1, padding:'2px 0', borderRadius: 4, fontSize: 8,
+              flex:1, padding:'2px 0', borderRadius: 4, fontSize: 10,
               border: density === d ? `1px solid ${t.border}` : '1px solid transparent',
               background: density === d ? (t.dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)') : 'transparent',
               color: density === d ? t.primary : t.muted, cursor:'pointer',
@@ -46,7 +46,7 @@ export default function TweaksPanel({ t, density, onDensityChange, glassOpacity,
       </div>
 
       <div style={{ marginBottom: 4 }}>
-        <div style={{ color: t.secondary, fontSize: 9, marginBottom: 2 }}>
+        <div style={{ color: t.secondary, fontSize: 10, marginBottom: 2 }}>
           Glass <span style={{ color: t.muted }}>{glassOpacity}%</span>
         </div>
         <input type="range" min={50} max={95} value={glassOpacity}
@@ -56,11 +56,11 @@ export default function TweaksPanel({ t, density, onDensityChange, glassOpacity,
       </div>
 
       <div>
-        <div style={{ color: t.secondary, fontSize: 9, marginBottom: 2 }}>Animation</div>
+        <div style={{ color: t.secondary, fontSize: 10, marginBottom: 2 }}>Animation</div>
         <div style={{ display:'flex', gap: 3 }}>
           {['normal','fast','off'].map(s => (
             <button key={s} onClick={() => onAnimSpeedChange(s)} style={{
-              flex:1, padding:'2px 0', borderRadius: 4, fontSize: 8,
+              flex:1, padding:'2px 0', borderRadius: 4, fontSize: 10,
               border: animSpeed === s ? `1px solid ${t.border}` : '1px solid transparent',
               background: animSpeed === s ? (t.dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)') : 'transparent',
               color: animSpeed === s ? t.primary : t.muted, cursor:'pointer',

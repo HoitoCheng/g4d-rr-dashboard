@@ -9,7 +9,7 @@ const typeColors = {
 export default function Legend({ t }) {
   return (
     <div style={{
-      position:'absolute', bottom: 48, right: 16, zIndex: 1000,
+      position:'absolute', bottom: 92, right: 16, zIndex: 1000,
       padding: '10px 14px', borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,

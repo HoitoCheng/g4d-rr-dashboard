@@ -36,7 +36,8 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
   return (
     <div style={{
       position: 'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
-      width: 300, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
+      color: t.primary,
+      width: 300, maxHeight: 'calc(100vh - 140px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,
@@ -54,19 +55,19 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
       <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
         <div style={{ flex: 1, padding: '3px 0', borderRadius: 4, textAlign: 'center', background: 'rgba(239,68,68,0.08)' }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#EF4444' }}>{riskSummary.critical}</div>
-          <div style={{ fontSize: 8, opacity: 0.6 }}>Critical</div>
+          <div style={{ fontSize: 10, opacity: 0.6 }}>Critical</div>
         </div>
         <div style={{ flex: 1, padding: '3px 0', borderRadius: 4, textAlign: 'center', background: 'rgba(249,115,22,0.08)' }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#F97316' }}>{riskSummary.warning}</div>
-          <div style={{ fontSize: 8, opacity: 0.6 }}>Warning</div>
+          <div style={{ fontSize: 10, opacity: 0.6 }}>Warning</div>
         </div>
         <div style={{ flex: 1, padding: '3px 0', borderRadius: 4, textAlign: 'center', background: 'rgba(234,179,8,0.08)' }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#EAB308' }}>{riskSummary.advisory}</div>
-          <div style={{ fontSize: 8, opacity: 0.6 }}>Advisory</div>
+          <div style={{ fontSize: 10, opacity: 0.6 }}>Advisory</div>
         </div>
         <div style={{ flex: 1, padding: '3px 0', borderRadius: 4, textAlign: 'center', background: 'rgba(34,197,94,0.08)' }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#22C55E' }}>{riskSummary.stable}</div>
-          <div style={{ fontSize: 8, opacity: 0.6 }}>Stable</div>
+          <div style={{ fontSize: 10, opacity: 0.6 }}>Stable</div>
         </div>
       </div>
 
@@ -77,7 +78,7 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
           { key: 'regions', label: `Regions (${regionAnalysis.zones.length})` },
         ].map(tab => (
           <button key={tab.key} onClick={() => setActiveTab(tab.key)} style={{
-            flex: 1, padding: '3px 0', borderRadius: 4, fontSize: 9,
+            flex: 1, padding: '3px 0', borderRadius: 4, fontSize: 10,
             background: activeTab === tab.key ? 'rgba(59,130,246,0.12)' : 'transparent',
             border: activeTab === tab.key ? '1px solid rgba(59,130,246,0.2)' : '1px solid transparent',
             color: activeTab === tab.key ? '#3B82F6' : t.muted,
@@ -90,7 +91,7 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
       {activeTab === 'alerts' && (
         <div>
           {alerts.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: 16, fontSize: 9, opacity: 0.5 }}>
+            <div style={{ textAlign: 'center', padding: 16, fontSize: 10, opacity: 0.5 }}>
               No active alerts. All GNSS stations within normal range.
             </div>
           ) : (
@@ -108,19 +109,19 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                       <GpsIcon size={10} />
                       <span style={{ fontWeight: 700, fontSize: 10, fontFamily: 'monospace' }}>{a.id}</span>
-                      <span style={{ fontSize: 8, opacity: 0.6 }}>{a.name}, {a.country}</span>
+                      <span style={{ fontSize: 10, opacity: 0.6 }}>{a.name}, {a.country}</span>
                     </div>
                     <span style={{
-                      padding: '1px 5px', borderRadius: 3, fontSize: 8, fontWeight: 700,
+                      padding: '1px 5px', borderRadius: 3, fontSize: 10, fontWeight: 700,
                       background: `${style.color}15`, color: style.color,
                     }}>{style.label}</span>
                   </div>
-                  <div style={{ marginTop: 3, fontSize: 9, display: 'flex', gap: 8 }}>
+                  <div style={{ marginTop: 3, fontSize: 10, display: 'flex', gap: 8 }}>
                     <span>Vertical: <strong style={{ color: style.color }}>{a.velUp} mm/yr</strong></span>
                     <span>Hazard: {hazard.icon} {a.hazard.replace(/_/g, ' ')}</span>
                   </div>
-                  <div style={{ fontSize: 8, opacity: 0.5, marginTop: 2 }}>{hazard.desc}</div>
-                  <div style={{ fontSize: 8, opacity: 0.4, marginTop: 2 }}>
+                  <div style={{ fontSize: 10, opacity: 0.5, marginTop: 2 }}>{hazard.desc}</div>
+                  <div style={{ fontSize: 10, opacity: 0.55, marginTop: 2 }}>
                     Last episode: {a.lastEpisode || 'N/A'} · Threshold: {a.alertThreshold} mm/yr
                   </div>
                 </div>
@@ -133,7 +134,7 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
       {/* Regions tab */}
       {activeTab === 'regions' && (
         <div>
-          <div style={{ fontSize: 8, opacity: 0.5, marginBottom: 6 }}>
+          <div style={{ fontSize: 10, opacity: 0.5, marginBottom: 6 }}>
             GNSS network: {regionAnalysis.totalStations} stations · {regionAnalysis.countries.length} African countries
           </div>
           {regionAnalysis.zones.map(zone => (
@@ -144,16 +145,16 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontWeight: 600, fontSize: 10 }}>{zone.name}</span>
                 <span style={{
-                  fontSize: 9, fontWeight: 700,
+                  fontSize: 10, fontWeight: 700,
                   color: Math.abs(zone.avgVerticalVelocity) >= 2.5 ? '#EF4444' : Math.abs(zone.avgVerticalVelocity) >= 1 ? '#EAB308' : '#22C55E',
                   fontFamily: 'monospace',
                 }}>
                   {zone.avgVerticalVelocity > 0 ? '+' : ''}{zone.avgVerticalVelocity} mm/yr avg
                 </span>
               </div>
-              <div style={{ fontSize: 8, opacity: 0.6 }}>{zone.countries.join(' · ')}</div>
-              <div style={{ fontSize: 8, opacity: 0.5, marginTop: 2 }}>{zone.description}</div>
-              <div style={{ fontSize: 8, marginTop: 2, display: 'flex', gap: 8 }}>
+              <div style={{ fontSize: 10, opacity: 0.6 }}>{zone.countries.join(' · ')}</div>
+              <div style={{ fontSize: 10, opacity: 0.5, marginTop: 2 }}>{zone.description}</div>
+              <div style={{ fontSize: 10, marginTop: 2, display: 'flex', gap: 8 }}>
                 <span>Pop: {zone.population}</span>
                 <span>Stations: {zone.stations}</span>
                 <span style={{ color: zone.stationsAtRisk > 0 ? '#EF4444' : '#22C55E' }}>
@@ -165,7 +166,7 @@ export default function EarlyWarningPanel({ t, onClose, style: styleProp }) {
         </div>
       )}
 
-      <div style={{ fontSize: 7, textAlign: 'center', marginTop: 6, opacity: 0.2 }}>
+      <div style={{ fontSize: 7, textAlign: 'center', marginTop: 6, opacity: 0.4 }}>
         GNSS · AFREF · IGS · Real-time PPP
       </div>
     </div>

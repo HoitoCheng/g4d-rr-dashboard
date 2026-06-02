@@ -42,8 +42,11 @@ const MODES = [
   { key: 'env',     label: 'Environment' },
 ]
 
-// Right panel cascade: each open panel gets a vertical offset of 310px
-const PANEL_OFFSET = 310
+// Single active panel: only one can be open at a time
+const PANEL_NONE       = null
+const PANEL_EARLY_WARN = 'early_warning'
+const PANEL_TIME_SERIES= 'time_series'
+const PANEL_SAR        = 'sar'
 
 export default function App() {
   const prefersDark = typeof window !== 'undefined'
@@ -64,9 +67,11 @@ export default function App() {
   const [tweaksDensity, setTweaksDensity] = useState('comfortable')
   const [tweaksGlass, setTweaksGlass] = useState(82)
   const [tweaksAnim, setTweaksAnim] = useState('normal')
-  const [showTimeSeries, setShowTimeSeries] = useState(false)
-  const [showEarlyWarning, setShowEarlyWarning] = useState(false)
-  const [showSarPanel, setShowSarPanel] = useState(false)
+  const [activePanel, setActivePanel] = useState(PANEL_NONE)
+
+  const togglePanel = (panel) => {
+    setActivePanel(prev => prev === panel ? PANEL_NONE : panel)
+  }
 
   const loadLiveData = useCallback(async () => {
     setLoading(true)
@@ -135,16 +140,13 @@ export default function App() {
   const isDroneMode = challengeMode === 'drone'
   const isEnvMode   = challengeMode === 'env'
 
-  // Right panel cascade: count open panels for offset calculation
-  const openPanels = [showEarlyWarning, showTimeSeries, showSarPanel].filter(Boolean).length
-
   return (
     <div style={{ width:'100vw', height:'100vh', background: tokens.bg, position:'relative', overflow:'hidden' }}>
       <MapContainer
         center={[8, 22]} zoom={3.5} minZoom={3} maxZoom={12}
         maxBounds={[[-40, -25], [42, 60]]} maxBoundsViscosity={1.0}
         scrollWheelZoom={true}
-        style={{ width:'100%', height:'100%' }} zoomControl={true}
+        style={{ width:'100%', height:'100%' }} zoomControl={false}
       >
         <TileLayer
           attribution='GNSS: <a href="https://afref.org/">AFREF</a> · <a href="https://www.gsc-europa.eu/">Galileo</a> · <a href="https://www.igs.org/">IGS</a> · Disasters: <a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a> · <a href="https://www.openstreetmap.org/copyright">OSM</a>'
@@ -184,26 +186,26 @@ export default function App() {
         modes={MODES}
         extraActions={
           <div style={{ display:'flex', gap:3 }}>
-            <button onClick={() => setShowEarlyWarning(v => !v)} style={{
-              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+            <button onClick={() => togglePanel(PANEL_EARLY_WARN)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:10, cursor:'pointer',
               display:'flex', alignItems:'center', gap:3,
-              background: showEarlyWarning ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showEarlyWarning ? 'rgba(239,68,68,0.25)' : tokens.border),
-              color: showEarlyWarning ? '#EF4444' : tokens.primary,
-              fontWeight: showEarlyWarning ? 600 : 400,
+              background: activePanel === PANEL_EARLY_WARN ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (activePanel === PANEL_EARLY_WARN ? 'rgba(239,68,68,0.25)' : tokens.border),
+              color: activePanel === PANEL_EARLY_WARN ? '#EF4444' : tokens.primary,
+              fontWeight: activePanel === PANEL_EARLY_WARN ? 600 : 400,
             }}><AlertIcon size={10} /> Early Warning</button>
-            <button onClick={() => setShowTimeSeries(v => !v)} style={{
-              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+            <button onClick={() => togglePanel(PANEL_TIME_SERIES)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:10, cursor:'pointer',
               display:'flex', alignItems:'center', gap:3,
-              background: showTimeSeries ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showTimeSeries ? 'rgba(59,130,246,0.25)' : tokens.border),
+              background: activePanel === PANEL_TIME_SERIES ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (activePanel === PANEL_TIME_SERIES ? 'rgba(59,130,246,0.25)' : tokens.border),
               color: tokens.primary,
             }}><GpsIcon size={10} /> Time Series</button>
-            <button onClick={() => setShowSarPanel(v => !v)} style={{
-              padding:'3px 7px', borderRadius:5, fontSize:9, cursor:'pointer',
+            <button onClick={() => togglePanel(PANEL_SAR)} style={{
+              padding:'3px 7px', borderRadius:5, fontSize:10, cursor:'pointer',
               display:'flex', alignItems:'center', gap:3,
-              background: showSarPanel ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
-              border: '1px solid ' + (showSarPanel ? 'rgba(239,68,68,0.25)' : tokens.border),
+              background: activePanel === PANEL_SAR ? 'rgba(239,68,68,0.15)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid ' + (activePanel === PANEL_SAR ? 'rgba(239,68,68,0.25)' : tokens.border),
               color: tokens.primary,
             }}><RadarIcon size={10} /> SAR</button>
           </div>
@@ -217,42 +219,34 @@ export default function App() {
         t={tokens} dataSource={dataSource} loading={loading}
       />
 
-      {/* Overview mode: show only EnvironmentalPanel compact */}
+      {/* Mode-specific panels */}
       {challengeMode === 'all' && (
         <EnvironmentalPanel data={filteredData} t={tokens} />
       )}
 
-      {/* Drone mode: show DroneResponsePanel */}
       {isDroneMode && (
         <DroneResponsePanel data={filteredData} t={tokens}
           onClose={() => setChallengeMode('all')}
         />
       )}
 
-      {/* Environment mode: show EnvironmentalPanel standalone */}
       {isEnvMode && (
         <EnvironmentalPanel data={filteredData} t={tokens} />
       )}
 
-      {/* Right-side panels: cascade with offset */}
-      {showEarlyWarning && (
-        <EarlyWarningPanel t={tokens} onClose={() => setShowEarlyWarning(false)}
-          style={{ top: 52 }}
-        />
+      {/* Toggle panels: only one active at a time */}
+      {activePanel === PANEL_EARLY_WARN && (
+        <EarlyWarningPanel t={tokens} onClose={() => setActivePanel(PANEL_NONE)} />
       )}
-      {showTimeSeries && (
-        <GnssTimeSeriesPanel t={tokens} onClose={() => setShowTimeSeries(false)}
-          style={{ top: showEarlyWarning ? 52 + PANEL_OFFSET : 52 }}
-        />
+      {activePanel === PANEL_TIME_SERIES && (
+        <GnssTimeSeriesPanel t={tokens} onClose={() => setActivePanel(PANEL_NONE)} />
       )}
-      {showSarPanel && (
-        <SarGalileoPanel t={tokens} onClose={() => setShowSarPanel(false)}
-          style={{ top: 52 + (showEarlyWarning ? PANEL_OFFSET : 0) + (showTimeSeries ? PANEL_OFFSET : 0) }}
-        />
+      {activePanel === PANEL_SAR && (
+        <SarGalileoPanel t={tokens} onClose={() => setActivePanel(PANEL_NONE)} />
       )}
 
       <StatsBar data={filteredData} t={tokens} dataSource={dataSource} />
-      <Legend t={tokens} />
+      {activePanel === PANEL_NONE && <Legend t={tokens} />}
 
       <TweaksPanel
         density={tweaksDensity} onDensityChange={setTweaksDensity}
@@ -271,6 +265,7 @@ export default function App() {
         ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: ${tokens.scrollBg}; border-radius: 999px; }
+        .leaflet-control-container .leaflet-bottom.leaflet-left { margin-bottom: 44px; z-index: 1001; }
       `}</style>
     </div>
   )

@@ -61,7 +61,7 @@ export default function GnssStationLayer({ t, visible, onStationClick }) {
           >
             <Tooltip permanent direction="top" offset={[0, -8]}>
               <div style={{
-                fontSize: 9, fontWeight: 700, fontFamily: 'monospace',
+                fontSize: 10, fontWeight: 700, fontFamily: 'monospace',
                 whiteSpace: 'nowrap',
                 color: isAlert ? '#EF4444' : '#555',
               }}>
@@ -74,7 +74,7 @@ export default function GnssStationLayer({ t, visible, onStationClick }) {
                   <span style={{ color: hazard.color }}>■</span>
                   <span>AFREF Station {st.id} — {st.name}</span>
                 </div>
-                <div style={{ color: '#666', fontSize: 10, lineHeight: 1.7 }}>
+                <div style={{ color: t.secondary, fontSize: 10, lineHeight: 1.7 }}>
                   <div>Country: {st.country}</div>
                   <div>Coordinates: {st.lat.toFixed(4)}°{st.lat > 0 ? 'N' : 'S'}, {st.lng.toFixed(4)}°{st.lng > 0 ? 'E' : 'W'}</div>
                   <div style={{ marginTop: 3, padding: '3px 5px', background: `${vColor}12`, borderRadius: 3, border: `1px solid ${vColor}30` }}>
@@ -91,11 +91,11 @@ export default function GnssStationLayer({ t, visible, onStationClick }) {
                     }}>{st.risk.toUpperCase()}</strong></span>
                   </div>
                   {isAlert && (
-                    <div style={{ marginTop: 3, padding: '2px 4px', background: 'rgba(239,68,68,0.1)', borderRadius: 3, color: '#EF4444', fontSize: 9 }}>
+                    <div style={{ marginTop: 3, padding: '2px 4px', background: 'rgba(239,68,68,0.1)', borderRadius: 3, color: '#EF4444', fontSize: 10 }}>
                       ⚠ Alert: Vertical displacement exceeds threshold ({st.alertThreshold} mm/yr)
                     </div>
                   )}
-                  <div style={{ color: '#999', fontSize: 9, marginTop: 3 }}>
+                  <div style={{ color: t.muted, fontSize: 10, marginTop: 3 }}>
                     Data source: AFREF · IGS · UNAVCO
                   </div>
                 </div>
@@ -122,7 +122,7 @@ export default function GnssStationLayer({ t, visible, onStationClick }) {
             }}
           >
             <Tooltip>
-              <div style={{ fontSize: 9 }}>
+              <div style={{ fontSize: 10 }}>
                 Displacement vector: {st.velocityVector.horizontal.toFixed(1)} mm/yr
               </div>
             </Tooltip>

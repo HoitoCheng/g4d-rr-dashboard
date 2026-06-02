@@ -26,7 +26,7 @@ export default function DataSourceBadge({ source, onToggle, loading, error, even
             <span style={{
               background: isLive ? 'rgba(34,197,94,0.12)' : 'rgba(156,163,175,0.12)',
               color: isLive ? '#22C55E' : t.muted,
-              borderRadius: 999, padding: '0 5px', fontSize: 9,
+              borderRadius: 999, padding: '0 5px', fontSize: 10,
             }}>{eventCount}</span>
           )}
         </button>
@@ -41,12 +41,12 @@ export default function DataSourceBadge({ source, onToggle, loading, error, even
       </div>
 
       {liveFailed && !loading && (
-        <div style={{fontSize: 8, color: '#EAB308', paddingRight: 4}}>
+        <div style={{fontSize: 10, color: '#EAB308', paddingRight: 4}}>
           ⚠ Showing fallback data
         </div>
       )}
       {lastUpdated && !loading && (
-        <div style={{fontSize: 8, color: t.muted, opacity: 0.5, paddingRight: 4}}>
+        <div style={{fontSize: 10, color: t.muted, opacity: 0.5, paddingRight: 4}}>
           ↻ {lastUpdated}
         </div>
       )}

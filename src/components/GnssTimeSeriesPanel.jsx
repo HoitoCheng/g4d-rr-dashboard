@@ -24,7 +24,7 @@ function MiniChart({ data, dataKey, color, label, unit = 'mm', height = 60 }) {
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, marginBottom: 3 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, marginBottom: 3 }}>
         <span style={{ fontWeight: 600, color }}>{label} ({dataKey.toUpperCase()})</span>
         <span style={{ opacity: 0.6 }}>
           {latest > 0 ? '+' : ''}{latest.toFixed(1)}{unit}
@@ -63,7 +63,7 @@ function MiniChart({ data, dataKey, color, label, unit = 'mm', height = 60 }) {
         <span>{data[data.length - 1].month}</span>
       </div>
       {accelerating && (
-        <div style={{ fontSize: 8, color: '#EF4444', marginTop: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <div style={{ fontSize: 10, color: '#EF4444', marginTop: 1, display: 'flex', alignItems: 'center', gap: 2 }}>
           <AlertIcon size={8} /> Accelerating displacement detected
         </div>
       )}
@@ -86,7 +86,8 @@ export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
   return (
     <div style={{
       position: 'absolute', top: 52, right: 10, zIndex: 1000, ...(styleProp || {}),
-      width: 260, maxHeight: 'calc(100vh - 80px)', overflowY: 'auto',
+      color: t.primary,
+      width: 260, maxHeight: 'calc(100vh - 140px)', overflowY: 'auto',
       padding: 10, borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,
@@ -96,12 +97,12 @@ export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <GpsIcon size={12} />
           <span style={{ fontWeight: 700, fontSize: 11 }}>GNSS Displacement</span>
-          <span style={{ fontSize: 8, opacity: 0.4 }}>mm</span>
+          <span style={{ fontSize: 10, opacity: 0.4 }}>mm</span>
         </div>
         {onClose && <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: t.muted, fontSize: 13 }}>✕</button>}
       </div>
 
-      <div style={{ fontSize: 8, opacity: 0.5, marginBottom: 6 }}>
+      <div style={{ fontSize: 10, opacity: 0.5, marginBottom: 6 }}>
         24-month GNSS time series from AFREF permanent stations
       </div>
 
@@ -109,7 +110,7 @@ export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
       <div style={{ display: 'flex', gap: 2, marginBottom: 8, flexWrap: 'wrap' }}>
         {stations.filter(s => s.risk !== 'stable' || s.id === selectedStation).slice(0, 12).map(st => (
           <button key={st.id} onClick={() => setSelectedStation(st.id)} style={{
-            padding: '2px 5px', borderRadius: 3, fontSize: 8, fontFamily: 'monospace',
+            padding: '2px 5px', borderRadius: 3, fontSize: 10, fontFamily: 'monospace',
             background: selectedStation === st.id ? (st.alertActive ? 'rgba(239,68,68,0.15)' : 'rgba(59,130,246,0.12)') : 'transparent',
             border: selectedStation === st.id 
               ? `1px solid ${st.alertActive ? 'rgba(239,68,68,0.3)' : 'rgba(59,130,246,0.2)'}`
@@ -131,17 +132,17 @@ export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <span style={{ fontWeight: 700, fontSize: 11 }}>{timeSeries.station.name}</span>
-              <span style={{ fontSize: 8, opacity: 0.5, marginLeft: 4 }}>{timeSeries.station.country}</span>
+              <span style={{ fontSize: 10, opacity: 0.5, marginLeft: 4 }}>{timeSeries.station.country}</span>
             </div>
             <div style={{
-              padding: '1px 5px', borderRadius: 3, fontSize: 8, fontWeight: 600,
+              padding: '1px 5px', borderRadius: 3, fontSize: 10, fontWeight: 600,
               background: `${vColor}15`, color: vColor,
               fontFamily: 'monospace',
             }}>
               {timeSeries.trend.up > 0 ? '+' : ''}{timeSeries.trend.up.toFixed(1)} mm/yr
             </div>
           </div>
-          <div style={{ fontSize: 9, opacity: 0.6, textTransform: 'capitalize' }}>
+          <div style={{ fontSize: 10, opacity: 0.6, textTransform: 'capitalize' }}>
             Hazard: {timeSeries.hazard} · Risk: {timeSeries.risk}
           </div>
         </div>
@@ -156,7 +157,7 @@ export default function GnssTimeSeriesPanel({ t, onClose, style: styleProp }) {
         </div>
       )}
 
-      <div style={{ fontSize: 7, textAlign: 'center', marginTop: 4, opacity: 0.2 }}>
+      <div style={{ fontSize: 7, textAlign: 'center', marginTop: 4, opacity: 0.4 }}>
         AFREF · IGS Combined Solution · PPP Processing
       </div>
     </div>

@@ -47,6 +47,7 @@ export default function SatelliteMonitor({ data, t }) {
   return (
     <div style={{
       position:'absolute', top: 52, right: 10, zIndex: 1000,
+      maxHeight: 'calc(100vh - 160px)', overflowY: 'auto',
       width: 200, padding: 10, borderRadius: 8,
       background: t.glassSide,
       border: `1px solid ${t.border}`,
