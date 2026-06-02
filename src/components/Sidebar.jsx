@@ -23,7 +23,7 @@ export default function Sidebar({ data, onItemClick, search, onSearchChange, fil
 
   return (
     <aside style={{
-      position:'absolute', top:52, left:0, zIndex:1000,
+      position:'absolute', top:52, left:0, zIndex:1100,
       width:280, height:'calc(100vh - 52px - 48px)',
       display:'flex', flexDirection:'column',
       background: t.glassSide,
