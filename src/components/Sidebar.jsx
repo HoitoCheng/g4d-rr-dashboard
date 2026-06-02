@@ -79,7 +79,7 @@ export default function Sidebar({ data, onItemClick, search, onSearchChange, fil
         )}
       </div>
 
-      <div style={{ flex:1, overflowY:'auto', padding:'4px 6px' }}>
+      <div style={{ flex:1, overflowY:'auto', padding:'4px 6px 20px' }}>
         {loading ? (
           <div style={{ textAlign:'center', padding:32, color: t.muted, fontSize:11 }}>
             <div style={{ marginBottom:8 }}>
