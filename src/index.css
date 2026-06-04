@@ -1,15 +1,22 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 html, body, #root {
+  margin: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  background: #fff5e8;
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@font-face {
+  font-family: "pmzd";
+  src: url("/sc-datav/font/pmzd.woff2") format("woff2");
+}
+
+@keyframes disaster-ripple-expand {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
 }
