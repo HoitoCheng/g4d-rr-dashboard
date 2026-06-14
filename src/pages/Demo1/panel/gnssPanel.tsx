@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useConfigStore } from "../stores";
 
 const Container = styled.div`
@@ -8,18 +9,22 @@ const Container = styled.div`
   gap: 8px;
   padding: 12px;
   height: 100%;
-  color: #e0e0e0;
+  color: #3d2f28;
   overflow: hidden;
+  background: rgba(255, 245, 232, 0.65);
+  backdrop-filter: blur(8px);
+  border-radius: 4px;
 `;
 
 const SectionTitle = styled.div`
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.5);
-  border-bottom: 1px solid rgba(255, 145, 0, 0.2);
+  color: rgba(0, 0, 0, 0.6);
+  border-bottom: 1px solid rgba(255, 145, 0, 0.4);
   padding-bottom: 4px;
   margin-bottom: 4px;
+  font-weight: 600;
 `;
 
 const SatRow = styled.div<{ $visible: boolean }>`
@@ -30,9 +35,12 @@ const SatRow = styled.div<{ $visible: boolean }>`
   padding: 3px 6px;
   border-radius: 3px;
   background: ${({ $visible }) =>
-    $visible ? "rgba(34, 197, 94, 0.08)" : "rgba(100, 100, 100, 0.08)"};
+    $visible ? "rgba(34, 197, 94, 0.12)" : "rgba(90, 74, 66, 0.08)"};
   color: ${({ $visible }) =>
-    $visible ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.35)"};
+    $visible ? "#15803d" : "#64748b"};
+  font-weight: 500;
+  border: 1px solid ${({ $visible }) =>
+    $visible ? "rgba(34, 197, 94, 0.2)" : "transparent"};
 `;
 
 const StatusDot = styled.div<{ $visible: boolean }>`
@@ -40,7 +48,7 @@ const StatusDot = styled.div<{ $visible: boolean }>`
   height: 6px;
   border-radius: 50%;
   background: ${({ $visible }) =>
-    $visible ? "#22c55e" : "#666"};
+    $visible ? "#22c55e" : "#94a3b8"};
   flex-shrink: 0;
 `;
 
@@ -55,13 +63,14 @@ const DOPBox = styled.div`
   text-align: center;
   padding: 4px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 245, 232, 0.7);
+  border: 1px solid rgba(234, 88, 12, 0.2);
 `;
 
 const DOPValue = styled.div<{ $good: boolean }>`
   font-size: 18px;
-  font-weight: 600;
-  color: ${({ $good }) => ($good ? "#22c55e" : "#ea580c")};
+  font-weight: 700;
+  color: ${({ $good }) => ($good ? "#15803d" : "#c2410c")};
 `;
 
 const FixBadge = styled.div<{ $quality: number }>`
@@ -69,30 +78,29 @@ const FixBadge = styled.div<{ $quality: number }>`
   padding: 6px 8px;
   border-radius: 4px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 1px;
   background: ${({ $quality }) =>
     $quality >= 4
       ? "rgba(34, 197, 94, 0.15)"
       : $quality >= 2
-        ? "rgba(255, 168, 0, 0.15)"
-        : "rgba(234, 88, 12, 0.15)"};
+        ? "rgba(251, 146, 60, 0.15)"
+        : "rgba(239, 68, 68, 0.15)"};
   color: ${({ $quality }) =>
-    $quality >= 4 ? "#22c55e" : $quality >= 2 ? "#ffa800" : "#ea580c"};
+    $quality >= 4 ? "#15803d" : $quality >= 2 ? "#c2410c" : "#dc2626"};
   border: 1px solid
     ${({ $quality }) =>
       $quality >= 4
-        ? "rgba(34, 197, 94, 0.3)"
+        ? "rgba(34, 197, 94, 0.4)"
         : $quality >= 2
-          ? "rgba(255, 168, 0, 0.3)"
-          : "rgba(234, 88, 12, 0.3)"};
+          ? "rgba(251, 146, 60, 0.4)"
+          : "rgba(239, 68, 68, 0.4)"};
 `;
 
 const Layout = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex: 1;
   min-height: 0;
 `;
@@ -119,6 +127,7 @@ const SkyplotCanvas = styled.canvas`
 `;
 
 export default function GnssPanel() {
+  const { t } = useTranslation();
   const gnssStatus = useConfigStore((s) => s.gnssStatus);
   const gnssLocation = useConfigStore((s) => s.gnssLocation);
   const fetchGnssStatus = useConfigStore((s) => s.fetchGnssStatus);
@@ -156,7 +165,7 @@ export default function GnssPanel() {
     ctx.clearRect(0, 0, w, h);
 
     // Background
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fillStyle = "rgba(255, 245, 232, 0.5)";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -164,22 +173,22 @@ export default function GnssPanel() {
     // Concentric rings (10°, 30°, 50°, 70°, 90°)
     for (let i = 1; i <= 4; i++) {
       const ringR = (r * i) / 4;
-      ctx.strokeStyle = `rgba(255,255,255,${0.1 + i * 0.03})`;
-      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = `rgba(234, 88, 12, ${0.15 + i * 0.05})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
       ctx.stroke();
 
       // Elevation label
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
-      ctx.font = "8px monospace";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "9px monospace";
       ctx.textAlign = "left";
       ctx.fillText(`${90 - i * 20}°`, cx + ringR + 2, cy + 3);
     }
 
     // Cardinal directions
-    ctx.fillStyle = "rgba(255,255,255,0.4)";
-    ctx.font = "9px monospace";
+    ctx.fillStyle = "#3d2f28";
+    ctx.font = "600 10px monospace";
     ctx.textAlign = "center";
     ctx.fillText("N", cx, cy - r - 2);
     ctx.fillText("E", cx + r + 2, cy);
@@ -214,8 +223,8 @@ export default function GnssPanel() {
 
       // Label
       if (sat.visible) {
-        ctx.fillStyle = "rgba(255,255,255,0.6)";
-        ctx.font = "7px monospace";
+        ctx.fillStyle = "#3d2f28";
+        ctx.font = "600 8px monospace";
         ctx.textAlign = "center";
         ctx.fillText(sat.id, sx, sy - 6);
       }
@@ -225,16 +234,17 @@ export default function GnssPanel() {
   if (!gnssStatus) {
     return (
       <Container>
-        <SectionTitle>GNSS Constellation</SectionTitle>
+        <SectionTitle>{t("gnss.constellation")}</SectionTitle>
         <div style={{
           flex: 1,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: "rgba(255,255,255,0.3)",
+          color: "#64748b",
           fontSize: 12,
+          fontWeight: 500,
         }}>
-          Acquiring satellites...
+          {t("gnss.acquiring")}
         </div>
       </Container>
     );
@@ -243,50 +253,50 @@ export default function GnssPanel() {
   return (
     <Container>
       <SectionTitle>
-        Galileo GNSS &middot; {gnssLocation.lat.toFixed(1)}&deg;N,{" "}
+        {t("gnss.galileoGnss")} &middot; {gnssLocation.lat.toFixed(1)}&deg;N,{" "}
         {gnssLocation.lng.toFixed(1)}&deg;E
       </SectionTitle>
 
-      <FixBadge $quality={gnssStatus.fixQuality}>
-        {gnssStatus.fixType} &middot; {gnssStatus.visibleCount}/
-        {gnssStatus.totalCount} sats
-      </FixBadge>
-
       <Layout>
-        <div>
-          <SectionTitle>DOP</SectionTitle>
-          <DOPRow>
-            <DOPBox>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>GDOP</div>
-              <DOPValue $good={gnssStatus.gdop < 3}>
-                {gnssStatus.gdop.toFixed(1)}
-              </DOPValue>
-            </DOPBox>
-            <DOPBox>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>PDOP</div>
-              <DOPValue $good={gnssStatus.pdop < 3}>
-                {gnssStatus.pdop.toFixed(1)}
-              </DOPValue>
-            </DOPBox>
-            <DOPBox>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>HDOP</div>
-              <DOPValue $good={gnssStatus.hdop < 2}>
-                {gnssStatus.hdop.toFixed(1)}
-              </DOPValue>
-            </DOPBox>
-          </DOPRow>
+        {/* Skyplot */}
+
+        <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+          <SectionTitle>{t("gnss.skyplot")}</SectionTitle>
+          <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <SkyplotCanvas ref={canvasRef} />
+          </div>
         </div>
 
-        <div>
-          <SectionTitle>Skyplot</SectionTitle>
-          <SkyplotCanvas ref={canvasRef} />
+        {/* DOP */}
+        <div style={{ flexShrink: 0 }}>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>
+            <SectionTitle style={{ margin: 0 }}>{t("gnss.dop")}</SectionTitle>
+            <div style={{ flex: 1 }} />
+            <FixBadge $quality={gnssStatus.fixQuality} style={{ padding: "3px 8px", fontSize: 11 }}>
+              {gnssStatus.fixType} &middot; {gnssStatus.visibleCount}/{gnssStatus.totalCount}
+            </FixBadge>
+          </div>
+          <DOPRow>
+            <DOPBox>
+              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{t("gnss.gdop")}</div>
+              <DOPValue $good={gnssStatus.gdop < 3}>{gnssStatus.gdop.toFixed(1)}</DOPValue>
+            </DOPBox>
+            <DOPBox>
+              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{t("gnss.pdop")}</div>
+              <DOPValue $good={gnssStatus.pdop < 3}>{gnssStatus.pdop.toFixed(1)}</DOPValue>
+            </DOPBox>
+            <DOPBox>
+              <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{t("gnss.hdop")}</div>
+              <DOPValue $good={gnssStatus.hdop < 2}>{gnssStatus.hdop.toFixed(1)}</DOPValue>
+            </DOPBox>
+          </DOPRow>
         </div>
       </Layout>
 
       <SectionTitle>
-        Satellites
+        {t("gnss.satellites")}
         <span style={{ float: "right", fontWeight: "normal", fontSize: 12 }}>
-          Visible: {gnssStatus.visibleCount}
+          {t("gnss.visible")}: {gnssStatus.visibleCount}
         </span>
       </SectionTitle>
 

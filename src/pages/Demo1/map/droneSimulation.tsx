@@ -168,6 +168,8 @@ export default function DroneSimulation() {
 
         if (progress < 1) {
           animId = requestAnimationFrame(frame);
+        } else {
+          useConfigStore.setState({ droneAnimDone: true });
         }
       }
 
@@ -184,9 +186,14 @@ export default function DroneSimulation() {
       person.bindPopup(`IR Target Found<br/>${target.location}<br/>Galileo SAR Confirmed`);
       allLayers.push(person);
 
-      // Scanning ring that pulses
+      // Scanning ring that pulses (40 cycles then complete)
       let scanStep = 0;
       const scan = setInterval(() => {
+        if (scanStep >= 40) {
+          clearInterval(scan);
+          useConfigStore.setState({ droneAnimDone: true });
+          return;
+        }
         // Remove old scan ring
         if (allLayers.length > 4) {
           const old = allLayers[4];
@@ -257,6 +264,7 @@ export default function DroneSimulation() {
               lat: target.lat, lng: target.lng, alt: 0,
               speed: 0, heading: 0, hdop: gnssStatus?.hdop ?? 1.2,
             },
+            droneAnimDone: true,
           });
           return;
         }
@@ -284,6 +292,7 @@ export default function DroneSimulation() {
       const upload = setInterval(() => {
         if (upStep > 30) {
           clearInterval(upload);
+          useConfigStore.setState({ droneAnimDone: true });
           return;
         }
         // Expanding ring from center

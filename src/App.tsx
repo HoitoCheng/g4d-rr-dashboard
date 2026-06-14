@@ -1,6 +1,7 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 
 const Demo0 = lazy(() => import("./pages/Demo0"));
 const Demo1 = lazy(() => import("./pages/Demo1"));
@@ -19,6 +20,14 @@ const Fallback = styled.div`
 `;
 
 function App() {
+  const { i18n } = useTranslation();
+
+  useEffect(() => {
+    const dir = i18n.language === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = dir;
+    document.documentElement.lang = i18n.language;
+  }, [i18n.language]);
+
   return (
     <Suspense fallback={<Fallback>Loading...</Fallback>}>
       <Routes>

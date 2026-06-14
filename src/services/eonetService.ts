@@ -214,9 +214,14 @@ function getCategoryName(categories?: { id: string; title?: string }[]) {
 }
 
 export async function fetchEonetEvents(
-  _daysBack = 90
+  daysBack = 60
 ): Promise<DisasterEvent[]> {
-  const attempts = [`?status=all&limit=500`];
+  // Prefer open (ongoing) events within the time window; fall back to
+  // all-status within the window if there aren't enough open ones.
+  const attempts = [
+    `?status=open&days=${daysBack}&limit=500`,
+    `?status=all&days=${daysBack}&limit=500`,
+  ];
 
   for (const query of attempts) {
     const url = `${EONET_API}${query}`;
@@ -256,7 +261,7 @@ export async function fetchEonetEvents(
 
           // For old events (>= 30 days), skip API and use eco-baseline directly
           if (daysAgo >= 30) {
-            const env = genEnvMetrics(disasterType, risk, lat, lng, true);
+            const env = await genEnvMetrics(disasterType, risk, lat, lng, true);
             mapped.push({
               id: `eonet-${event.id}-${idx}`,
               lat: +lat.toFixed(4),

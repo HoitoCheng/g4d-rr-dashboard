@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import Chart from "@/components/chart";
 import { BarChart, LineChart } from "echarts/charts";
 import {
@@ -27,7 +28,7 @@ const WeatherWrapper = styled.div`
 
 const Card = styled.div`
   position: relative;
-  background: rgba(255, 245, 232, 0.88);
+  background: rgba(255, 245, 232, 0.65);
   border: 1px solid rgba(255, 145, 0, 0.3);
   padding: 14px;
   backdrop-filter: blur(6px);
@@ -35,27 +36,41 @@ const Card = styled.div`
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 
   &::before {
     content: "";
     position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 10px;
-    height: 10px;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
     border-top: 2px solid #ea580c;
     border-left: 2px solid #ea580c;
+    transition: all 0.3s ease;
+    pointer-events: none;
   }
   &::after {
     content: "";
     position: absolute;
-    bottom: -1px;
-    right: -1px;
-    width: 10px;
-    height: 10px;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
     border-bottom: 2px solid #ea580c;
     border-right: 2px solid #ea580c;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 103, 21, 0.12);
+  }
+  &:hover::before,
+  &:hover::after {
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
   }
 `;
 
@@ -207,6 +222,7 @@ const COLORS = {
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function WeatherGrid() {
+  const { t } = useTranslation();
   const template = useConfigStore((s) => s.weatherTemplate);
   const [weather, setWeather] = useState<WeatherPoint[]>(generateMockWeather);
   const [forecast, setForecast] = useState<DailyForecast[]>(() =>
@@ -253,72 +269,56 @@ export default function WeatherGrid() {
     <Card style={{ gridArea: ["1/1/3/2","3/1/5/2","5/1/7/2","1/4/3/5","3/4/5/5","5/4/7/5"][i] }}>{children}</Card>
   );
 
-  if (template === 2) {
-    return (
-      <WeatherWrapper>
-        {[0,1,2,3,4,5].map((i) => (
-          <G key={i} i={i}>
-            <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", color:"#94a3b8", fontSize:13 }}>
-              <div style={{ fontSize:28, marginBottom:8 }}>🛰️</div>
-              <div>Satellite Cloud Mode</div>
-              <div style={{ fontSize:11, marginTop:4 }}>Cloud overlay active on map</div>
-            </div>
-          </G>
-        ))}
-      </WeatherWrapper>
-    );
-  }
-
   if (template === 0) {
     return (
       <WeatherWrapper>
         <G i={0}>
-          <CardTitle>Temperature <span>TEMP</span></CardTitle>
+          <CardTitle>{t("weather.temperature")} <span>{t("weather.tempTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Average</MetricLabel><MetricValue>{avgT.toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Max</MetricLabel><MetricValue $color="#ef4444">{(avgT+4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Min</MetricLabel><MetricValue $color="#3b82f6">{(avgT-4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue>{avgT.toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.max")}</MetricLabel><MetricValue $color="#ef4444">{(avgT+4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.min")}</MetricLabel><MetricValue $color="#3b82f6">{(avgT-4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.temperature).slice(0,8)), sorted((w)=>w.temperature).slice(0,8).map((w)=>Math.round(w.temperature)), COLORS.temp, "°C")} />
         </G>
         <G i={1}>
-          <CardTitle>Humidity <span>MOISTURE</span></CardTitle>
+          <CardTitle>{t("weather.humidity")} <span>{t("weather.moistureTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Average</MetricLabel><MetricValue $color={COLORS.humid}>{avgH.toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Comfort</MetricLabel><MetricValue $color="#10b981">{avgH>70?"Humid":avgH>40?"OK":"Dry"}</MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.humid}>{avgH.toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.comfort")}</MetricLabel><MetricValue $color="#10b981">{t(avgH>70 ? "weather.humid" : avgH>40 ? "weather.ok" : "weather.dry")}</MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.humidity).slice(0,8)), sorted((w)=>w.humidity).slice(0,8).map((w)=>Math.round(w.humidity)), COLORS.humid, "%")} />
         </G>
         <G i={2}>
-          <CardTitle>Wind <span>AIR FLOW</span></CardTitle>
+          <CardTitle>{t("weather.wind")} <span>{t("weather.airFlowTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Average</MetricLabel><MetricValue $color={COLORS.wind}>{avgW.toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Gust</MetricLabel><MetricValue $color="#f97316">{(avgW*1.5).toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.wind}>{avgW.toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.gust")}</MetricLabel><MetricValue $color="#f97316">{(avgW*1.5).toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.windSpeed).slice(0,8)), sorted((w)=>w.windSpeed).slice(0,8).map((w)=>Math.round(w.windSpeed)), COLORS.wind, "km/h")} />
         </G>
         <G i={3}>
-          <CardTitle>Pressure <span>BARO</span></CardTitle>
+          <CardTitle>{t("weather.pressure")} <span>{t("weather.baroTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Average</MetricLabel><MetricValue $color={COLORS.pressure}>{avgP.toFixed(0)}<MetricUnit>hPa</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Trend</MetricLabel><MetricValue $color="#10b981">Stable</MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.pressure}>{avgP.toFixed(0)}<MetricUnit>hPa</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.trend")}</MetricLabel><MetricValue $color="#10b981">{t("weather.stable")}</MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.pressure).slice(0,8)), sorted((w)=>w.pressure).slice(0,8).map((w)=>w.pressure), COLORS.pressure, "hPa")} />
         </G>
         <G i={4}>
-          <CardTitle>City Comparison <span>COMPARE</span></CardTitle>
+          <CardTitle>{t("weather.cityComparison")} <span>{t("weather.compareTag")}</span></CardTitle>
           <ScrollBox>
-            <div style={{fontSize:10,fontWeight:600,color:"#94a3b8",marginBottom:4}}>City · Temp · Humidity · Wind</div>
+            <div style={{fontSize:10,fontWeight:600,color:"#94a3b8",marginBottom:4}}>{t("weather.cityHeader")}</div>
             {weather.slice(0,14).map((w,i)=>(
               <CityRow key={i}><span className="city">{w.location.split(",")[0]}</span><span className="val" style={{fontSize:11}}>{Math.round(w.temperature)}°C · {w.humidity}% · {Math.round(w.windSpeed)}km/h</span></CityRow>
             ))}
           </ScrollBox>
         </G>
         <G i={5}>
-          <CardTitle>Cloud & Visibility <span>SKY</span></CardTitle>
+          <CardTitle>{t("weather.cloudVisibility")} <span>{t("weather.skyTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Avg Cloud</MetricLabel><MetricValue $color={COLORS.cloud}>{avg((w)=>w.cloudCover).toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Avg Visibility</MetricLabel><MetricValue $color={COLORS.vis}>{(avgV/1000).toFixed(1)}<MetricUnit>km</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.avgCloud")}</MetricLabel><MetricValue $color={COLORS.cloud}>{avg((w)=>w.cloudCover).toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.avgVisibility")}</MetricLabel><MetricValue $color={COLORS.vis}>{(avgV/1000).toFixed(1)}<MetricUnit>km</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.cloudCover).slice(0,8)), sorted((w)=>w.cloudCover).slice(0,8).map((w)=>Math.round(w.cloudCover)), COLORS.cloud, "%")} />
         </G>
@@ -331,25 +331,25 @@ export default function WeatherGrid() {
     return (
       <WeatherWrapper>
         <G i={0}>
-          <CardTitle>Precipitation <span>RAIN</span></CardTitle>
+          <CardTitle>{t("weather.precipitation")} <span>{t("weather.rainTag")}</span></CardTitle>
           <MetricRow>
-            <Metric><MetricLabel>Total</MetricLabel><MetricValue $color={COLORS.rain}>{sumP.toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Max</MetricLabel><MetricValue $color={COLORS.humid}>{maxP.toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>Average</MetricLabel><MetricValue>{(sumP/Math.max(1,weather.length)).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.total")}</MetricLabel><MetricValue $color={COLORS.rain}>{sumP.toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.max")}</MetricLabel><MetricValue $color={COLORS.humid}>{maxP.toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue>{(sumP/Math.max(1,weather.length)).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(byRain.slice(0,8)), byRain.slice(0,8).map((w)=>+w.precipitation.toFixed(1)), COLORS.rain, "mm")} />
         </G>
         <G i={1}>
-          <CardTitle>Rain Stats <span>SUMMARY</span></CardTitle>
+          <CardTitle>{t("weather.rainStats")} <span>{t("weather.summaryTag")}</span></CardTitle>
           <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:12}}>
             <MetricRow>
-              <Metric><MetricLabel>Rainy (&gt;0.5mm)</MetricLabel><MetricValue $color={COLORS.rain}>{weather.filter((w)=>w.precipitation>0.5).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
-              <Metric><MetricLabel>Dry Cities</MetricLabel><MetricValue $color="#f97316">{weather.filter((w)=>w.precipitation<0.1).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
+              <Metric><MetricLabel>{t("weather.rainy")}</MetricLabel><MetricValue $color={COLORS.rain}>{weather.filter((w)=>w.precipitation>0.5).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
+              <Metric><MetricLabel>{t("weather.dryCities")}</MetricLabel><MetricValue $color="#f97316">{weather.filter((w)=>w.precipitation<0.1).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
             </MetricRow>
           </div>
         </G>
         <G i={2}>
-          <CardTitle>24h Detail <span>ALL CITIES</span></CardTitle>
+          <CardTitle>{t("weather.detail24h")} <span>{t("weather.allCitiesTag")}</span></CardTitle>
           <ScrollBox>
             {byRain.map((w,i)=>(
               <CityRow key={i}><span className="city">{w.location.split(",")[0]}</span><span className="val" style={{color:w.precipitation>2?COLORS.rain:w.precipitation>0.1?"#eab308":"#94a3b8"}}>{w.precipitation.toFixed(1)}mm</span></CityRow>
@@ -357,19 +357,19 @@ export default function WeatherGrid() {
           </ScrollBox>
         </G>
         <G i={3}>
-          <CardTitle>Humidity Levels <span>WETNESS</span></CardTitle>
+          <CardTitle>{t("weather.humidityLevels")} <span>{t("weather.wetnessTag")}</span></CardTitle>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.humidity).slice(0,8)), sorted((w)=>w.humidity).slice(0,8).map((w)=>Math.round(w.humidity)), COLORS.humid, "%")} />
         </G>
         <G i={4}>
-          <CardTitle>Cloud vs Rain <span>CORRELATION</span></CardTitle>
-          <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis, data:cityNames(sorted((w)=>w.cloudCover).slice(0,7))}, series:[{type:"bar",name:"Cloud %",data:sorted((w)=>w.cloudCover).slice(0,7).map((w)=>({value:Math.round(w.cloudCover),itemStyle:{color:COLORS.cloud}})), barWidth:8},{type:"bar",name:"Rain mm",data:sorted((w)=>w.cloudCover).slice(0,7).map((w)=>({value:+w.precipitation.toFixed(1),itemStyle:{color:COLORS.rain}})), barWidth:8}], tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}}}} />
+          <CardTitle>{t("weather.cloudVsRain")} <span>{t("weather.correlationTag")}</span></CardTitle>
+          <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis, data:cityNames(sorted((w)=>w.cloudCover).slice(0,7))}, series:[{type:"bar",name:t("weather.cloudPct"),data:sorted((w)=>w.cloudCover).slice(0,7).map((w)=>({value:Math.round(w.cloudCover),itemStyle:{color:COLORS.cloud}})), barWidth:8},{type:"bar",name:t("weather.rainMm"),data:sorted((w)=>w.cloudCover).slice(0,7).map((w)=>({value:+w.precipitation.toFixed(1),itemStyle:{color:COLORS.rain}})), barWidth:8}], tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}}}} />
         </G>
         <G i={5}>
-          <CardTitle>Total Rainfall <span>TOTAL</span></CardTitle>
+          <CardTitle>{t("weather.totalRainfall")} <span>{t("weather.totalTag")}</span></CardTitle>
           <CenterBox>
             <div style={{fontSize:44,fontWeight:700,color:COLORS.rain}}>{sumP.toFixed(1)}</div>
-            <div style={{fontSize:13,color:"#94a3b8",marginTop:4}}>Total Precipitation (mm)</div>
-            <div style={{fontSize:12,color:"#5a4a42",marginTop:8}}>Across {weather.length} cities</div>
+            <div style={{fontSize:13,color:"#94a3b8",marginTop:4}}>{t("weather.totalPrecipitation")}</div>
+            <div style={{fontSize:12,color:"#5a4a42",marginTop:8}}>{t("weather.acrossCities", { count: weather.length })}</div>
           </CenterBox>
         </G>
       </WeatherWrapper>
@@ -377,37 +377,37 @@ export default function WeatherGrid() {
   }
 
   if (template === 3) {
-    const dates = forecast.map((d,i)=>i===0?"Today":dayNames[new Date(d.date).getDay()]);
+    const dates = forecast.map((d,i)=>i===0 ? t("weather.today") : dayNames[new Date(d.date).getDay()]);
     return (
       <WeatherWrapper>
         <G i={0}>
-          <CardTitle>7-Day Forecast <span>FORECAST</span></CardTitle>
-          <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:dates.slice(0,7)}, tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}, formatter:(params:any)=>{const d=forecast[params[0].dataIndex];return `${dates[params[0].dataIndex]}: ${d.tempMax}°/${d.tempMin}° · ${d.precipitation}mm`}}, series:[{type:"bar",name:"High",data:forecast.slice(0,7).map((d)=>({value:d.tempMax,itemStyle:{color:COLORS.temp}})), barWidth:10},{type:"bar",name:"Low",data:forecast.slice(0,7).map((d)=>({value:d.tempMin,itemStyle:{color:COLORS.humid}})), barWidth:10}]}} />
+          <CardTitle>{t("weather.daysForecast", { days: 7 })} <span>{t("weather.forecastTag")}</span></CardTitle>
+          <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:dates.slice(0,7)}, tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}, formatter:(params:any)=>{const d=forecast[params[0].dataIndex];return `${dates[params[0].dataIndex]}: ${d.tempMax}°/${d.tempMin}° · ${d.precipitation}mm`}}, series:[{type:"bar",name:t("weather.high"),data:forecast.slice(0,7).map((d)=>({value:d.tempMax,itemStyle:{color:COLORS.temp}})), barWidth:10},{type:"bar",name:t("weather.low"),data:forecast.slice(0,7).map((d)=>({value:d.tempMin,itemStyle:{color:COLORS.humid}})), barWidth:10}]}} />
         </G>
         <G i={1}>
-          <CardTitle>Statistics <span>STATS</span></CardTitle>
+          <CardTitle>{t("weather.statistics")} <span>{t("weather.statsTag")}</span></CardTitle>
           <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:10}}>
-            <MetricRow><Metric><MetricLabel>Max Temp</MetricLabel><MetricValue $color="#ef4444">{Math.max(...forecast.map((d)=>d.tempMax))}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>Min Temp</MetricLabel><MetricValue $color={COLORS.humid}>{Math.min(...forecast.map((d)=>d.tempMin))}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
-            <MetricRow><Metric><MetricLabel>Total Rain</MetricLabel><MetricValue $color={COLORS.rain}>{forecast.reduce((s,d)=>s+d.precipitation,0).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric><Metric><MetricLabel>Rainy Days</MetricLabel><MetricValue $color={COLORS.humid}>{forecast.filter((d)=>d.precipitation>1).length}<MetricUnit>/ {forecast.length}</MetricUnit></MetricValue></Metric></MetricRow>
+            <MetricRow><Metric><MetricLabel>{t("weather.maxTemp")}</MetricLabel><MetricValue $color="#ef4444">{Math.max(...forecast.map((d)=>d.tempMax))}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.minTemp")}</MetricLabel><MetricValue $color={COLORS.humid}>{Math.min(...forecast.map((d)=>d.tempMin))}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
+            <MetricRow><Metric><MetricLabel>{t("weather.totalRain")}</MetricLabel><MetricValue $color={COLORS.rain}>{forecast.reduce((s,d)=>s+d.precipitation,0).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.rainyDays")}</MetricLabel><MetricValue $color={COLORS.humid}>{forecast.filter((d)=>d.precipitation>1).length}<MetricUnit>/ {forecast.length}</MetricUnit></MetricValue></Metric></MetricRow>
           </div>
         </G>
         <G i={2}>
-          <CardTitle>High Trend <span>TREND</span></CardTitle>
+          <CardTitle>{t("weather.highTrend")} <span>{t("weather.trendTag")}</span></CardTitle>
           <ChartCard use={[LineChart,BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:dates.slice(0,7)}, yAxis:{...BAR_COMMON.yAxis, min:Math.min(...forecast.map((d)=>d.tempMin))-2}, series:[{type:"line",data:forecast.slice(0,7).map((d)=>d.tempMax), smooth:true, lineStyle:{color:COLORS.temp,width:2}, itemStyle:{color:COLORS.temp}, areaStyle:{color:{type:"linear",x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:"rgba(234,88,12,0.25)"},{offset:1,color:"rgba(234,88,12,0.02)"}]}}}]}} />
         </G>
         <G i={3}>
-          <CardTitle>Rain Forecast <span>PRECIP</span></CardTitle>
+          <CardTitle>{t("weather.rainForecast")} <span>{t("weather.precipTag")}</span></CardTitle>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(dates.slice(0,7), forecast.slice(0,7).map((d)=>+d.precipitation.toFixed(1)), COLORS.rain, "mm")} />
         </G>
         <G i={4}>
-          <CardTitle>Wind Forecast <span>WIND</span></CardTitle>
+          <CardTitle>{t("weather.windForecast")} <span>{t("weather.windTag")}</span></CardTitle>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(dates.slice(0,7), forecast.slice(0,7).map((d)=>Math.round(d.windSpeed)), COLORS.wind, "km/h")} />
         </G>
         <G i={5}>
-          <CardTitle>10-Day Summary <span>OVERVIEW</span></CardTitle>
+          <CardTitle>{t("weather.daySummary", { days: 10 })} <span>{t("weather.overviewTag")}</span></CardTitle>
           <CenterBox>
-            <MetricRow style={{width:"100%"}}><Metric><MetricLabel>Avg High</MetricLabel><MetricValue>{(forecast.reduce((s,d)=>s+d.tempMax,0)/forecast.length).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>Avg Low</MetricLabel><MetricValue $color={COLORS.humid}>{(forecast.reduce((s,d)=>s+d.tempMin,0)/forecast.length).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
-            <MetricRow style={{width:"100%"}}><Metric><MetricLabel>Total Rain</MetricLabel><MetricValue $color={COLORS.rain}>{forecast.reduce((s,d)=>s+d.precipitation,0).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric><Metric><MetricLabel>Windy Days</MetricLabel><MetricValue $color={COLORS.wind}>{forecast.filter((d)=>d.windSpeed>25).length}<MetricUnit>/ {forecast.length}</MetricUnit></MetricValue></Metric></MetricRow>
+            <MetricRow style={{width:"100%"}}><Metric><MetricLabel>{t("weather.avgHigh")}</MetricLabel><MetricValue>{(forecast.reduce((s,d)=>s+d.tempMax,0)/forecast.length).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.avgLow")}</MetricLabel><MetricValue $color={COLORS.humid}>{(forecast.reduce((s,d)=>s+d.tempMin,0)/forecast.length).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
+            <MetricRow style={{width:"100%"}}><Metric><MetricLabel>{t("weather.totalRain")}</MetricLabel><MetricValue $color={COLORS.rain}>{forecast.reduce((s,d)=>s+d.precipitation,0).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.windyDays")}</MetricLabel><MetricValue $color={COLORS.wind}>{forecast.filter((d)=>d.windSpeed>25).length}<MetricUnit>/ {forecast.length}</MetricUnit></MetricValue></Metric></MetricRow>
           </CenterBox>
         </G>
       </WeatherWrapper>
@@ -420,44 +420,44 @@ export default function WeatherGrid() {
   return (
     <WeatherWrapper>
       <G i={0}>
-        <CardTitle>Alerts Overview <span>WARNINGS</span></CardTitle>
+        <CardTitle>{t("weather.alertsOverview")} <span>{t("weather.warningsTag")}</span></CardTitle>
         <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:10}}>
-          <MetricRow><Metric><MetricLabel>Heat (&gt;35°C)</MetricLabel><MetricValue $color="#ef4444">{heatRisk}<MetricUnit>cities</MetricUnit></MetricValue></Metric><Metric><MetricLabel>Strong Wind</MetricLabel><MetricValue $color="#f97316">{strongWind}<MetricUnit>cities</MetricUnit></MetricValue></Metric></MetricRow>
-          <MetricRow><Metric><MetricLabel>Low Vis</MetricLabel><MetricValue $color={COLORS.vis}>{lowVis}<MetricUnit>cities</MetricUnit></MetricValue></Metric></MetricRow>
+          <MetricRow><Metric><MetricLabel>{t("weather.heatLabel")}</MetricLabel><MetricValue $color="#ef4444">{heatRisk}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.strongWindLabel")}</MetricLabel><MetricValue $color="#f97316">{strongWind}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric></MetricRow>
+          <MetricRow><Metric><MetricLabel>{t("weather.lowVisLabel")}</MetricLabel><MetricValue $color={COLORS.vis}>{lowVis}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric></MetricRow>
         </div>
       </G>
       <G i={1}>
-        <CardTitle>Temperature Extremes <span>HEAT</span></CardTitle>
+        <CardTitle>{t("weather.temperatureExtremes")} <span>{t("weather.heatTag")}</span></CardTitle>
         <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.temperature).slice(0,8)), sorted((w)=>w.temperature).slice(0,8).map((w)=>Math.round(w.temperature)), COLORS.temp, "°C")} />
       </G>
       <G i={2}>
-        <CardTitle>Wind & Visibility <span>HAZARD</span></CardTitle>
-        <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:cityNames(sorted((w)=>w.windSpeed).slice(0,7))}, series:[{type:"bar",name:"Wind",data:sorted((w)=>w.windSpeed).slice(0,7).map((w)=>({value:Math.round(w.windSpeed),itemStyle:{color:COLORS.wind}})), barWidth:8},{type:"bar",name:"Vis(km)",data:sorted((w)=>w.windSpeed).slice(0,7).map((w)=>({value:+(w.visibility/1000).toFixed(1),itemStyle:{color:COLORS.vis}})), barWidth:8}], tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}}}} />
+        <CardTitle>{t("weather.windVisibility")} <span>{t("weather.hazardTag")}</span></CardTitle>
+        <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:cityNames(sorted((w)=>w.windSpeed).slice(0,7))}, series:[{type:"bar",name:t("weather.wind"),data:sorted((w)=>w.windSpeed).slice(0,7).map((w)=>({value:Math.round(w.windSpeed),itemStyle:{color:COLORS.wind}})), barWidth:8},{type:"bar",name:t("weather.visKm"),data:sorted((w)=>w.windSpeed).slice(0,7).map((w)=>({value:+(w.visibility/1000).toFixed(1),itemStyle:{color:COLORS.vis}})), barWidth:8}], tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}}}} />
       </G>
       <G i={3}>
-        <CardTitle>Visibility <span>VIS</span></CardTitle>
+        <CardTitle>{t("weather.visibility")} <span>{t("weather.visTag")}</span></CardTitle>
         <MetricRow>
-          <Metric><MetricLabel>Average</MetricLabel><MetricValue $color={COLORS.vis}>{(avgV/1000).toFixed(1)}<MetricUnit>km</MetricUnit></MetricValue></Metric>
-          <Metric><MetricLabel>Cloud Cover</MetricLabel><MetricValue $color={COLORS.cloud}>{avg((w)=>w.cloudCover).toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
+          <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.vis}>{(avgV/1000).toFixed(1)}<MetricUnit>km</MetricUnit></MetricValue></Metric>
+          <Metric><MetricLabel>{t("weather.cloudCover")}</MetricLabel><MetricValue $color={COLORS.cloud}>{avg((w)=>w.cloudCover).toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
         </MetricRow>
         <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.visibility).slice(0,8)), sorted((w)=>w.visibility).slice(0,8).map((w)=>+(w.visibility/1000).toFixed(1)), COLORS.vis, "km")} />
       </G>
       <G i={4}>
-        <CardTitle>Full Comparison <span>ALL</span></CardTitle>
+        <CardTitle>{t("weather.fullComparison")} <span>{t("weather.allTag")}</span></CardTitle>
         <ScrollBox>
-          <div style={{fontSize:10,fontWeight:600,color:"#94a3b8",marginBottom:4}}>City · Temp · Wind · Vis · Cloud</div>
+          <div style={{fontSize:10,fontWeight:600,color:"#94a3b8",marginBottom:4}}>{t("weather.compHeader")}</div>
           {weather.slice(0,12).map((w,i)=>(
             <CityRow key={i}><span className="city">{w.location.split(",")[0]}</span><span className="val" style={{fontSize:11}}>{Math.round(w.temperature)}°C · {Math.round(w.windSpeed)}km · {(w.visibility/1000).toFixed(1)}km · {w.cloudCover}%</span></CityRow>
           ))}
         </ScrollBox>
       </G>
       <G i={5}>
-        <CardTitle>Alerts Detail <span>ALERTS</span></CardTitle>
+        <CardTitle>{t("weather.alertsDetail")} <span>{t("weather.alertsTag")}</span></CardTitle>
         <CenterBox>
           <div style={{fontSize:13,color:"#5a4a42",lineHeight:1.8}}>
-            {heatRisk>0?<div>🔴 Heat: {heatRisk} cities &gt;35°C</div>:<div>✅ No extreme heat</div>}
-            {strongWind>0?<div>🟡 Wind: {strongWind} cities</div>:<div>✅ No strong wind</div>}
-            {lowVis>0?<div>🟠 Low vis: {lowVis} cities</div>:<div>✅ Normal visibility</div>}
+            {heatRisk>0 ? <div>{t("weather.alertHeat", { count: heatRisk })}</div> : <div>{t("weather.alertNoHeat")}</div>}
+            {strongWind>0 ? <div>{t("weather.alertWind", { count: strongWind })}</div> : <div>{t("weather.alertNoWind")}</div>}
+            {lowVis>0 ? <div>{t("weather.alertVis", { count: lowVis })}</div> : <div>{t("weather.alertNormalVis")}</div>}
           </div>
         </CenterBox>
       </G>

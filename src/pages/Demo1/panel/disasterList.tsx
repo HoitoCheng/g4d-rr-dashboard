@@ -1,5 +1,8 @@
+import { type ReactNode } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useConfigStore } from "../stores";
+import { PulseEmoji, SpinEmoji } from "./emojiAnimations";
 
 const Wrapper = styled.div`
   position: relative;
@@ -10,7 +13,7 @@ const Wrapper = styled.div`
 `;
 
 const Inner = styled.div`
-  background: rgba(255, 245, 232, 0.9);
+  background: rgba(255, 245, 232, 0.65);
   border: 1px solid rgba(255, 145, 0, 0.25);
   border-left: none;
   backdrop-filter: blur(8px);
@@ -98,10 +101,18 @@ const ItemMeta = styled.div`
   gap: 10px;
 `;
 
-const TypeIcon: Record<string, string> = {
-  Flood: "🌊",
-  Wildfire: "🔥",
-  Drought: "🏜️",
+const TypeIcon: Record<string, ReactNode> = {
+  Flood: <PulseEmoji>🌊</PulseEmoji>,
+  Wildfire: <PulseEmoji>🔥</PulseEmoji>,
+  Drought: <PulseEmoji>🏜️</PulseEmoji>,
+};
+
+const ReportTypeIcon: Record<string, ReactNode> = {
+  Flood: <PulseEmoji>🌊</PulseEmoji>,
+  Wildfire: <PulseEmoji>🔥</PulseEmoji>,
+  Drought: <PulseEmoji>🏜️</PulseEmoji>,
+  Storm: <SpinEmoji>🌀</SpinEmoji>,
+  Other: <PulseEmoji>📌</PulseEmoji>,
 };
 
 const riskColor: Record<string, string> = {
@@ -110,20 +121,74 @@ const riskColor: Record<string, string> = {
   Low: "#22C55E",
 };
 
+const SectionLabel = styled.div`
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  padding: 8px 16px 4px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+`;
+
 export default function DisasterList() {
+  const { t } = useTranslation();
   const selected = useConfigStore((s) => s.selectedDisasterId);
   const setSelected = (id: string | null) =>
     useConfigStore.setState({ selectedDisasterId: id });
   const events = useConfigStore((s) => s.events);
+  const citizenReports = useConfigStore((s) => s.citizenReports);
+
+  const activeCitizenReports = citizenReports.filter((r) => r.status !== "resolved");
 
   return (
     <Wrapper>
       <Inner>
         <Header>
-          Disaster Events
-          <span>{events.length} active</span>
+          {t("disasterList.title")}
+          <span>{t("disasterList.activeCount", { count: events.length + activeCitizenReports.length })}</span>
         </Header>
         <List>
+          {/* Citizen Reports section */}
+          {activeCitizenReports.length > 0 && (
+            <>
+              <SectionLabel><PulseEmoji>📱</PulseEmoji> {t("disasterList.citizenReports", { count: activeCitizenReports.length })}</SectionLabel>
+              {activeCitizenReports.map((r, i) => (
+                <Item
+                  key={r.id}
+                  $active={selected === r.id}
+                  $index={i}
+                  onClick={() => {
+                    useConfigStore.setState({
+                      selectedDisasterId: selected === r.id ? null : r.id,
+                    });
+                  }}
+                  style={{ borderLeftColor: "#0891B2" }}
+                >
+                  <ItemTitle>
+                    {ReportTypeIcon[r.type] || <PulseEmoji>📌</PulseEmoji>} {t(`report.types.${r.type}`)}
+                    <Badge $color={
+                      r.status === "pending" ? "#F59E0B"
+                      : r.status === "verified" ? "#0891B2"
+                      : "#22C55E"
+                    }>
+                      {t(`disasterList.status.${r.status}`)}
+                    </Badge>
+                    <span style={{ fontSize: 10, color: "#94a3b8", fontWeight: 400 }}>{t("disasterList.citizen")}</span>
+                  </ItemTitle>
+                  <ItemMeta>
+                    <span>{r.description.substring(0, 40)}{r.description.length > 40 ? "..." : ""}</span>
+                    <span>·</span>
+                    <span>
+                      {t("disasterList.daysAgo", { days: Math.round((Date.now() - new Date(r.createdAt).getTime()) / 86400000) })}
+                    </span>
+                  </ItemMeta>
+                </Item>
+              ))}
+            </>
+          )}
+
+          {/* EONET Events section */}
+          <SectionLabel><SpinEmoji>🛰️</SpinEmoji> {t("disasterList.eonetEvents", { count: events.length })}</SectionLabel>
           {events.map((e, i) => (
             <Item
               key={e.id}
@@ -135,7 +200,7 @@ export default function DisasterList() {
               }
             >
               <ItemTitle>
-                {TypeIcon[e.type] || "📍"} {e.type}
+                {TypeIcon[e.type] || <PulseEmoji>📍</PulseEmoji>} {t(`report.types.${e.type}`)}
                 <Badge $color={riskColor[e.riskLevel] || "#94a3b8"}>
                   {e.riskLevel}
                 </Badge>
@@ -143,7 +208,7 @@ export default function DisasterList() {
               <ItemMeta>
                 <span>{e.location}</span>
                 <span>·</span>
-                <span>{e.daysAgo}d ago</span>
+                <span>{t("disasterList.daysAgo", { days: e.daysAgo })}</span>
               </ItemMeta>
             </Item>
           ))}

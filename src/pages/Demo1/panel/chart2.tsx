@@ -6,7 +6,7 @@ import { getRegionBreakdown } from "@/disasterData";
 
 export default function Chart2() {
   const events = useConfigStore((s) => s.events);
-  const regions = getRegionBreakdown(events as any);
+  const regions = getRegionBreakdown(events);
   const sorted = Object.entries(regions).sort((a, b) => b[1].total - a[1].total).slice(0, 8);
   const names = sorted.map(([name]) => name);
   const totals = sorted.map(([, d]) => d.total);
@@ -24,11 +24,11 @@ export default function Chart2() {
           borderWidth: 1,
           borderRadius: 4,
         },
-        grid: { top: 10, bottom: 15, left: 10, right: 10, containLabel: true },
+        grid: { top: 10, bottom: 60, left: 10, right: 10, containLabel: true },
         xAxis: {
           type: "category",
           data: names,
-          axisLabel: { color: "#5a4a42", fontSize: 11, rotate: 25 },
+          axisLabel: { color: "#5a4a42", fontSize: 11, rotate: 45, interval: 0 },
           axisLine: { lineStyle: { color: "rgba(0,0,0,0.1)" } },
           axisTick: { show: false },
         },

@@ -6,6 +6,7 @@ import {
   type WeatherPoint,
   type DailyForecast,
 } from "@/services/weatherService";
+import { FloatEmoji, BounceEmoji, PulseEmoji, FlickerEmoji } from "./emojiAnimations";
 
 const degToCompass = (d: number) => {
   const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -130,7 +131,7 @@ export default function WeatherContent({
   const avgV = avg((w) => w.visibility);
   const avgC = avg((w) => w.cloudCover);
 
-  // ── Template 0: 基础实况 ──
+  // ── Template 0: Current Conditions ──
   if (template === 0) {
     if (cardIndex === 0)
       return (
@@ -218,7 +219,7 @@ export default function WeatherContent({
       );
   }
 
-  // ── Template 1: 降水雷达 ──
+  // ── Template 1: Precipitation Radar ──
   if (template === 1) {
     const maxP = Math.max(0.1, ...weather.map((w) => w.precipitation));
     if (cardIndex === 0)
@@ -302,7 +303,7 @@ export default function WeatherContent({
             .map((w, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0", borderBottom: "1px solid rgba(0,0,0,0.04)", fontSize: 12 }}>
                 <span>{w.location.split(",")[0]}</span>
-                <span>☁️ {w.cloudCover}% · 💧 {w.precipitation.toFixed(1)}mm</span>
+                <span><FloatEmoji>☁️</FloatEmoji> {w.cloudCover}% · <BounceEmoji>💧</BounceEmoji> {w.precipitation.toFixed(1)}mm</span>
               </div>
             ))}
         </div>
@@ -320,7 +321,7 @@ export default function WeatherContent({
       );
   }
 
-  // ── Template 3: 长期预报 ──
+  // ── Template 3: Long-term Forecast ──
   if (template === 3) {
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     if (cardIndex === 0)
@@ -415,7 +416,7 @@ export default function WeatherContent({
       );
   }
 
-  // ── Template 4: 特殊气象 ──
+  // ── Template 4: Special Weather ──
   if (template === 4) {
     const highUV = weather.filter((w) => w.cloudCover < 25).length;
     const lowVis = weather.filter((w) => w.visibility < 4000).length;
@@ -501,9 +502,9 @@ export default function WeatherContent({
         <div style={{ ...scrollStyle, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
           <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Alerts Summary</div>
           <div style={{ fontSize: 11, color: "#5a4a42", textAlign: "center" }}>
-            {heatRisk > 0 ? `🔴 Heat alert: ${heatRisk} cities >35°C` : "✅ No extreme heat"}{"\n"}
-            {strongWind > 0 ? `🟡 Wind alert: ${strongWind} cities` : "✅ No strong wind"}{"\n"}
-            {lowVis > 0 ? `🟠 Low visibility: ${lowVis} cities` : "✅ Normal visibility"}
+            {heatRisk > 0 ? <><FlickerEmoji>🔴</FlickerEmoji> Heat alert: {heatRisk} cities &gt;35°C</> : <><PulseEmoji>✅</PulseEmoji> No extreme heat</>}{"\n"}
+            {strongWind > 0 ? <><FlickerEmoji>🟡</FlickerEmoji> Wind alert: {strongWind} cities</> : <><PulseEmoji>✅</PulseEmoji> No strong wind</>}{"\n"}
+            {lowVis > 0 ? <><FlickerEmoji>🟠</FlickerEmoji> Low visibility: {lowVis} cities</> : <><PulseEmoji>✅</PulseEmoji> Normal visibility</>}
           </div>
         </div>
       );

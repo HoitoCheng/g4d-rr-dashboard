@@ -7,8 +7,8 @@ import { getAvgEnvIndex, getEnvStats } from "@/disasterData";
 
 export default function Chart4() {
   const events = useConfigStore((s) => s.events);
-  const avgEnv = getAvgEnvIndex(events as any);
-  const envStats = getEnvStats(events as any);
+  const avgEnv = getAvgEnvIndex(events);
+  const envStats = getEnvStats(events);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", color: "#5a4a42" }}>

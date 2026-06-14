@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: "/sc-datav/",
   resolve: {
     alias: {
       "@": resolve("src"),

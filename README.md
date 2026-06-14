@@ -297,18 +297,69 @@ The platform is built on open standards (React + Leaflet) and open data (NASA EO
 - Extended to **agricultural monitoring** with real soil moisture sensor integration
 - Used as a **Galileo awareness tool** for capacity building in African GNSS downstream services
 
-### Market Potential
-Target users include:
-- **Government agencies**: National disaster management authorities, meteorological departments
-- **Humanitarian organisations**: UN OCHA, IOM, Red Cross
-- **Private sector**: Insurance companies (risk assessment), drone logistics startups
-- **Research institutions**: Universities studying climate adaptation in Africa
+### Market Potential & Business Model
 
-### Impact
-By demonstrating GNSS/Galileo-enabled disaster response in an accessible, browser-based platform, this dashboard aims to:
-- Reduce emergency response time through integrated GNSS situational awareness
-- Showcase Galileo's potential for African DRR applications
-- Foster adoption of GNSS/Galileo downstream services across African markets
+#### Target Users
+
+| User Segment | Use Case | Willingness to Pay |
+|--------------|----------|-------------------|
+| **National Disaster Management Agencies** | Real-time disaster monitoring, emergency response coordination | ✅ High (government procurement) |
+| **UN Agencies** (OCHA, WFP, IOM) | Field operation planning, resource allocation | ✅ Medium (project funding) |
+| **Agricultural Insurance Companies** | Risk assessment, premium pricing, claims validation | ✅ High (B2B SaaS) |
+| **Drone Logistics Startups** | Route planning, GNSS-enabled autonomous flight | ✅ Medium (per-flight API fees) |
+| **Telecom Operators** | SMS disaster alerts bundled with service | ✅ Low (white-label integration) |
+| **Universities & Research Institutes** | Climate research, GNSS education, student projects | ⚠️ Low (open-source preferred) |
+| **NGOs** (Red Cross, local CBOs) | Field assessment, community early warning | ⚠️ Low (grant-funded) |
+
+#### Business Model
+
+**Phase 1: Open-Source Foundation (Current — 2026)**
+- 100% free and open-source (MIT License)
+- Community-driven development on GitHub
+- No usage restrictions for humanitarian/educational purposes
+- Goal: Build user base + showcase Galileo/GNSS value in Africa
+
+**Phase 2: Freemium SaaS (2027)**
+
+| Tier | Features | Price |
+|------|----------|-------|
+| **Community** | Basic disaster map, 7-day history, 500 API calls/month | Free |
+| **Professional** | 30-day history, custom alerts, 10K API calls/month, PDF reports | $99/month |
+| **Enterprise** | Unlimited history, white-label, dedicated support, MAVLink integration | $999/month |
+
+**Revenue Streams:**
+1. SaaS Subscriptions — Insurance companies, government agencies
+2. API Usage Fees — Drone operators ($0.01 per route calculation)
+3. Custom Integrations — Connect to client's existing GIS/CAD systems
+4. Training & Consulting — GNSS capacity-building workshops
+
+**Phase 3: African Government Contracts (2028+)**
+- Partner with African Union / Regional Economic Communities
+- Multi-country deployment packages (10 countries × $50K annual license = $500K ARR)
+- Local server installations (air-gapped for national security)
+
+#### Go-to-Market Strategy
+
+1. **Win SATNAV Africa Hackathon** → Credibility + media coverage
+2. **Open-source release** → GitHub stars + tech community adoption
+3. **Pilot with 1 African NDMO** → Case study + testimonial
+4. **Present at SPACE STAR 2026** → Industry connections
+5. **Apply for ESA/EU GNSS grants** → R&D funding for Phase 2
+6. **Launch SaaS beta** → Convert pilot users to paying customers
+
+### Impact Metrics
+
+**Short-term (2026-2027):**
+- 5,000+ GitHub stars
+- 20+ African organizations using the platform
+- 50+ disaster events monitored per month
+- 10+ academic papers citing the tool
+
+**Long-term (2028-2030):**
+- 15% reduction in disaster response time (measured via pilot programs)
+- 500K+ Africans reached via SMS alerts (via telecom partnerships)
+- 20+ drone operators using GNSS route planning API
+- $1M+ in SaaS revenue supporting full-time dev team
 
 ---
 

@@ -10,6 +10,13 @@ const Wrapper = styled.div`
   height: 100vh;
 `;
 
+const PanelLayer = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+`;
+
 export default function Index() {
   useEffect(() => {
     return useConfigStore.getState().reset();
@@ -27,7 +34,9 @@ export default function Index() {
   return (
     <Wrapper>
       <Map />
-      <Panel />
+      <PanelLayer>
+        <Panel />
+      </PanelLayer>
     </Wrapper>
   );
 }

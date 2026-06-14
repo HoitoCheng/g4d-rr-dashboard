@@ -63,15 +63,15 @@ export default function Tooltip(props: TooltipProps) {
         <TooltipBox>
           <CityName>{data.city}</CityName>
           <DataItem>
-            <span>人口:</span>
-            <span>{data.population}万</span>
+            <span>Population:</span>
+            <span>{data.population}K</span>
           </DataItem>
           <DataItem>
             <span>GDP:</span>
             <span>{data.gdp}</span>
           </DataItem>
           <DataItem>
-            <span>面积:</span>
+            <span>Area:</span>
             <span>{data.area}</span>
           </DataItem>
         </TooltipBox>

@@ -8,7 +8,7 @@ const TYPE_COLORS: Record<string, string> = { Flood: "#3B82F6", Wildfire: "#F973
 
 export default function Chart1() {
   const events = useConfigStore((s) => s.events);
-  const counts = getTypeCounts(events as any);
+  const counts = getTypeCounts(events);
   const categories = Object.keys(counts);
 
   return (
@@ -41,7 +41,7 @@ export default function Chart1() {
           {
             type: "bar",
             data: categories.map(cat => ({
-              value: (counts as any)[cat],
+              value: counts[cat] ?? 0,
               itemStyle: { color: TYPE_COLORS[cat], borderRadius: [2, 2, 0, 0] },
             })),
             barWidth: 24,

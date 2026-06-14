@@ -1,0 +1,70 @@
+import Chart from "@/components/chart";
+import { LineChart } from "echarts/charts";
+import { TooltipComponent, GridComponent, LegendComponent } from "echarts/components";
+import { useConfigStore } from "../stores";
+import { getMonthlyCounts } from "@/disasterData";
+
+const TYPE_COLORS = {
+  Flood: "#3B82F6",
+  Wildfire: "#EF4444",
+  Drought: "#F59E0B",
+};
+
+const SERIES_DEFAULTS = {
+  type: "line" as const,
+  smooth: true,
+  symbol: "circle" as const,
+  symbolSize: 6,
+  lineStyle: { width: 2 },
+  areaStyle: { opacity: 0.1 },
+  animationDuration: 1000,
+  animationEasing: "cubicOut" as const,
+};
+
+const DISASTER_TYPES = ["Flood", "Wildfire", "Drought"] as const;
+
+export default function Chart7() {
+  const events = useConfigStore((s) => s.events);
+  const monthlyData = getMonthlyCounts(events, 6);
+
+  return (
+    <Chart
+      use={[LineChart, TooltipComponent, GridComponent, LegendComponent]}
+      option={{
+        tooltip: {
+          trigger: "axis",
+          textStyle: { color: "#5a4a42" },
+          backgroundColor: "rgba(255,245,232,0.95)",
+          borderColor: "rgba(255,145,0,0.3)",
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        legend: {
+          data: [...DISASTER_TYPES],
+          textStyle: { color: "#5a4a42", fontSize: 11 },
+          top: 5,
+          icon: "circle",
+        },
+        grid: { top: 35, bottom: 20, left: 10, right: 10, containLabel: true },
+        xAxis: {
+          type: "category",
+          data: monthlyData.map(d => `M${d.month}`),
+          axisLabel: { color: "#5a4a42", fontSize: 11 },
+          axisLine: { lineStyle: { color: "rgba(0,0,0,0.1)" } },
+          axisTick: { show: false },
+        },
+        yAxis: {
+          type: "value",
+          axisLabel: { color: "#5a4a42", fontSize: 11 },
+          splitLine: { lineStyle: { color: "rgba(0,0,0,0.05)" } },
+        },
+        series: DISASTER_TYPES.map(name => ({
+          ...SERIES_DEFAULTS,
+          name,
+          itemStyle: { color: TYPE_COLORS[name] },
+          data: monthlyData.map(d => d[name]),
+        })),
+      }}
+    />
+  );
+}

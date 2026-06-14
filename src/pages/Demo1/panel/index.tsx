@@ -1,5 +1,6 @@
-import { useEffect, Fragment } from "react";
+import { useEffect, Fragment, useMemo } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import useMoveTo from "@/hooks/useMoveTo";
 import AutoFit from "@/components/autoFit";
 import { useConfigStore } from "../stores";
@@ -8,14 +9,17 @@ import Headder from "./headder";
 import Footer from "./footer";
 import DisasterList from "./disasterList";
 import Chart1 from "./chart1";
-import Chart2 from "./chart2";
 import Chart3 from "./chart3";
 import Chart4 from "./chart4";
 import Chart5 from "./chart5";
 import Chart6 from "./chart6";
+import Chart7 from "./chart7";
 import WeatherGrid from "./weatherGrid";
 import DroneConsole from "./droneConsole";
 import GnssPanel from "./gnssPanel";
+import GnssModules from "./gnssModules";
+import ProjectIntro from "./projectIntro";
+import ReportForm from "./reportForm";
 
 
 const GridWrapper = styled.div`
@@ -46,7 +50,6 @@ const Card = styled.div`
   position: relative;
   background: rgba(255, 245, 232, 0.65);
   border: 1px solid rgba(255, 145, 0, 0.3);
-  position: relative;
   padding: 15px;
   backdrop-filter: blur(4px);
   border-radius: 4px;
@@ -60,10 +63,10 @@ const Card = styled.div`
   &::before {
     content: "";
     position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 10px;
-    height: 10px;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
     border-top: 2px solid #ea580c;
     border-left: 2px solid #ea580c;
     transition: all 0.3s ease;
@@ -73,10 +76,10 @@ const Card = styled.div`
   &::after {
     content: "";
     position: absolute;
-    bottom: -1px;
-    right: -1px;
-    width: 10px;
-    height: 10px;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
     border-bottom: 2px solid #ea580c;
     border-right: 2px solid #ea580c;
     transition: all 0.3s ease;
@@ -113,20 +116,22 @@ const CardTitle = styled.div`
   }
 `;
 
-const TITLES = {
-  chart1: ["Disasters by Type", "TYPE ANALYSIS"],
-  chart2: ["Region Distribution", "AFRICA REGIONS"],
-  chart3: ["Critical Locations", "ENVIRONMENT WATCH"],
-  chart4: ["Environment Index", "HEALTH METRICS"],
-  chart5: ["Land Degradation", "SOIL QUALITY"],
-  chart6: ["Risk Level", "SEVERITY SCALE"],
-};
-
 export default function Content() {
+  const { t } = useTranslation();
+  const TITLES = useMemo(() => ({
+    chart1: [t("charts.disastersByType"), t("charts.typeAnalysis")],
+    chart3: [t("charts.criticalLocations"), t("charts.environmentWatch")],
+    chart4: [t("charts.environmentIndex"), t("charts.healthMetrics")],
+    chart5: [t("charts.landDegradation"), t("charts.soilQuality")],
+    chart6: [t("charts.riskLevel"), t("charts.severityScale")],
+    chart7: [t("charts.monthlyTrend"), t("charts.sixMonthOverview")],
+  }), [t]);
   const disasterPanel = useConfigStore((s) => s.disasterPanel);
+  const reportFormOpen = useConfigStore((s) => s.reportFormOpen);
   const mode = useConfigStore((s) => s.mode);
   const drone = useConfigStore((s) => s.drone);
   const bar = useConfigStore((s) => s.bar);
+  const projectIntro = useConfigStore((s) => s.projectIntro);
   const topBox = useMoveTo("toBottom", 0.6);
   const leftBox = useMoveTo("toRight", 0.8, 0.5);
   const leftBox1 = useMoveTo("toRight", 0.8, 0.6);
@@ -164,29 +169,23 @@ export default function Content() {
 
   return (
     <AutoFit>
-      {bar ? null : (
+      <Headder ref={topBox.ref} />
+      {projectIntro ? (
+        <GridWrapper key="intro">
+          <ProjectIntro />
+        </GridWrapper>
+      ) : bar ? (
+        <GnssModules />
+      ) : (
         <>
-          <Headder ref={topBox.ref} />
           <GridWrapper>
             {drone ? (
-              <ContentFade key="drone" style={{ gridArea: "1 / 1 / 7 / 5", position: "relative" }}>
-                <div style={{
-                  position: "absolute", bottom: 12, left: 12, zIndex: 100,
-                  width: 520, height: 400,
-                  background: "rgba(255, 245, 232, 0.92)", backdropFilter: "blur(8px)",
-                  border: "1px solid rgba(255, 145, 0, 0.25)", borderRadius: 8, padding: 0,
-                }}>
-                  <DroneConsole />
-                </div>
-                <div style={{
-                  position: "absolute", bottom: 12, right: 12, zIndex: 100,
-                  width: 300, maxHeight: 380, overflow: "hidden",
-                  background: "rgba(15, 15, 25, 0.92)", backdropFilter: "blur(8px)",
-                  border: "1px solid rgba(255, 145, 0, 0.2)", borderRadius: 8, padding: 0,
-                }}>
+              <Fragment key="drone">
+                <DroneConsole />
+                <Card style={{ gridArea: "1 / 4 / 7 / 5", padding: 0 }}>
                   <GnssPanel />
-                </div>
-              </ContentFade>
+                </Card>
+              </Fragment>
             ) : mode ? (
           <Fragment key="charts">
         {disasterPanel ? (
@@ -204,10 +203,10 @@ export default function Content() {
             </Card>
             <Card ref={leftBox1.ref} style={{ gridArea: "3 / 1 / 5 / 2" }}>
               <CardTitle>
-                {TITLES.chart2[0]}
-                <span>{TITLES.chart2[1]}</span>
+                {TITLES.chart7[0]}
+                <span>{TITLES.chart7[1]}</span>
               </CardTitle>
-              <Chart2 />
+              <Chart7 />
             </Card>
             <Card ref={leftBox2.ref} style={{ gridArea: "5 / 1 / 7 / 2" }}>
               <CardTitle>
@@ -249,6 +248,7 @@ export default function Content() {
         </>
       )}
       <Footer ref={bottomBox.ref} />
+      {reportFormOpen && <ReportForm />}
     </AutoFit>
   );
 }

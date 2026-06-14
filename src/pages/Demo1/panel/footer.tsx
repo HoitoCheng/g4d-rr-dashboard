@@ -14,7 +14,7 @@ const Buttons = styled.div`
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 600px;
+  width: 800px;
   height: 80px;
   display: flex;
   justify-content: center;
@@ -122,22 +122,23 @@ const Bg = () => (
   </svg>
 );
 
+const ALL_ORANGE: Record<string, boolean> = { mode: true, disasterPanel: false, cloud: false, bar: false, drone: false, projectIntro: false, showAfricaGeo: false, reportFormOpen: false };
+
 export default function Footer(props: ComponentProps<typeof Wrapper>) {
-  const { mode, bar, disasterPanel, cloud, drone } =
+  const { mode, bar, disasterPanel, drone, projectIntro, showAfricaGeo, reportFormOpen } =
     useConfigStore();
 
-  const ALL_ORANGE = { mode: true, disasterPanel: false, cloud: false, bar: false, drone: false };
-
-  const activate = (overrides: Record<string, any>) => {
+  const activate = (overrides: Record<string, boolean | string | number | null>) => {
     useConfigStore.setState({ ...ALL_ORANGE, droneAction: null, ...overrides });
   };
 
   const handleWeatherClick = () => {
     if (mode) {
       const store = useConfigStore.getState();
-      const next = ((store.weatherTemplate + 1) % 5) as 0 | 1 | 2 | 3 | 4;
+      let next = (store.weatherTemplate + 1) % 5;
+      if (next === 2) next = 3; // Skip template 2 (removed Satellite Cloud Mode)
       activate({ mode: false });
-      useConfigStore.setState({ weatherTemplate: next });
+      useConfigStore.setState({ weatherTemplate: next as 0 | 1 | 2 | 3 | 4 });
     } else {
       useConfigStore.setState(ALL_ORANGE);
     }
@@ -159,10 +160,30 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
     }
   };
 
-  const handleToggle = (key: 'cloud' | 'bar') => {
+  const handleToggle = (key: 'cloud' | 'bar' | 'projectIntro') => {
     const s = useConfigStore.getState();
     if (!s[key]) {
       activate({ [key]: true });
+    } else {
+      useConfigStore.setState(ALL_ORANGE);
+    }
+  };
+
+  const handleProjectIntro = () => handleToggle("projectIntro");
+
+  const handleReportForm = () => {
+    const s = useConfigStore.getState();
+    if (!s.reportFormOpen) {
+      useConfigStore.setState({ ...ALL_ORANGE, reportFormOpen: true });
+    } else {
+      useConfigStore.setState({ reportFormOpen: false });
+    }
+  };
+
+  const handleAfricaGeo = () => {
+    const s = useConfigStore.getState();
+    if (!s.showAfricaGeo) {
+      activate({ showAfricaGeo: true });
     } else {
       useConfigStore.setState(ALL_ORANGE);
     }
@@ -172,6 +193,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
     <Wrapper {...props}>
       <Bg />
       <Buttons>
+        {/* Button 1: Weather - cloud icon */}
         <Button $active={!mode} onClick={handleWeatherClick}>
           <svg
             fill="currentColor"
@@ -182,43 +204,65 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
           </svg>
         </Button>
 
+        {/* Button 2: Disaster list - warning icon */}
         <Button $active={disasterPanel} onClick={handleDisasterClick}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
             width="24"
             height="24">
-            <path d="M492.416 658.176L230.826667 504.32V196.565333L492.373333 42.666667l261.589334 153.898666v307.754667l-261.589334 153.856z m200.064-184.661333V276.565333l-169.301333 103.296v197.888l169.301333-104.234666z m-400.128 0l169.301333 104.192V370.816L292.352 269.354667v204.16z m200.064-369.28L316.672 212.352l179.2 107.306667h6.912l170.624-104.149334-180.992-111.274666zM569.344 858.24L430.848 981.333333v-96.213333C194.901333 864.298667 0 750.208 0 612.053333c0-62.250667 36.949333-119.466667 98.389333-165.632l40.533334 42.666667c-48.64 34.858667-77.354667 77.184-77.354667 122.922667 0 105.813333 167.424 193.365333 369.28 211.541333V735.146667l138.496 123.093333zM646.314667 813.056c161.834667-30.976 276.949333-109.226667 276.949333-201.045333 0-51.2-35.882667-98.218667-95.616-135.168l42.453333-42.453334c71.552 48.128 114.730667 110.037333 114.730667 177.621334 0 122.709333-142.037333 226.645333-338.517333 262.997333v-61.952z"></path>
+            <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372 372 166.6 372 372-166.6 372-372 372z"></path>
+            <path d="M464 336a48 48 0 1 0 96 0 48 48 0 1 0-96 0zm72 112h-48c-4.4 0-8 3.6-8 8v272c0 4.4 3.6 8 8 8h48c4.4 0 8-3.6 8-8V456c0-4.4-3.6-8-8-8z"></path>
           </svg>
         </Button>
 
-        <Button $active={cloud} onClick={() => handleToggle("cloud")}>
+        {/* Button 3: Project intro - document icon */}
+        <Button $active={projectIntro} onClick={handleProjectIntro}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
             width="24"
             height="24">
-            <path d="M874.666667 21.333333l47.509333 101.824L1024 170.666667l-101.824 47.509333L874.666667 320l-47.509334-101.824L725.333333 170.666667l101.824-47.509334zM512 21.333333l156.138667 334.528L1002.666667 512l-334.528 156.138667L512 1002.666667l-156.138667-334.528L21.333333 512l334.528-156.138667L512 21.333333z m107.968 382.698667L512 172.650667l-107.968 231.381333L172.650667 512l231.381333 107.968 107.946667 231.36 107.989333-231.36L851.328 512l-231.36-107.946667z"></path>
+            <path d="M832 64H192c-17.7 0-32 14.3-32 32v832c0 17.7 14.3 32 32 32h640c17.7 0 32-14.3 32-32V96c0-17.7-14.3-32-32-32zm-40 824H232V136h560v752zM304 230h416v60H304v-60zm0 154h416v60H304v-60zm0 154h416v60H304v-60zm0 154h278v60H304v-60z"></path>
           </svg>
         </Button>
 
+        {/* Button 4: Drone - drone icon */}
         <Button $active={drone} onClick={handleDroneClick}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
             width="24"
             height="24">
-            <path d="M512 170.666667c-99.242667 0-187.690667 38.314667-254.336 100.736L198.997333 212.736C282.325333 135.168 392.533333 85.333333 512 85.333333s229.674667 49.834667 313.002667 127.402667l-58.666667 58.666667C699.690667 209.024 611.242667 170.666667 512 170.666667z m0 170.666666c-56.554667 0-107.008 22.186667-144.426667 58.410667L309.930667 342.101333C360.362667 291.541333 431.829333 256 512 256s151.637333 35.541333 202.069333 86.101333l-57.642666 57.642667C619.008 363.52 568.554667 341.333333 512 341.333333zM341.333333 512c0 94.293333 76.373333 170.666667 170.666667 170.666667s170.666667-76.373333 170.666667-170.666667-76.373333-170.666667-170.666667-170.666667S341.333333 417.706667 341.333333 512z m85.333334 0c0-47.146667 38.186667-85.333333 85.333333-85.333333s85.333333 38.186667 85.333333 85.333333-38.186667 85.333333-85.333333 85.333333S426.666667 559.146667 426.666667 512zM170.666667 768V597.333333H256v170.666667h512V597.333333h85.333333v170.666667c0 47.146667-38.186667 85.333333-85.333333 85.333333H256c-47.146667 0-85.333333-38.186667-85.333333-85.333333z"></path>
+            <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136V232h752v560z"></path>
+            <path d="M610.3 476h123.4c1.3 0 2.3-3.6 2.3-8v-48c0-4.4-1-8-2.3-8H610.3c-1.3 0-2.3 3.6-2.3 8v48c0 4.4 1 8 2.3 8zm4.8 144h185.7c3.9 0 7.1-3.6 7.1-8v-48c0-4.4-3.2-8-7.1-8H615.1c-3.9 0-7.1 3.6-7.1 8v48c0 4.4 3.2 8 7.1 8zM224 673h43.9c4.2 0 7.6-3.3 7.9-7.5 3.8-50.5 46-90.5 97.2-90.5s93.4 40 97.2 90.5c.3 4.2 3.7 7.5 7.9 7.5H522a8 8 0 0 0 8-8.4c-2.8-53.3-32-99.7-74.6-126.1 18.1-19.9 29.1-46.4 29.1-75.5 0-61.9-49.9-112-111.4-112s-111.4 50.1-111.4 112c0 29.1 11 55.5 29.1 75.5-42.7 26.5-71.8 72.8-74.6 126.1-.4 4.6 3.2 8.4 7.8 8.4zm149-262c28.5 0 51.7 23.3 51.7 52s-23.2 52-51.7 52-51.7-23.3-51.7-52 23.2-52 51.7-52z"></path>
           </svg>
         </Button>
 
+        {/* GNSS Satellites */}
         <Button $active={bar} onClick={() => handleToggle("bar")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
             width="24"
             height="24">
-            <path d="M211.176727 809.425455a34.909091 34.909091 0 0 1-34.909091-34.909091V367.522909a34.909091 34.909091 0 0 1 69.818182 0v406.993455a34.909091 34.909091 0 0 1-34.909091 34.909091z m329.821091-34.909091V90.298182a34.909091 34.909091 0 0 0-69.818182 0v684.218182a34.909091 34.909091 0 0 0 69.818182 0z m289.000727 0V367.522909a34.909091 34.909091 0 0 0-69.818181 0v406.993455a34.909091 34.909091 0 0 0 69.818181 0zM977.454545 933.701818a34.909091 34.909091 0 0 0-34.90909-34.909091H81.454545a34.909091 34.909091 0 0 0 0 69.818182h861.09091a34.909091 34.909091 0 0 0 34.90909-34.909091z"></path>
+            <path d="M923.9 346.4c-2.6-11.8-14-19.4-25.9-17.2L769.5 352 194.6 115.8l-69.3 15.7L471 478.8l-118.9 26.9-75.8-57.3-39.2 8.8 62.9 137.5 137.5 62.9 8.8-39.2-57.3-75.8 26.9-118.9L763.2 669.6l15.7-69.3L541.1 25.4l15.7-69.3L941.1 320.5c2.2 11.9-5.4 23.3-17.2 25.9z"></path>
+          </svg>
+        </Button>
+
+        {/* Citizen Report */}
+        <Button $active={reportFormOpen} onClick={handleReportForm}>
+          <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
+            <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm192 472c0 4.4-3.6 8-8 8H544v152c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V544H328c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h152V328c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v152h152c4.4 0 8 3.6 8 8v48z"/>
+          </svg>
+        </Button>
+
+        {/* Africa Geo Portal */}
+        <Button $active={showAfricaGeo} onClick={handleAfricaGeo}>
+          <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
+            <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136V232h752v560z"/>
+            <path d="M512 192c-88.4 0-160 71.6-160 160s71.6 160 160 160 160-71.6 160-160-71.6-160-160-160zm-64 208c-8.8 0-16-7.2-16-16s7.2-16 16-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H448z"/>
+            <path d="M330.7 579.1C270 611.3 224 675.2 224 746v30c0 26.5 21.5 48 48 48h480c26.5 0 48-21.5 48-48v-30c0-70.8-46-134.7-106.7-166.9-18.1-9.6-38.9-14-60-14H390.7c-21.1 0-41.9 4.4-60 14z"/>
           </svg>
         </Button>
       </Buttons>

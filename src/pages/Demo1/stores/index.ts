@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { fetchEonetEvents, type DisasterEvent } from "@/services/eonetService";
+import { fetchAfricaGeoData, type AfricaGeoEvent } from "@/services/africaGeoService";
 import { mockData } from "@/disasterData";
 import {
   computeGnssStatus,
@@ -10,11 +11,11 @@ import {
 export type WeatherTemplate = 0 | 1 | 2 | 3 | 4;
 
 export const WEATHER_TEMPLATES: { label: string; desc: string }[] = [
-  { label: "基础实况", desc: "温湿度、气压、风向风力、能见度" },
-  { label: "降水雷达", desc: "逐时雨量、累计降水、降水概率" },
-  { label: "卫星云图", desc: "云层图层 + 灾害点位" },
-  { label: "长期预报", desc: "7~15日天气预报" },
-  { label: "特殊气象", desc: "高温/霜冻预警、空气质量、紫外线" },
+  { label: "Live Weather", desc: "Temp, humidity, pressure, wind, visibility" },
+  { label: "Rainfall Radar", desc: "Hourly rain, accumulation, probability" },
+  { label: "Satellite Cloud", desc: "Cloud layer + disaster points" },
+  { label: "Extended Forecast", desc: "7~15 day weather forecast" },
+  { label: "Special Weather", desc: "Heat/frost alerts, air quality, UV" },
 ];
 
 interface DroneTelemetry {
@@ -26,6 +27,26 @@ interface DroneTelemetry {
   hdop: number;
 }
 
+// ── Citizen Report ──
+
+export type ReportType = "Flood" | "Wildfire" | "Drought" | "Storm" | "Other";
+export type ReportStatus = "pending" | "verified" | "resolved";
+
+export interface CitizenReport {
+  id: string;
+  type: ReportType;
+  lat: number;
+  lng: number;
+  description: string;
+  reporterName?: string;
+  contact?: string;
+  photoUrl?: string;
+  status: ReportStatus;
+  createdAt: string;
+  upvotes: number;
+  source: "citizen";
+}
+
 interface ConfigStore {
   mapPlayComplete: boolean;
   cloud: boolean;
@@ -35,6 +56,8 @@ interface ConfigStore {
   mode: boolean;
   drone: boolean;
   droneAction: string | null;
+  droneAnimDone: boolean;
+  projectIntro: boolean;
   weatherTemplate: WeatherTemplate;
   disasterPanel: boolean;
   selectedDisasterId: string | null;
@@ -43,11 +66,22 @@ interface ConfigStore {
   gnssStatus: GnssStatus | null;
   droneTelemetry: DroneTelemetry | null;
   gnssLocation: { lat: number; lng: number };
+  // Citizen reports
+  reportFormOpen: boolean;
+  citizenReports: CitizenReport[];
+  showCitizenReports: boolean;
+  // Africa geographic portal
+  africaGeoData: AfricaGeoEvent[];
+  africaGeoLoading: boolean;
+  showAfricaGeo: boolean;
+  // Actions
   toggle: (key: keyof Omit<ConfigStore, "toggle">) => void;
   setDroneAction: (action: string | null) => void;
   reset: () => void;
   fetchEvents: () => Promise<void>;
   fetchGnssStatus: (lat: number, lng: number) => Promise<void>;
+  submitCitizenReport: (report: Omit<CitizenReport, "id" | "createdAt" | "status" | "upvotes" | "source">) => void;
+  fetchAfricaGeoData: () => Promise<void>;
 }
 
 export const useConfigStore = create<ConfigStore>()(
@@ -60,6 +94,8 @@ export const useConfigStore = create<ConfigStore>()(
     mode: true,
     drone: false,
     droneAction: null,
+    droneAnimDone: false,
+    projectIntro: false,
     weatherTemplate: 0 as WeatherTemplate,
     disasterPanel: false,
     selectedDisasterId: null,
@@ -68,6 +104,12 @@ export const useConfigStore = create<ConfigStore>()(
     gnssStatus: null,
     droneTelemetry: null,
     gnssLocation: { lat: 5.0, lng: 20.0 }, // Africa center
+    reportFormOpen: false,
+    citizenReports: (() => { try { const r = JSON.parse(localStorage.getItem("citizenReports") || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } })(),
+    showCitizenReports: false,
+    africaGeoData: [],
+    africaGeoLoading: false,
+    showAfricaGeo: false,
     toggle: (key) => set((s) => ({ [key]: !s[key] })),
     setDroneAction: (action) => set({ droneAction: action }),
     reset: () => set(store.getInitialState()),
@@ -77,7 +119,7 @@ export const useConfigStore = create<ConfigStore>()(
 
       // Fetch live API data in background
       try {
-        const live = await fetchEonetEvents(90);
+        const live = await fetchEonetEvents(60);
         if (live.length > 0) set({ events: live });
       } catch {
         // Keep mock data if API fails
@@ -89,6 +131,34 @@ export const useConfigStore = create<ConfigStore>()(
         set({ gnssStatus: status, gnssLocation: { lat, lng } });
       } catch {
         // GNSS fetch failed silently
+      }
+    },
+    submitCitizenReport: (report) => {
+      const newReport: CitizenReport = {
+        ...report,
+        id: `citizen-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: new Date().toISOString(),
+        status: "pending",
+        upvotes: 0,
+        source: "citizen",
+      };
+      set((s) => ({
+        citizenReports: [newReport, ...s.citizenReports],
+        reportFormOpen: false,
+      }));
+      // Persist to localStorage
+      try {
+        const existing = JSON.parse(localStorage.getItem("citizenReports") || "[]");
+        localStorage.setItem("citizenReports", JSON.stringify([newReport, ...existing]));
+      } catch { /* ignore */ }
+    },
+    fetchAfricaGeoData: async () => {
+      set({ africaGeoLoading: true });
+      try {
+        const data = await fetchAfricaGeoData();
+        set({ africaGeoData: data, africaGeoLoading: false });
+      } catch {
+        set({ africaGeoLoading: false });
       }
     },
   }))

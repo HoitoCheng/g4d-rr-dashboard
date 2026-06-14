@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import styled from "styled-components";
-import { useNavigate } from "react-router";
-import { useConfigStore } from "../stores";
+import { useTranslation } from "react-i18next";
 
 const TitleWrapper = styled.div`
   position: relative;
@@ -22,18 +21,10 @@ const Title = styled.div`
   background: linear-gradient(to bottom, #ea580c, #ff9100);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-align: center;
-
-  &::after {
-    content: "AFRICA DISASTER MONITOR";
-    display: block;
-    font-size: 12px;
-    letter-spacing: 12px;
-    text-align: center;
-    color: rgba(255, 145, 0, 0.6);
-    margin-top: -5px;
-    -webkit-text-fill-color: rgba(255, 145, 0, 0.6);
-  }
+  position: relative;
+  z-index: 1;
 `;
 
 const Bg = styled.svg.attrs<ComponentProps<"svg">>({
@@ -112,89 +103,85 @@ const Github = styled.a.attrs({
   font-size: 24px;
 `;
 
-const GnssBar = styled.div`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 28px;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  gap: 16px;
+const Subtitle = styled.div`
   font-size: 12px;
-  font-family: monospace;
-  color: rgba(90, 74, 66, 0.6);
+  letter-spacing: 12px;
+  text-align: center;
+  color: rgba(255, 145, 0, 0.6);
+  margin-top: -5px;
+  font-weight: 400;
+`;
+
+const Signature = styled.div`
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: rgba(90, 74, 66, 0.75);
+  font-style: italic;
+  font-family: "Brush Script MT", cursive, sans-serif;
+  letter-spacing: 0.5px;
+`;
+
+const LangSwitcher = styled.div`
+  position: absolute;
+  right: 56px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 10;
 `;
 
-const GnssItem = styled.span<{ $active?: boolean }>`
-  color: ${({ $active }) =>
-    $active ? "rgba(90, 74, 66, 0.8)" : "rgba(90, 74, 66, 0.3)"};
-  display: flex;
-  align-items: center;
-  gap: 4px;
-`;
-
-const GnssDot = styled.span<{ $active: boolean }>`
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: ${({ $active }) =>
-    $active ? "#d35400" : "rgba(90, 74, 66, 0.15)"};
-`;
-
-const NavBtn = styled.button`
-  background: transparent;
-  border: 1px solid rgba(90, 74, 66, 0.2);
-  color: rgba(90, 74, 66, 0.6);
-  border-radius: 4px;
-  padding: 1px 8px;
-  font-size: 12px;
+const LangSelect = styled.select`
+  padding: 8px 14px;
+  border: 1px solid rgba(234, 88, 12, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 245, 232, 0.9);
+  color: #5a4a42;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  font-family: monospace;
+  outline: none;
+  font-family: inherit;
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  min-width: 140px;
 
-  &:hover {
-    background: rgba(90, 74, 66, 0.08);
-    color: rgba(90, 74, 66, 0.9);
-  }
+  &:hover { border-color: #ea580c; background: rgba(255, 245, 232, 1); }
+  &:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15); }
 `;
+
+const LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "fr", label: "Français" },
+  { code: "ar", label: "العربية" },
+  { code: "sw", label: "Kiswahili" },
+  { code: "pt", label: "Português" },
+];
 
 export default function Headder(props: ComponentProps<typeof TitleWrapper>) {
-  const gnssStatus = useConfigStore((s) => s.gnssStatus);
-  const galileoCount = gnssStatus?.visibleCount ?? 0;
-  const fixType = gnssStatus?.fixType ?? "No Fix";
-  const gdop = gnssStatus?.gdop;
-  const hasFix = galileoCount >= 4;
-  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
 
   return (
     <TitleWrapper {...props}>
       <Bg />
-      <Title>
-        Africa Disaster Monitor
-      </Title>
-      <GnssBar>
-        <NavBtn onClick={() => navigate("/demo2")}>
-          🌍 切换环境监测 &rarr;
-        </NavBtn>
-        <GnssItem $active>
-          <GnssDot $active /> Galileo: {galileoCount}/30
-        </GnssItem>
-        <GnssItem $active>
-          {fixType}
-          {gdop ? ` (GDOP ${gdop.toFixed(1)})` : ""}
-        </GnssItem>
-        <span style={{ flex: 1 }} />
-        <GnssItem $active={false}>
-          {hasFix ? "RTK定位精度 ≤ 2cm" : "搜星中..."}
-        </GnssItem>
-        <span style={{ opacity: 0.4 }}>
-          GNSS 4 DRR · SATNAV AFRICA JPO
-        </span>
-      </GnssBar>
+      <Signature>— Hoito Cheng</Signature>
+      <div>
+        <Title>{t("header.title")}</Title>
+        <Subtitle>{t("header.subtitle")}</Subtitle>
+      </div>
+      <LangSwitcher>
+        <LangSelect
+          value={i18n.language}
+          onChange={(e) => i18n.changeLanguage(e.target.value)}
+        >
+          {LANGUAGES.map((lang) => (
+            <option key={lang.code} value={lang.code}>
+              {lang.label}
+            </option>
+          ))}
+        </LangSelect>
+      </LangSwitcher>
       <Github />
     </TitleWrapper>
   );

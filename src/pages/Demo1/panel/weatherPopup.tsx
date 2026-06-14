@@ -19,9 +19,9 @@ const Wrapper = styled.div`
 `;
 
 const Card = styled.div`
-  background: rgba(255, 245, 232, 0.92);
+  background: rgba(255, 245, 232, 0.65);
   border: 1px solid rgba(255, 145, 0, 0.3);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(4px);
   border-radius: 8px;
   padding: 20px 28px;
   pointer-events: auto;
@@ -126,10 +126,10 @@ function MiniCell({
 }
 
 const LABELS: Record<number, [string, string]> = {
-  0: ["天气实况", "实时温湿度、气压、风力"],
-  1: ["降水雷达", "逐时雨量、累计降水"],
-  3: ["长期预报", "7日天气预报"],
-  4: ["特殊气象", "高温/大风/低能见度"],
+  0: ["Live Weather", "Real-time temperature, humidity, wind"],
+  1: ["Rainfall Radar", "Hourly rainfall, accumulation"],
+  3: ["7-Day Forecast", "Extended weather outlook"],
+  4: ["Special Weather", "Heat, wind, visibility alerts"],
 };
 
 export default function WeatherPopup() {
@@ -169,25 +169,25 @@ export default function WeatherPopup() {
   const MAX_P = Math.max(0.1, ...weather.map((w) => w.precipitation));
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  const label = LABELS[template] ?? ["天气数据", ""];
+  const label = LABELS[template] ?? ["Weather Data", ""];
 
   function renderBody() {
     if (template === 0) {
       return (
         <>
           <Row>
-            <MiniCell label="均温" value={avgT.toFixed(1)} unit="°C" />
-            <MiniCell label="湿度" value={avgH.toFixed(0)} unit="%" color="#3b82f6" />
-            <MiniCell label="风速" value={avgW.toFixed(1)} unit="km/h" color="#10b981" />
+            <MiniCell label="Avg Temp" value={avgT.toFixed(1)} unit="°C" />
+            <MiniCell label="Humidity" value={avgH.toFixed(0)} unit="%" color="#3b82f6" />
+            <MiniCell label="Wind" value={avgW.toFixed(1)} unit="km/h" color="#10b981" />
           </Row>
           <Row>
-            <MiniCell label="气压" value={avgP.toFixed(0)} unit="hPa" color="#8b5cf6" />
-            <MiniCell label="能见度" value={(avgV / 1000).toFixed(1)} unit="km" color="#06b6d4" />
-            <MiniCell label="云量" value={avgC.toFixed(0)} unit="%" color="#64748b" />
+            <MiniCell label="Pressure" value={avgP.toFixed(0)} unit="hPa" color="#8b5cf6" />
+            <MiniCell label="Visibility" value={(avgV / 1000).toFixed(1)} unit="km" color="#06b6d4" />
+            <MiniCell label="Cloud Cover" value={avgC.toFixed(0)} unit="%" color="#64748b" />
           </Row>
           <ScrollList>
             <div style={{ fontWeight: 600, color: "#94a3b8", marginBottom: 4, fontSize: 10 }}>
-              城市 · 温度 · 湿度 · 风速
+              City · Temp · Humidity · Wind
             </div>
             {weather.slice(0, 10).map((w, i) => (
               <CityRow key={i}>
@@ -206,13 +206,13 @@ export default function WeatherPopup() {
       return (
         <>
           <Row>
-            <MiniCell label="总雨量" value={sumP.toFixed(1)} unit="mm" color="#3b82f6" />
-            <MiniCell label="最大雨量" value={MAX_P.toFixed(1)} unit="mm" color="#2563eb" />
-            <MiniCell label="有雨城市" value={weather.filter((w) => w.precipitation > 0.5).length.toString()} unit={`/ ${weather.length}`} color="#06b6d4" />
+            <MiniCell label="Total Rain" value={sumP.toFixed(1)} unit="mm" color="#3b82f6" />
+            <MiniCell label="Max Rain" value={MAX_P.toFixed(1)} unit="mm" color="#2563eb" />
+            <MiniCell label="Rainy Cities" value={weather.filter((w) => w.precipitation > 0.5).length.toString()} unit={`/ ${weather.length}`} color="#06b6d4" />
           </Row>
           <ScrollList>
             <div style={{ fontWeight: 600, color: "#94a3b8", marginBottom: 4, fontSize: 10 }}>
-              城市 · 降水量排名
+              City · Precipitation Rank
             </div>
             {weather
               .sort((a, b) => b.precipitation - a.precipitation)
@@ -231,8 +231,8 @@ export default function WeatherPopup() {
     if (template === 2) {
       return (
         <div style={{ textAlign: "center", padding: "20px 0", color: "#94a3b8", fontSize: 12 }}>
-          当前为卫星云图模式<br />
-          云层热力图层已叠加至地图
+          Satellite Cloud Mode<br />
+          Cloud heatmap layer overlaid on map
         </div>
       );
     }
@@ -241,13 +241,13 @@ export default function WeatherPopup() {
       return (
         <>
           <Row>
-            <MiniCell label="最高温" value={Math.max(...forecast.map((d) => d.tempMax)).toString()} unit="°C" color="#ef4444" />
-            <MiniCell label="最低温" value={Math.min(...forecast.map((d) => d.tempMin)).toString()} unit="°C" color="#3b82f6" />
-            <MiniCell label="降雨天数" value={forecast.filter((d) => d.precipitation > 1).length.toString()} unit={`/ ${forecast.length}`} color="#06b6d4" />
+            <MiniCell label="Max Temp" value={Math.max(...forecast.map((d) => d.tempMax)).toString()} unit="°C" color="#ef4444" />
+            <MiniCell label="Min Temp" value={Math.min(...forecast.map((d) => d.tempMin)).toString()} unit="°C" color="#3b82f6" />
+            <MiniCell label="Rain Days" value={forecast.filter((d) => d.precipitation > 1).length.toString()} unit={`/ ${forecast.length}`} color="#06b6d4" />
           </Row>
           <ScrollList>
             <div style={{ fontWeight: 600, color: "#94a3b8", marginBottom: 4, fontSize: 10 }}>
-              日期 · 最高/低温 · 降水
+              Date · High/Low · Precip
             </div>
             {forecast.slice(0, 7).map((d, i) => (
               <CityRow key={i}>
@@ -272,13 +272,13 @@ export default function WeatherPopup() {
       return (
         <>
           <Row>
-            <MiniCell label="高温(>35°C)" value={heatRisk.toString()} unit="城市" color="#ef4444" />
-            <MiniCell label="大风(>30km/h)" value={strongWind.toString()} unit="城市" color="#f97316" />
-            <MiniCell label="低能见度" value={lowVis.toString()} unit="城市" color="#8b5cf6" />
+            <MiniCell label="Heat (>35°C)" value={heatRisk.toString()} unit="cities" color="#ef4444" />
+            <MiniCell label="Wind (>30km/h)" value={strongWind.toString()} unit="cities" color="#f97316" />
+            <MiniCell label="Low Visibility" value={lowVis.toString()} unit="cities" color="#8b5cf6" />
           </Row>
           <ScrollList>
             <div style={{ fontWeight: 600, color: "#94a3b8", marginBottom: 4, fontSize: 10 }}>
-              城市 · 温度 · 风速 · 能见度
+              City · Temp · Wind · Visibility
             </div>
             {weather
               .sort((a, b) => b.temperature - a.temperature)

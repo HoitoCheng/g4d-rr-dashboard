@@ -30,11 +30,11 @@ export const mockData: DisasterEvent[] = [
 
 // ── Stats utilities ──
 
-export function getTypeCounts(data: DisasterEvent[]) {
+export function getTypeCounts(data: DisasterEvent[]): Record<string, number> {
   return { Flood: data.filter(d => d.type === 'Flood').length, Wildfire: data.filter(d => d.type === 'Wildfire').length, Drought: data.filter(d => d.type === 'Drought').length }
 }
 
-export function getRiskCounts(data: DisasterEvent[]) {
+export function getRiskCounts(data: DisasterEvent[]): Record<string, number> {
   return { High: data.filter(d => d.riskLevel === 'High').length, Medium: data.filter(d => d.riskLevel === 'Medium').length, Low: data.filter(d => d.riskLevel === 'Low').length }
 }
 
