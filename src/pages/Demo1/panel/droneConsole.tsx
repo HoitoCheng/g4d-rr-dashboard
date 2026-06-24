@@ -183,13 +183,13 @@ export default function DroneConsole() {
   const { t } = useTranslation();
 
   const MISSION_STEPS: MissionStep[] = useMemo(() => [
-    { id: "intake", label: t("drone.mission.intake") as string, detail: t("drone.mission.intakeDetail") as string, duration: 800 },
-    { id: "gates", label: t("drone.mission.gates") as string, detail: t("drone.mission.gatesDetail") as string, duration: 900 },
-    { id: "plan", label: t("drone.mission.plan") as string, detail: t("drone.mission.planDetail") as string, duration: 700 },
-    { id: "launch", label: t("drone.mission.launch") as string, action: "takeoff", detail: t("drone.mission.launchDetail") as string, duration: 1400 },
-    { id: "detect", label: t("drone.mission.detect") as string, action: "rescue", detail: t("drone.mission.detectDetail") as string, duration: 1200 },
-    { id: "deliver", label: t("drone.mission.deliver") as string, action: "drop", detail: t("drone.mission.deliverDetail") as string, duration: 1000 },
-    { id: "sync", label: t("drone.mission.sync") as string, action: "upload", detail: t("drone.mission.syncDetail") as string, duration: 600 },
+    { id: "intake", label: t("drone.mission.intake"), detail: t("drone.mission.intakeDetail"), duration: 800 },
+    { id: "gates", label: t("drone.mission.gates"), detail: t("drone.mission.gatesDetail"), duration: 900 },
+    { id: "plan", label: t("drone.mission.plan"), detail: t("drone.mission.planDetail"), duration: 700 },
+    { id: "launch", label: t("drone.mission.launch"), action: "takeoff", detail: t("drone.mission.launchDetail"), duration: 1400 },
+    { id: "detect", label: t("drone.mission.detect"), action: "rescue", detail: t("drone.mission.detectDetail"), duration: 1200 },
+    { id: "deliver", label: t("drone.mission.deliver"), action: "drop", detail: t("drone.mission.deliverDetail"), duration: 1000 },
+    { id: "sync", label: t("drone.mission.sync"), action: "upload", detail: t("drone.mission.syncDetail"), duration: 600 },
   ], [t]);
 
   const [logs, setLogs] = useState<string[]>(() => [

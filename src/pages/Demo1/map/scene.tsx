@@ -10,7 +10,7 @@ import scMapData from "@/assets/sc.json";
 const mapData = scMapData as CityGeoJSON;
 
 export default function Scene() {
-  const outlineData = useOutlineData() as unknown as CityGeoJSON;
+  const outlineData = useOutlineData<CityGeoJSON>();
 
   return (
     <Suspense fallback={null}>

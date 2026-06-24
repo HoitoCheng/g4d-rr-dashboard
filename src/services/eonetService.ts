@@ -1,4 +1,6 @@
 import { fetchSoilMoisture } from "./weatherService";
+import { httpClient } from "@/utils/httpClient";
+import { apiCache } from "@/utils/cache";
 
 const EONET_API = "https://eonet.gsfc.nasa.gov/api/v3/events";
 
@@ -216,6 +218,10 @@ function getCategoryName(categories?: { id: string; title?: string }[]) {
 export async function fetchEonetEvents(
   daysBack = 60
 ): Promise<DisasterEvent[]> {
+  const cacheKey = `eonet-events-${daysBack}`;
+  const cached = apiCache.get<DisasterEvent[]>(cacheKey);
+  if (cached) return cached;
+
   // Prefer open (ongoing) events within the time window; fall back to
   // all-status within the window if there aren't enough open ones.
   const attempts = [
@@ -226,12 +232,7 @@ export async function fetchEonetEvents(
   for (const query of attempts) {
     const url = `${EONET_API}${query}`;
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timeout);
-      if (!res.ok) continue;
-      const data = await res.json();
+      const data = await httpClient<{ events?: EonetEvent[] }>(url);
       if (!data.events || !Array.isArray(data.events)) continue;
 
       const mapped: DisasterEvent[] = [];
@@ -326,7 +327,10 @@ export async function fetchEonetEvents(
       const result = mapped
         .sort((a, b) => a.daysAgo - b.daysAgo)
         .slice(0, 80);
-      if (result.length > 0) return result;
+      if (result.length > 0) {
+        apiCache.set(cacheKey, result, 5 * 60_000);
+        return result;
+      }
     } catch {
       continue;
     }

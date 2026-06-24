@@ -22,7 +22,7 @@ const CanvasWrapper = styled.div`
 `;
 
 export default function Map() {
-  const outlineData = useOutlineData() as unknown as CityGeoJSON;
+  const outlineData = useOutlineData<CityGeoJSON>();
 
   return (
     <CanvasWrapper>

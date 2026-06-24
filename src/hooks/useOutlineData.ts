@@ -14,7 +14,7 @@ interface OutlineData {
 
 const EMPTY: OutlineData = { type: "FeatureCollection", features: [] };
 
-export function useOutlineData(): OutlineData {
+export function useOutlineData<T = OutlineData>(): T {
   const [data, setData] = useState<OutlineData>(EMPTY);
 
   useEffect(() => {
@@ -29,5 +29,5 @@ export function useOutlineData(): OutlineData {
     return () => { cancelled = true; };
   }, []);
 
-  return data;
+  return data as unknown as T;
 }

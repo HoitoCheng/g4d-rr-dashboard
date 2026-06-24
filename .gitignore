@@ -17,8 +17,14 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
+.reasonix
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Demo assets (large binaries)
+demo-audio/
+demo.js
+demo-timed.js

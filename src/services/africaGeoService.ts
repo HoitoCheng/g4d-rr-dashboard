@@ -9,7 +9,7 @@
  * All return a unified AfricaGeoEvent shape compatible with DisasterEvent.
  */
 
-// import type { DisasterEvent } from "./eonetService";
+import { httpClient } from "@/utils/httpClient";
 
 // ── Types ──
 
@@ -31,6 +31,47 @@ export interface AfricaGeoEvent {
   displacement?: number;
   foodInsecurity?: number; // Phase 1-5 IPC scale
   waterAccess?: number; // % population with safe water
+}
+
+// ── API response interfaces ──
+
+interface HdxTag {
+  name: string;
+  display_name?: string;
+}
+
+interface HdxDataset {
+  id: string;
+  title: string;
+  notes: string;
+  tags: HdxTag[];
+}
+
+interface HdxSearchResponse {
+  result: {
+    results: HdxDataset[];
+  };
+}
+
+interface GeoPortalFeature {
+  geometry: { coordinates: [number, number] };
+  properties: {
+    id?: string;
+    type?: string;
+    risk?: "High" | "Medium" | "Low";
+    title?: string;
+    name?: string;
+    date?: string;
+    days_ago?: number;
+    country?: string;
+    admin1?: string;
+    description?: string;
+    affected_population?: number;
+  };
+}
+
+interface GeoPortalResponse {
+  features: GeoPortalFeature[];
 }
 
 // ── HDX API endpoints ──
@@ -112,20 +153,14 @@ async function fetchFromHdx(): Promise<AfricaGeoEvent[]> {
   // HDX CKAN package search for disaster-related datasets
   const url = `${HDX_API}/action/package_search?q=africa+disaster+flood+drought&rows=5&sort=metadata_modified+desc`;
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`HDX API error: ${res.status}`);
-
-  const data = await res.json();
+  const data = await httpClient<HdxSearchResponse>(url);
   if (!data?.result?.results?.length) throw new Error("No HDX results");
 
-  // HDX returns metadata about datasets, not event records directly.
-  // Return a small set of curated events based on dataset metadata.
-  // In production, this would parse actual CSV/GeoJSON resources.
   const events: AfricaGeoEvent[] = [];
 
   for (const dataset of data.result.results.slice(0, 5)) {
-    const title: string = dataset.title || "";
-    const notes: string = dataset.notes || "";
+    const title = dataset.title || "";
+    const notes = dataset.notes || "";
 
     // Determine type from title/notes
     let type: AfricaGeoEvent["type"] = "Flood";
@@ -134,12 +169,12 @@ async function fetchFromHdx(): Promise<AfricaGeoEvent[]> {
     else if (/storm|cyclone/i.test(title + notes)) type = "Storm";
 
     // Try to extract country from tags
-    const tags = (dataset.tags || []).map((t: any) => t.name);
+    const tags = (dataset.tags || []).map((t) => t.name);
     const africaCountries = [
       "Nigeria", "Kenya", "Ethiopia", "Somalia", "Sudan", "South Africa",
       "Mozambique", "Ghana", "DRC", "Cameroon", "Zimbabwe", "Uganda",
     ];
-    const country = tags.find((t: string) =>
+    const country = tags.find((t) =>
       africaCountries.some((c) => t.toLowerCase().includes(c.toLowerCase()))
     ) || "Africa (regional)";
 
@@ -171,16 +206,12 @@ async function fetchFromAfricaGeoPortal(): Promise<AfricaGeoEvent[]> {
   // Africa GeoPortal OGC API endpoint for environmental monitoring
   const url = "https://www.africageoportal.org/api/v1/geoportal/collections/africa_disasters/items?limit=20";
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error(`Africa GeoPortal error: ${res.status}`);
-
-  const data = await res.json();
+  const data = await httpClient<GeoPortalResponse>(url);
   if (!data?.features?.length) throw new Error("No features from Africa GeoPortal");
 
-  // Parse GeoJSON FeatureCollection
   return data.features
-    .filter((f: any) => f.geometry?.coordinates)
-    .map((f: any, i: number) => {
+    .filter((f) => f.geometry?.coordinates)
+    .map((f, i) => {
       const props = f.properties || {};
       const [lng, lat] = f.geometry.coordinates;
       const type: AfricaGeoEvent["type"] = props.type === "Drought" ? "Drought"

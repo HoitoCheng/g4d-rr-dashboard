@@ -9,7 +9,6 @@ import {
 } from "three";
 import type { GeoProjection } from "d3-geo";
 import type { ThreeElements } from "@react-three/fiber";
-// @ts-expect-error keli-heatmap.js has no types
 import heatmapJs from "keli-heatmap.js";
 import { useMapLayersStore } from "../stores/mapLayers";
 
