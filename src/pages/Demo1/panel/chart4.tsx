@@ -2,11 +2,11 @@ import Chart from "@/components/chart";
 import { BarChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
 import NumberAnimation from "@/components/numberAnimation";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getAvgEnvIndex, getEnvStats } from "@/disasterData";
 
 export default function Chart4() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const avgEnv = getAvgEnvIndex(events);
   const envStats = getEnvStats(events);
 

@@ -4,7 +4,7 @@ import useMoveTo from "@/hooks/useMoveTo";
 import AutoFit from "@/components/autoFit";
 import { useConfigStore } from "../stores";
 
-import Headder from "./headder";
+import Header from "./header";
 import Chart6 from "./chart6";
 import Chart2 from "./chart2";
 import Chart4 from "./chart4";
@@ -126,11 +126,11 @@ export default function Panel() {
     return () => {
       unMapPlaySub();
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AutoFit>
-      <Headder ref={topBox.ref} />
+      <Header ref={topBox.ref} />
       <GridWrapper>
         <div></div>
         <Card

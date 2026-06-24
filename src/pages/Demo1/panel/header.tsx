@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import StatsBar from "../components/StatsBar";
 
 const TitleWrapper = styled.div`
   position: relative;
@@ -145,7 +146,7 @@ const LangSelect = styled.select`
   font-family: inherit;
   backdrop-filter: blur(4px);
   pointer-events: auto;
-  min-width: 140px;
+  min-width: 120px;
 
   &:hover { border-color: #ea580c; background: rgba(255, 245, 232, 1); }
   &:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15); }
@@ -159,7 +160,7 @@ const LANGUAGES = [
   { code: "pt", label: "Português" },
 ];
 
-export default function Headder(props: ComponentProps<typeof TitleWrapper>) {
+export default function Header(props: ComponentProps<typeof TitleWrapper>) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -182,6 +183,7 @@ export default function Headder(props: ComponentProps<typeof TitleWrapper>) {
           ))}
         </LangSelect>
       </LangSwitcher>
+      <StatsBar />
       <Github />
     </TitleWrapper>
   );

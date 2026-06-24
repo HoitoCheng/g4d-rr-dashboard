@@ -9,9 +9,9 @@ import {
 } from "three";
 import type { GeoProjection } from "d3-geo";
 import type { ThreeElements } from "@react-three/fiber";
-//@ts-ignore
+// @ts-expect-error keli-heatmap.js has no types
 import heatmapJs from "keli-heatmap.js";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
 
 import data from "@/assets/heatmapData.json";
 
@@ -24,7 +24,7 @@ export default function Heatmap(props: HeatmapProps) {
   const { projection, size = 500, ...args } = props;
   const refMesh = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null!);
 
-  const heat = useConfigStore((s) => s.heat);
+  const heat = useMapLayersStore((s) => s.heat);
 
   useEffect(() => {
     const radius = 10;
@@ -98,7 +98,7 @@ export default function Heatmap(props: HeatmapProps) {
       greymap._renderer.canvas.remove();
       document.body.removeChild(heatmapContainer);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <group visible={heat} {...args}>

@@ -71,7 +71,7 @@ export type SparklesProps = Omit<
   scale?: number | [number, number, number] | Vector3;
 };
 
-const BeamLight = ({}: SparklesProps) => {
+const BeamLight = (_props: SparklesProps) => {
   const ref = useRef<Group>(null!);
 
   useFrame((_, delta) => {

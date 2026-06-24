@@ -4,6 +4,11 @@
       "title": "Moniteur des Catastrophes en Afrique",
       "subtitle": "MONITEUR DES CATASTROPHES EN AFRIQUE"
     },
+    "statsBar": {
+      "active": "catastrophes actives",
+      "population": "population africaine affectée",
+      "update": "temps réel"
+    },
     "charts": {
       "disastersByType": "Catastrophes par type",
       "typeAnalysis": "ANALYSE PAR TYPE",
@@ -110,6 +115,10 @@
         "deliverDetail": "Largage de précision de relais de communication, kit médical ou capteur.",
         "sync": "Synchroniser et rapporter",
         "syncDetail": "Téléverser la télémétrie, l'imagerie et les journaux de détection vers G4D-RR."
+      },
+      "gnss": {
+        "qualityOk": "GNSS OK · Prêt pour le décollage",
+        "qualityDegraded": "GNSS Dégradé · Décollage interdit"
       }
     },
     "gnss": {
@@ -335,6 +344,65 @@
     },
     "language": {
       "selector": "🌐 Langue"
+    },
+    "common": {
+      "noData": "Aucune donnée disponible",
+      "loading": "Chargement...",
+      "loadingData": "Chargement des données...",
+      "error": "Erreur",
+      "fetchFailed": "Échec du chargement des données. Veuillez réessayer.",
+      "retry": "Réessayer"
+    },
+    "demo0": {
+      "chapter1_title": "La Crise",
+      "chapter1_headline": "Chaque année, l'Afrique subit plus de 300 catastrophes naturelles.",
+      "chapter1_sub": "485 millions de personnes touchées. Inondations, sécheresses, incendies, cyclones. 90 % de toutes les pertes liées aux catastrophes sur le continent.",
+      "chapter1_stat1": "300+",
+      "chapter1_stat1_label": "Catastrophes par an",
+      "chapter1_stat2": "485M",
+      "chapter1_stat2_label": "Personnes touchées",
+      "chapter1_stat3": "90%",
+      "chapter1_stat3_label": "De toutes les pertes",
+      "chapter2_title": "Le Défi",
+      "chapter2_headline": "Infrastructure terrestre limitée. Alertes tardives. Vies perdues.",
+      "chapter2_sub": "La plupart des pays africains manquent de réseaux denses de capteurs sismiques, hydrologiques et météorologiques. Lorsqu'une catastrophe frappe, la réponse est trop lente — et trop tardive.",
+      "chapter2_highlight": "L'alerte précoce peut réduire la mortalité due aux catastrophes de 30 %. Mais seulement 40 % de l'Afrique a accès à de tels systèmes.",
+      "chapter3_title": "La Technologie",
+      "chapter3_headline": "Les signaux GNSS ne nous disent pas seulement où nous sommes. Ils peuvent nous dire ce qui arrive à notre planète.",
+      "chapter3_sub": "Le service de haute précision Galileo (HAS) permet un positionnement centimétrique. La réflectométrie GNSS (GNSS-R) estime l'humidité du sol et l'étendue des inondations. Les skyplots multi-constellations assurent une couverture partout en Afrique.",
+      "chapter3_sat": "30",
+      "chapter3_sat_label": "Satellites Galileo",
+      "chapter3_const": "4",
+      "chapter3_const_label": "Constellations GNSS",
+      "chapter4_title": "Tableau de Bord G4D-RR",
+      "chapter4_headline": "La première plateforme ouverte d'Afrique intégrant positionnement GNSS, données NASA, drones autonomes et références environnementales.",
+      "chapter4_sub": "Sensibilisation situationnelle en temps réel. Décisions basées sur les données. Du satellite au terrain — en quelques secondes.",
+      "chapter4_feat1": "Skyplot Galileo en temps réel et métriques DOP",
+      "chapter4_feat2": "Flux en direct des événements NASA EONET",
+      "chapter4_feat3": "Simulation de mission de drone autonome",
+      "chapter4_feat4": "KPI environnementaux (NDVI, humidité du sol, stress hydrique)",
+      "chapter4_feat5": "5 modèles d'intelligence météorologique",
+      "chapter4_feat6": "Support multilingue (EN/FR/SW/AR/PT)",
+      "chapter5_title": "L'Impact",
+      "chapter5_headline": "Conçu pour ceux qui en ont le plus besoin.",
+      "chapter5_sub": "Agences nationales de catastrophes. Opérateurs de drones. Équipes terrain de l'ONU. Chercheurs. Analystes en assurance. Tous connectés via une seule plateforme.",
+      "chapter5_stat1": "4",
+      "chapter5_stat1_label": "Centres de réponse drone",
+      "chapter5_stat2": "8",
+      "chapter5_stat2_label": "Éco-régions surveillées",
+      "chapter5_stat3": "5",
+      "chapter5_stat3_label": "Langues",
+      "chapter6_title": "Explorer la Plateforme",
+      "chapter6_headline": "Voyez-la en action.",
+      "chapter6_sub": "Deux démos interactives présentent toutes les capacités de G4D-RR. Plongez dans la surveillance en temps réel ou découvrez l'introduction narrative.",
+      "chapter6_demo1": "Démo 1 — Tableau de Bord Temps Réel",
+      "chapter6_demo1_desc": "Surveillance en direct des catastrophes, intelligence météo, télémétrie drone et skyplot GNSS.",
+      "chapter6_demo2": "Démo 2 — Analyse Environnementale",
+      "chapter6_demo2_desc": "Visualisation NDVI, dégradation des sols, stress hydrique et analyse 3D du terrain.",
+      "scroll_hint": "Faites défiler pour commencer",
+      "built_for": "Conçu pour le Hackathon GNSS 4 Réduction des Risques de Catastrophes",
+      "leveraging": "Exploitant le GNSS européen (Galileo/EGNOS) pour une Afrique plus sûre",
+      "author": "Auteur : Hoito Cheng · Licence MIT · Open Source"
     }
   }
 }

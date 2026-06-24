@@ -117,7 +117,7 @@ function generateSimulatedSatellites(lat: number, lng: number): GnssSatellite[] 
   );
 }
 
-function computeDOP(satellites: GnssSatellite[]) {
+export function computeDOP(satellites: GnssSatellite[]) {
   const visible = satellites.filter((s) => s.visible);
   const n = visible.length;
   if (n < 4) return { gdop: 99.9, pdop: 99.9, hdop: 99.9 };
@@ -134,7 +134,7 @@ function computeDOP(satellites: GnssSatellite[]) {
   return { gdop, pdop, hdop };
 }
 
-function computeFixType(visibleCount: number, gdop: number): GnssStatus["fixType"] {
+export function computeFixType(visibleCount: number, gdop: number): GnssStatus["fixType"] {
   if (visibleCount < 3) return "No Fix";
   if (visibleCount < 4) return "2D";
   if (gdop > 5) return "3D";

@@ -1,6 +1,10 @@
 import type { ComponentProps } from "react";
 import styled from "styled-components";
-import { useConfigStore } from "../stores";
+import { useDashboardViewStore } from "../stores/dashboardView";
+import { useDroneStore } from "../stores/drone";
+import { useMapLayersStore } from "../stores/mapLayers";
+import { useDisasterStore } from "../stores/disaster";
+import { useAfricaGeoStore } from "../stores/africaGeo";
 
 const Wrapper = styled.div`
   position: absolute;
@@ -122,71 +126,75 @@ const Bg = () => (
   </svg>
 );
 
-const ALL_ORANGE: Record<string, boolean> = { mode: true, disasterPanel: false, cloud: false, bar: false, drone: false, projectIntro: false, showAfricaGeo: false, reportFormOpen: false };
-
 export default function Footer(props: ComponentProps<typeof Wrapper>) {
-  const { mode, bar, disasterPanel, drone, projectIntro, showAfricaGeo, reportFormOpen } =
-    useConfigStore();
+  const mode = useDashboardViewStore((s) => s.mode);
+  const weatherTemplate = useDashboardViewStore((s) => s.weatherTemplate);
+  const disasterPanel = useDashboardViewStore((s) => s.disasterPanel);
+  const projectIntro = useDashboardViewStore((s) => s.projectIntro);
+  const drone = useDroneStore((s) => s.drone);
+  const bar = useMapLayersStore((s) => s.bar);
+  const reportFormOpen = useDisasterStore((s) => s.reportFormOpen);
+  const showAfricaGeo = useAfricaGeoStore((s) => s.showAfricaGeo);
 
+  // Reset all views to default (charts), then apply overrides
   const activate = (overrides: Record<string, boolean | string | number | null>) => {
-    useConfigStore.setState({ ...ALL_ORANGE, droneAction: null, ...overrides });
+    useDashboardViewStore.setState({ mode: true, disasterPanel: false, projectIntro: false });
+    useMapLayersStore.setState({ cloud: false, bar: false });
+    useDroneStore.setState({ drone: false, droneAction: null });
+    useAfricaGeoStore.setState({ showAfricaGeo: false });
+    useDisasterStore.setState({ reportFormOpen: false });
+    for (const [k, v] of Object.entries(overrides)) {
+      if (k === "mode") useDashboardViewStore.setState({ mode: v as boolean });
+      else if (k === "weatherTemplate") useDashboardViewStore.setState({ weatherTemplate: v as 0 | 1 | 2 | 3 | 4 });
+      else if (k === "disasterPanel") useDashboardViewStore.setState({ disasterPanel: v as boolean });
+      else if (k === "projectIntro") useDashboardViewStore.setState({ projectIntro: v as boolean });
+      else if (k === "drone") useDroneStore.setState({ drone: v as boolean });
+      else if (k === "bar") useMapLayersStore.setState({ bar: v as boolean });
+      else if (k === "reportFormOpen") useDisasterStore.setState({ reportFormOpen: v as boolean });
+      else if (k === "showAfricaGeo") useAfricaGeoStore.setState({ showAfricaGeo: v as boolean });
+    }
   };
+
+  // Each button: if not active → reset all + activate this one. If active → reset to default.
 
   const handleWeatherClick = () => {
     if (mode) {
-      const store = useConfigStore.getState();
-      let next = (store.weatherTemplate + 1) % 5;
-      if (next === 2) next = 3; // Skip template 2 (removed Satellite Cloud Mode)
-      activate({ mode: false });
-      useConfigStore.setState({ weatherTemplate: next as 0 | 1 | 2 | 3 | 4 });
+      let next = (weatherTemplate + 1) % 5;
+      if (next === 2) next = 3;
+      activate({ mode: false, weatherTemplate: next });
     } else {
-      useConfigStore.setState(ALL_ORANGE);
+      activate({});
     }
   };
 
   const handleDisasterClick = () => {
-    if (!disasterPanel) {
-      activate({ disasterPanel: true });
-    } else {
-      useConfigStore.setState(ALL_ORANGE);
-    }
+    if (!disasterPanel) activate({ disasterPanel: true });
+    else activate({});
+  };
+
+  const handleProjectIntro = () => {
+    if (!projectIntro) activate({ projectIntro: true });
+    else activate({});
   };
 
   const handleDroneClick = () => {
-    if (!drone) {
-      activate({ drone: true });
-    } else {
-      useConfigStore.setState({ ...ALL_ORANGE, droneAction: null });
-    }
+    if (!drone) activate({ drone: true });
+    else activate({});
   };
 
-  const handleToggle = (key: 'cloud' | 'bar' | 'projectIntro') => {
-    const s = useConfigStore.getState();
-    if (!s[key]) {
-      activate({ [key]: true });
-    } else {
-      useConfigStore.setState(ALL_ORANGE);
-    }
+  const handleGnssClick = () => {
+    if (!bar) activate({ bar: true });
+    else activate({});
   };
-
-  const handleProjectIntro = () => handleToggle("projectIntro");
 
   const handleReportForm = () => {
-    const s = useConfigStore.getState();
-    if (!s.reportFormOpen) {
-      useConfigStore.setState({ ...ALL_ORANGE, reportFormOpen: true });
-    } else {
-      useConfigStore.setState({ reportFormOpen: false });
-    }
+    if (!reportFormOpen) activate({ reportFormOpen: true });
+    else activate({});
   };
 
   const handleAfricaGeo = () => {
-    const s = useConfigStore.getState();
-    if (!s.showAfricaGeo) {
-      activate({ showAfricaGeo: true });
-    } else {
-      useConfigStore.setState(ALL_ORANGE);
-    }
+    if (!showAfricaGeo) activate({ showAfricaGeo: true });
+    else activate({});
   };
 
   return (
@@ -239,8 +247,8 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
           </svg>
         </Button>
 
-        {/* GNSS Satellites */}
-        <Button $active={bar} onClick={() => handleToggle("bar")}>
+        {/* Button 5: GNSS Satellites */}
+        <Button $active={bar} onClick={handleGnssClick}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -250,14 +258,14 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
           </svg>
         </Button>
 
-        {/* Citizen Report */}
+        {/* Button 6: Citizen Report */}
         <Button $active={reportFormOpen} onClick={handleReportForm}>
           <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
             <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm192 472c0 4.4-3.6 8-8 8H544v152c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V544H328c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h152V328c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v152h152c4.4 0 8 3.6 8 8v48z"/>
           </svg>
         </Button>
 
-        {/* Africa Geo Portal */}
+        {/* Button 7: Africa Geo Portal */}
         <Button $active={showAfricaGeo} onClick={handleAfricaGeo}>
           <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
             <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136V232h752v560z"/>

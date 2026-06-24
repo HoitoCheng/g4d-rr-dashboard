@@ -152,7 +152,7 @@ const SvgComponent = () => (
   </svg>
 );
 
-export default function Headder(props: ComponentProps<typeof TitleWrapper>) {
+export default function Header(props: ComponentProps<typeof TitleWrapper>) {
   const navigate = useNavigate();
 
   return (

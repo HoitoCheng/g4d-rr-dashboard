@@ -99,7 +99,7 @@ export default function Base(props: BaseProps) {
       bbox,
       boundary,
     };
-  }, [projection]);
+  }, [projection, data, outlineData]);
 
   useLayoutEffect(() => {
     if (!groupRef.current) return;

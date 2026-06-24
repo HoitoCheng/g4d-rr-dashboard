@@ -13,7 +13,7 @@ import { geoMercator } from "d3-geo";
 import type { CityGeoJSON } from "@/types/map";
 import City, { type CityProps } from "./city";
 import loadTexture from "../helpers/loadTexture";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
 
 import map from "@/assets/sc_map.png";
 import normalMap from "@/assets/sc_normal_map.png";
@@ -90,7 +90,7 @@ export default function Base(props: BaseProps) {
     if (!groupRef.current) return;
     const tl = gsap.timeline({
       onComplete: () => {
-        useConfigStore.setState({ mapPlayComplete: true });
+        useMapLayersStore.setState({ mapPlayComplete: true });
       },
     });
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
-import { useConfigStore } from "../stores";
+import { useDroneStore } from "../stores/drone";
+import { useDisasterStore } from "../stores/disaster";
 
 const DRONE_HUBS = [
   { lat: -1.2921, lng: 36.8219, name: "Nairobi" },
@@ -58,10 +59,10 @@ function buildFlightPath(fromLat: number, fromLng: number, toLat: number, toLng:
 
 export default function DroneSimulation() {
   const map = useMap();
-  const drone = useConfigStore((s) => s.drone);
-  const droneAction = useConfigStore((s) => s.droneAction);
-  const events = useConfigStore((s) => s.events);
-  const gnssStatus = useConfigStore((s) => s.gnssStatus);
+  const drone = useDroneStore((s) => s.drone);
+  const droneAction = useDroneStore((s) => s.droneAction);
+  const events = useDisasterStore((s) => s.events);
+  const gnssStatus = useDisasterStore((s) => s.gnssStatus);
   const layersRef = useRef<L.Layer[]>([]);
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export default function DroneSimulation() {
       allLayers.push(pulse);
 
       const totalSteps = flightPath.length;
-      let startTime = performance.now();
+      const startTime = performance.now();
       let animId = 0;
 
       function frame(now: number) {
@@ -159,7 +160,7 @@ export default function DroneSimulation() {
             ) * 180 / Math.PI)) % 360
           : 0;
 
-        useConfigStore.setState({
+        useDroneStore.setState({
           droneTelemetry: {
             lat: pt[0], lng: pt[1], alt: 80 + Math.round(Math.sin(progress * 12) * 30),
             speed, heading, hdop: gnssStatus?.hdop ?? 1.2,
@@ -169,7 +170,7 @@ export default function DroneSimulation() {
         if (progress < 1) {
           animId = requestAnimationFrame(frame);
         } else {
-          useConfigStore.setState({ droneAnimDone: true });
+          useDroneStore.setState({ droneAnimDone: true });
         }
       }
 
@@ -191,7 +192,7 @@ export default function DroneSimulation() {
       const scan = setInterval(() => {
         if (scanStep >= 40) {
           clearInterval(scan);
-          useConfigStore.setState({ droneAnimDone: true });
+          useDroneStore.setState({ droneAnimDone: true });
           return;
         }
         // Remove old scan ring
@@ -259,7 +260,7 @@ export default function DroneSimulation() {
           allLayers.push(flash);
           setTimeout(() => flash.remove(), 800);
 
-          useConfigStore.setState({
+          useDroneStore.setState({
             droneTelemetry: {
               lat: target.lat, lng: target.lng, alt: 0,
               speed: 0, heading: 0, hdop: gnssStatus?.hdop ?? 1.2,
@@ -272,7 +273,7 @@ export default function DroneSimulation() {
         const eased = 1 - Math.pow(1 - t, 1.5);
         const offset = 0.05 * (1 - eased);
         startAlt.setLatLng([target.lat + offset * 0.3, target.lng + offset * 0.3]);
-        useConfigStore.setState({
+        useDroneStore.setState({
           droneTelemetry: {
             lat: target.lat, lng: target.lng, alt: Math.round(150 * (1 - eased)),
             speed: 12 + dropStep * 2, heading: 180, hdop: gnssStatus?.hdop ?? 1.2,
@@ -292,7 +293,7 @@ export default function DroneSimulation() {
       const upload = setInterval(() => {
         if (upStep > 30) {
           clearInterval(upload);
-          useConfigStore.setState({ droneAnimDone: true });
+          useDroneStore.setState({ droneAnimDone: true });
           return;
         }
         // Expanding ring from center

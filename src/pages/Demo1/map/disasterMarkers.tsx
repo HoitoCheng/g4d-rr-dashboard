@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import type { DisasterEvent } from "@/services/eonetService";
 
 const riskColors: Record<
@@ -62,15 +62,15 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
   const { hub, distance } = findNearestHub(data.lat, data.lng);
   const markerRef = useRef<L.Marker>(null);
   const map = useMap();
-  const selectedId = useConfigStore((s) => s.selectedDisasterId);
+  const selectedId = useDisasterStore((s) => s.selectedDisasterId);
 
   useEffect(() => {
     if (selectedId === data.id) {
       map.flyTo([data.lat, data.lng], 6, { duration: 1 });
       setTimeout(() => markerRef.current?.openPopup(), 600);
-      useConfigStore.setState({ selectedDisasterId: null });
+      useDisasterStore.setState({ selectedDisasterId: null });
     }
-  }, [selectedId]);
+  }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -271,7 +271,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
 }
 
 export default function DisasterMarkers() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
 
   return (
     <>

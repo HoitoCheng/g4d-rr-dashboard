@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import ErrorBoundary from "@/components/errorBoundary";
 
 const Demo0 = lazy(() => import("./pages/Demo0"));
 const Demo1 = lazy(() => import("./pages/Demo1"));
@@ -32,10 +33,10 @@ function App() {
     <Suspense fallback={<Fallback>Loading...</Fallback>}>
       <Routes>
         <Route path="/" element={<Navigate to="/demo1" replace />} />
-        <Route path="/demo0" element={<Demo0 />} />
-        <Route path="/demo1" element={<Demo1 />} />
-        <Route path="/demo2" element={<Demo2 />} />
-        <Route path="/demo3" element={<Demo3 />} />
+        <Route path="/demo0" element={<ErrorBoundary><Demo0 /></ErrorBoundary>} />
+        <Route path="/demo1" element={<ErrorBoundary><Demo1 /></ErrorBoundary>} />
+        <Route path="/demo2" element={<ErrorBoundary><Demo2 /></ErrorBoundary>} />
+        <Route path="/demo3" element={<ErrorBoundary><Demo3 /></ErrorBoundary>} />
         <Route path="*" element={<Navigate to="/demo1" replace />} />
       </Routes>
     </Suspense>

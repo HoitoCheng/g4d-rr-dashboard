@@ -2,6 +2,7 @@ import { shaderMaterial } from "@react-three/drei";
 import { extend } from "@react-three/fiber";
 import { Color } from "three";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export default extend(
   shaderMaterial(
     {

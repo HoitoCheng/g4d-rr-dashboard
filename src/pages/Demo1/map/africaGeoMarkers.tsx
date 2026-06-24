@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Marker, Popup, Circle } from "react-leaflet";
 import L from "leaflet";
-import { useConfigStore } from "../stores";
+import { useAfricaGeoStore } from "../stores/africaGeo";
 import type { AfricaGeoEvent } from "@/services/africaGeoService";
 
 const TYPE_STYLES: Record<string, { color: string; emoji: string }> = {
@@ -115,9 +115,9 @@ function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
 }
 
 export default function AfricaGeoMarkers() {
-  const data = useConfigStore((s) => s.africaGeoData);
-  const visible = useConfigStore((s) => s.showAfricaGeo);
-  const fetchData = useConfigStore((s) => s.fetchAfricaGeoData);
+  const data = useAfricaGeoStore((s) => s.africaGeoData);
+  const visible = useAfricaGeoStore((s) => s.showAfricaGeo);
+  const fetchData = useAfricaGeoStore((s) => s.fetchAfricaGeoData);
 
   useEffect(() => {
     if (visible && data.length === 0) {

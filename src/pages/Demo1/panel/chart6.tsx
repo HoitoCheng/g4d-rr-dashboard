@@ -1,13 +1,13 @@
 import Chart from "@/components/chart";
 import { BarChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getRiskCounts } from "@/disasterData";
 
 const RISK_COLORS: Record<string, string> = { High: "#EF4444", Medium: "#EAB308", Low: "#22C55E" };
 
 export default function Chart6() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const counts = getRiskCounts(events as any);
 
   return (

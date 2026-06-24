@@ -1,0 +1,169 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render } from "@testing-library/react";
+import React from "react";
+
+// ── Mock emoji animations ──
+vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
+  const mk = (name: string) => {
+    const C = ({ children }: { children: React.ReactNode }) =>
+      React.createElement("span", { "data-testid": name }, children);
+    C.displayName = name;
+    return C;
+  };
+  return { PulseEmoji: mk("PulseEmoji"), SpinEmoji: mk("SpinEmoji"), FlickerEmoji: mk("FlickerEmoji") };
+});
+
+// ── Mock canvas context ──
+const originalGetContext = HTMLCanvasElement.prototype.getContext;
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+    scale: vi.fn(),
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    fillText: vi.fn(),
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 0,
+    font: "",
+    textAlign: "",
+  })) as unknown as typeof originalGetContext;
+});
+afterAll(() => {
+  HTMLCanvasElement.prototype.getContext = originalGetContext;
+});
+
+// ── Mutable store state ──
+interface GnssSat {
+  id: string; name: string; constellation: string;
+  elevation: number; azimuth: number; visible: boolean; signalStrength: number;
+}
+interface GnssStat {
+  satellites: GnssSat[];
+  gdop: number; pdop: number; hdop: number;
+  visibleCount: number; totalCount: number;
+  fixType: string; fixQuality: number; timestamp: string;
+}
+
+let storeState: { gnssStatus: GnssStat | null } = { gnssStatus: null };
+
+vi.mock("@/pages/Demo1/stores/disaster", () => ({
+  useDisasterStore: (selector?: (s: typeof storeState) => unknown) => {
+    if (selector) return selector(storeState);
+    return storeState;
+  },
+}));
+
+import GnssModules from "@/pages/Demo1/panel/gnssModules";
+
+function makeStatus(overrides: Partial<GnssStat> = {}): GnssStat {
+  const sats: GnssSat[] = [];
+  const consts = ["Galileo", "GPS", "BeiDou"];
+  for (let i = 0; i < 24; i++) {
+    const con = consts[i % 3];
+    const visible = i < 20;
+    sats.push({
+      id: `${con.substring(0, 2)}${String(i + 1).padStart(2, "0")}`,
+      name: `${con}-${String(i + 1).padStart(2, "0")}`,
+      constellation: con,
+      elevation: 10 + (i % 7) * 10,
+      azimuth: (i * 15) % 360,
+      visible,
+      signalStrength: visible ? 35 + (i % 15) : 0,
+    });
+  }
+  return {
+    satellites: sats,
+    gdop: 1.5, pdop: 1.2, hdop: 0.9,
+    visibleCount: 20, totalCount: 24,
+    fixType: "RTK", fixQuality: 5,
+    timestamp: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+describe("GnssModules — Rendering", () => {
+  beforeEach(() => {
+    storeState = { gnssStatus: null };
+  });
+
+  it("shows fetching message when gnssStatus is null", () => {
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Fetching satellite data");
+  });
+
+  it("renders GNSS satellite status grid when status is available", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("GNSS Satellite Data");
+    expect(container.textContent).toContain("Constellation Stats");
+    expect(container.textContent).toContain("Galileo");
+    expect(container.textContent).toContain("GPS");
+    expect(container.textContent).toContain("BeiDou");
+  });
+
+  it("displays satellite visible/total counts", () => {
+    storeState.gnssStatus = makeStatus({ visibleCount: 18, totalCount: 24 });
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("18/24");
+  });
+
+  it("displays HDOP value", () => {
+    storeState.gnssStatus = makeStatus({ hdop: 1.3 });
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("1.3");
+  });
+
+  it("renders DOP quality section with gdop/pdop/hdop values", () => {
+    storeState.gnssStatus = makeStatus({ gdop: 2.1, pdop: 1.7, hdop: 1.2 });
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Positioning Quality");
+    expect(container.textContent).toContain("2.1");
+    expect(container.textContent).toContain("1.7");
+    expect(container.textContent).toContain("1.2");
+  });
+
+  it("shows fix type", () => {
+    storeState.gnssStatus = makeStatus({ fixType: "RTK", fixQuality: 5 });
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("RTK");
+  });
+
+  it("renders canvas skyplot element", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    const canvas = container.querySelector("canvas");
+    expect(canvas).toBeTruthy();
+  });
+
+  it("renders Polar Skyplot card title", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Polar Skyplot");
+  });
+
+  it("renders satellite list with names", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Satellite List");
+    // Should contain some satellite names
+    expect(container.textContent).toContain("Galileo");
+    expect(container.textContent).toContain("GPS");
+    expect(container.textContent).toContain("BeiDou");
+  });
+
+  it("renders signal strength section", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Signal Strength");
+  });
+
+  it("renders visible/masked legend in skyplot", () => {
+    storeState.gnssStatus = makeStatus();
+    const { container } = render(<GnssModules />);
+    expect(container.textContent).toContain("Visible");
+    expect(container.textContent).toContain("Masked");
+  });
+});

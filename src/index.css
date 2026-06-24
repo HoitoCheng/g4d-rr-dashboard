@@ -3,6 +3,21 @@ html, body, #root {
   width: 100%;
   height: 100%;
   background: #fff5e8;
+  /* Prevent iOS text size adjust */
+  -webkit-text-size-adjust: 100%;
+  /* Prevent double-tap zoom on buttons */
+  touch-action: manipulation;
+}
+
+/* Ensure root fills viewport on mobile */
+html {
+  overflow: hidden;
+}
+
+body {
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
 }
 
 @font-face {
@@ -18,5 +33,44 @@ html, body, #root {
   100% {
     transform: scale(2.5);
     opacity: 0;
+  }
+}
+
+/* ── Mobile adjustments (viewport < 768px) ── */
+@media (max-width: 767px) {
+  /* Ensure the autofit container uses the full viewport */
+  #root {
+    overflow: hidden;
+  }
+
+  /* Enlarge Leaflet controls for touch */
+  .leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+    font-size: 20px !important;
+  }
+
+  /* Make popups more readable */
+  .leaflet-popup-content {
+    font-size: 12px !important;
+    min-width: 140px;
+  }
+
+  /* Ensure footer buttons don't get cut off */
+  [class*="Buttons"] {
+    gap: 16px !important;
+    padding-bottom: 12px !important;
+  }
+}
+
+/* ── Extra small screens (viewport < 400px) ── */
+@media (max-width: 399px) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+
+  .leaflet-control-attribution {
+    font-size: 8px !important;
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   use,
@@ -25,7 +26,7 @@ import {
   useFrame,
   type ThreeElements,
 } from "@react-three/fiber";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
 import loadTexture from "../helpers/loadTexture";
 
 import cloudUrl from "@/assets/cloud.png";
@@ -365,6 +366,7 @@ export const CloudInstance = ({
                 : 1 - cloud.length
             )) * volume;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     concentrate,
     bounds,
@@ -384,7 +386,7 @@ export const CloudInstance = ({
     return () => {
       parent.current = parent.current.filter((item) => item.uuid !== uuid);
     };
-  }, [clouds]);
+  }, [clouds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useImperativeHandle(fref, () => ref.current, []);
 
@@ -404,7 +406,7 @@ export const Cloud = (props: CloudProps) => {
 export default function CloudGroup() {
   const ref = useRef<Group>(null!);
   const cloud0 = useRef<Group>(null!);
-  const cloud = useConfigStore((s) => s.cloud);
+  const cloud = useMapLayersStore((s) => s.cloud);
 
   useFrame((state, delta) => {
     ref.current.rotation.y = Math.cos(state.clock.elapsedTime / 2) / 2;

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { useTranslation } from "react-i18next";
 import Chart from "@/components/chart";
 import { BarChart, LineChart } from "echarts/charts";
@@ -7,14 +6,12 @@ import {
   TooltipComponent,
   GridComponent,
 } from "echarts/components";
-import { useConfigStore } from "../stores";
-import {
-  fetchAllWeather,
-  fetchDailyForecast,
-  generateMockWeather,
-  type WeatherPoint,
-  type DailyForecast,
-} from "@/services/weatherService";
+import { useDashboardViewStore } from "../stores/dashboardView";
+import { useWeatherData, useWeatherHelpers } from "@/pages/Demo1/components/weatherTemplate";
+import { SkeletonWeatherGrid } from "../components/Skeleton";
+import ErrorBanner from "../components/ErrorBanner";
+import { colors, radius } from "@/styles/theme";
+import { panelHoverMotion } from "@/styles/panelStyles";
 
 const WeatherWrapper = styled.div`
   display: grid;
@@ -26,60 +23,31 @@ const WeatherWrapper = styled.div`
   pointer-events: none;
 `;
 
-const Card = styled.div`
+const cardBase = css`
   position: relative;
-  background: rgba(255, 245, 232, 0.65);
-  border: 1px solid rgba(255, 145, 0, 0.3);
+  background: ${colors.cream};
+  border: 1px solid ${colors.orangeBorder};
   padding: 14px;
   backdrop-filter: blur(6px);
-  border-radius: 4px;
+  border-radius: ${radius};
   display: flex;
   flex-direction: column;
   pointer-events: auto;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 12px;
-    height: 12px;
-    border-top: 2px solid #ea580c;
-    border-left: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 12px;
-    height: 12px;
-    border-bottom: 2px solid #ea580c;
-    border-right: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 103, 21, 0.12);
-  }
-  &:hover::before,
-  &:hover::after {
-    width: 100%;
-    height: 100%;
-    opacity: 0.5;
-  }
+  ${panelHoverMotion}
+`;
+
+const Card = styled.div`
+  ${cardBase}
 `;
 
 const CardTitle = styled.div`
   font-size: 15px;
   margin-bottom: 8px;
   padding-left: 8px;
-  border-left: 3px solid #fdb961;
-  color: #5a4a42;
+  border-left: 3px solid ${colors.gold};
+  color: ${colors.textPrimary};
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -109,20 +77,20 @@ const Metric = styled.div`
 
 const MetricLabel = styled.div`
   font-size: 12px;
-  color: #94a3b8;
+  color: ${colors.textSecondary};
   margin-bottom: 1px;
 `;
 
 const MetricValue = styled.div<{ $color?: string }>`
   font-size: 18px;
   font-weight: 700;
-  color: ${(p) => p.$color || "#ea580c"};
+  color: ${(p) => p.$color || colors.orange};
   line-height: 1.2;
 `;
 
 const MetricUnit = styled.span`
   font-size: 12px;
-  color: #94a3b8;
+  color: ${colors.textSecondary};
   margin-left: 1px;
   font-weight: normal;
 `;
@@ -146,7 +114,7 @@ const CenterBox = styled.div`
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #94a3b8;
+  color: ${colors.textSecondary};
   font-size: 12px;
 `;
 
@@ -215,59 +183,43 @@ function barOption(cats: string[], values: number[], color: string, unit = "") {
 }
 
 const COLORS = {
-  temp: "#ea580c", humid: "#3b82f6", wind: "#10b981",
-  pressure: "#8b5cf6", rain: "#2563eb", cloud: "#64748b", vis: "#06b6d4",
+  temp: colors.orange, humid: colors.blue, wind: colors.green,
+  pressure: colors.violet, rain: colors.blueDark, cloud: colors.gray, vis: colors.cyan,
+  amber: colors.amber,
 };
 
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function WeatherGrid() {
   const { t } = useTranslation();
-  const template = useConfigStore((s) => s.weatherTemplate);
-  const [weather, setWeather] = useState<WeatherPoint[]>(generateMockWeather);
-  const [forecast, setForecast] = useState<DailyForecast[]>(() =>
-    Array.from({ length: 10 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() + i);
-      return {
-        date: d.toISOString().split("T")[0],
-        tempMax: 28 + Math.round(Math.sin(i) * 5),
-        tempMin: 18 + Math.round(Math.cos(i) * 3),
-        precipitation: Math.max(0, Math.round(Math.random() * 15)),
-        windSpeed: Math.round(5 + Math.random() * 20),
-      };
-    })
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const [w, f] = await Promise.all([fetchAllWeather(), fetchDailyForecast()]);
-      if (cancelled) return;
-      setWeather(w);
-      setForecast(f);
-    }
-    load();
-    return () => { cancelled = true; };
-  }, [template]);
-
-  const avg = (fn: (w: WeatherPoint) => number) =>
-    weather.length ? weather.reduce((s, w) => s + fn(w), 0) / weather.length : 0;
-  const avgT = avg((w) => w.temperature);
-  const avgH = avg((w) => w.humidity);
-  const avgW = avg((w) => w.windSpeed);
-  const avgP = avg((w) => w.pressure);
-  const avgV = avg((w) => w.visibility);
-  const sumP = weather.reduce((s, w) => s + w.precipitation, 0);
-  const maxP = Math.max(0.1, ...weather.map((w) => w.precipitation));
-
-  const sorted = (fn: (w: WeatherPoint) => number, asc = false) =>
-    [...weather].sort((a, b) => (asc ? fn(a) - fn(b) : fn(b) - fn(a)));
-  const cityNames = (arr: WeatherPoint[]) => arr.map((w) => w.location.split(",")[0]);
+  const template = useDashboardViewStore((s) => s.weatherTemplate);
+  const { weather, forecast, loading, error, refetch } = useWeatherData(template);
+  const { avg, avgT, avgH, avgW, avgP, avgV, sumP, maxP, sorted, cityNames } = useWeatherHelpers(weather, forecast);
 
   const G = ({ i, children }: { i: number; children: React.ReactNode }) => (
     <Card style={{ gridArea: ["1/1/3/2","3/1/5/2","5/1/7/2","1/4/3/5","3/4/5/5","5/4/7/5"][i] }}>{children}</Card>
   );
+
+  if (loading) {
+    return <SkeletonWeatherGrid />;
+  }
+
+  if (error) {
+    return (
+      <WeatherWrapper>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Card key={i} style={{ gridArea: ["1/1/3/2","3/1/5/2","5/1/7/2","1/4/3/5","3/4/5/5","5/4/7/5"][i] }}>
+            <ErrorBanner
+              title={t("common.error")}
+              message={error}
+              retryLabel={t("common.retry")}
+              onRetry={refetch}
+            />
+          </Card>
+        ))}
+      </WeatherWrapper>
+    );
+  }
 
   if (template === 0) {
     return (
@@ -276,8 +228,8 @@ export default function WeatherGrid() {
           <CardTitle>{t("weather.temperature")} <span>{t("weather.tempTag")}</span></CardTitle>
           <MetricRow>
             <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue>{avgT.toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>{t("weather.max")}</MetricLabel><MetricValue $color="#ef4444">{(avgT+4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>{t("weather.min")}</MetricLabel><MetricValue $color="#3b82f6">{(avgT-4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.max")}</MetricLabel><MetricValue $color={colors.red}>{(avgT+4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.min")}</MetricLabel><MetricValue $color={colors.blue}>{(avgT-4).toFixed(1)}<MetricUnit>°C</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.temperature).slice(0,8)), sorted((w)=>w.temperature).slice(0,8).map((w)=>Math.round(w.temperature)), COLORS.temp, "°C")} />
         </G>
@@ -285,7 +237,7 @@ export default function WeatherGrid() {
           <CardTitle>{t("weather.humidity")} <span>{t("weather.moistureTag")}</span></CardTitle>
           <MetricRow>
             <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.humid}>{avgH.toFixed(0)}<MetricUnit>%</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>{t("weather.comfort")}</MetricLabel><MetricValue $color="#10b981">{t(avgH>70 ? "weather.humid" : avgH>40 ? "weather.ok" : "weather.dry")}</MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.comfort")}</MetricLabel><MetricValue $color={colors.green}>{t(avgH>70 ? "weather.humid" : avgH>40 ? "weather.ok" : "weather.dry")}</MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.humidity).slice(0,8)), sorted((w)=>w.humidity).slice(0,8).map((w)=>Math.round(w.humidity)), COLORS.humid, "%")} />
         </G>
@@ -293,7 +245,7 @@ export default function WeatherGrid() {
           <CardTitle>{t("weather.wind")} <span>{t("weather.airFlowTag")}</span></CardTitle>
           <MetricRow>
             <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.wind}>{avgW.toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>{t("weather.gust")}</MetricLabel><MetricValue $color="#f97316">{(avgW*1.5).toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.gust")}</MetricLabel><MetricValue $color={colors.orangeWarn}>{(avgW*1.5).toFixed(1)}<MetricUnit>km/h</MetricUnit></MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.windSpeed).slice(0,8)), sorted((w)=>w.windSpeed).slice(0,8).map((w)=>Math.round(w.windSpeed)), COLORS.wind, "km/h")} />
         </G>
@@ -301,7 +253,7 @@ export default function WeatherGrid() {
           <CardTitle>{t("weather.pressure")} <span>{t("weather.baroTag")}</span></CardTitle>
           <MetricRow>
             <Metric><MetricLabel>{t("weather.average")}</MetricLabel><MetricValue $color={COLORS.pressure}>{avgP.toFixed(0)}<MetricUnit>hPa</MetricUnit></MetricValue></Metric>
-            <Metric><MetricLabel>{t("weather.trend")}</MetricLabel><MetricValue $color="#10b981">{t("weather.stable")}</MetricValue></Metric>
+            <Metric><MetricLabel>{t("weather.trend")}</MetricLabel><MetricValue $color={colors.green}>{t("weather.stable")}</MetricValue></Metric>
           </MetricRow>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={barOption(cityNames(sorted((w)=>w.pressure).slice(0,8)), sorted((w)=>w.pressure).slice(0,8).map((w)=>w.pressure), COLORS.pressure, "hPa")} />
         </G>
@@ -344,7 +296,7 @@ export default function WeatherGrid() {
           <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:12}}>
             <MetricRow>
               <Metric><MetricLabel>{t("weather.rainy")}</MetricLabel><MetricValue $color={COLORS.rain}>{weather.filter((w)=>w.precipitation>0.5).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
-              <Metric><MetricLabel>{t("weather.dryCities")}</MetricLabel><MetricValue $color="#f97316">{weather.filter((w)=>w.precipitation<0.1).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
+              <Metric><MetricLabel>{t("weather.dryCities")}</MetricLabel><MetricValue $color={colors.orangeWarn}>{weather.filter((w)=>w.precipitation<0.1).length}<MetricUnit>/ {weather.length}</MetricUnit></MetricValue></Metric>
             </MetricRow>
           </div>
         </G>
@@ -352,7 +304,7 @@ export default function WeatherGrid() {
           <CardTitle>{t("weather.detail24h")} <span>{t("weather.allCitiesTag")}</span></CardTitle>
           <ScrollBox>
             {byRain.map((w,i)=>(
-              <CityRow key={i}><span className="city">{w.location.split(",")[0]}</span><span className="val" style={{color:w.precipitation>2?COLORS.rain:w.precipitation>0.1?"#eab308":"#94a3b8"}}>{w.precipitation.toFixed(1)}mm</span></CityRow>
+              <CityRow key={i}><span className="city">{w.location.split(",")[0]}</span><span className="val" style={{color:w.precipitation>2?COLORS.rain:w.precipitation>0.1?COLORS.amber:colors.gray}}>{w.precipitation.toFixed(1)}mm</span></CityRow>
             ))}
           </ScrollBox>
         </G>
@@ -387,7 +339,7 @@ export default function WeatherGrid() {
         <G i={1}>
           <CardTitle>{t("weather.statistics")} <span>{t("weather.statsTag")}</span></CardTitle>
           <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:10}}>
-            <MetricRow><Metric><MetricLabel>{t("weather.maxTemp")}</MetricLabel><MetricValue $color="#ef4444">{Math.max(...forecast.map((d)=>d.tempMax))}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.minTemp")}</MetricLabel><MetricValue $color={COLORS.humid}>{Math.min(...forecast.map((d)=>d.tempMin))}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
+            <MetricRow><Metric><MetricLabel>{t("weather.maxTemp")}</MetricLabel><MetricValue $color={colors.red}>{Math.max(...forecast.map((d)=>d.tempMax))}<MetricUnit>°C</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.minTemp")}</MetricLabel><MetricValue $color={COLORS.humid}>{Math.min(...forecast.map((d)=>d.tempMin))}<MetricUnit>°C</MetricUnit></MetricValue></Metric></MetricRow>
             <MetricRow><Metric><MetricLabel>{t("weather.totalRain")}</MetricLabel><MetricValue $color={COLORS.rain}>{forecast.reduce((s,d)=>s+d.precipitation,0).toFixed(1)}<MetricUnit>mm</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.rainyDays")}</MetricLabel><MetricValue $color={COLORS.humid}>{forecast.filter((d)=>d.precipitation>1).length}<MetricUnit>/ {forecast.length}</MetricUnit></MetricValue></Metric></MetricRow>
           </div>
         </G>
@@ -422,7 +374,7 @@ export default function WeatherGrid() {
       <G i={0}>
         <CardTitle>{t("weather.alertsOverview")} <span>{t("weather.warningsTag")}</span></CardTitle>
         <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:10}}>
-          <MetricRow><Metric><MetricLabel>{t("weather.heatLabel")}</MetricLabel><MetricValue $color="#ef4444">{heatRisk}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.strongWindLabel")}</MetricLabel><MetricValue $color="#f97316">{strongWind}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric></MetricRow>
+          <MetricRow><Metric><MetricLabel>{t("weather.heatLabel")}</MetricLabel><MetricValue $color={colors.red}>{heatRisk}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric><Metric><MetricLabel>{t("weather.strongWindLabel")}</MetricLabel><MetricValue $color={colors.orangeWarn}>{strongWind}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric></MetricRow>
           <MetricRow><Metric><MetricLabel>{t("weather.lowVisLabel")}</MetricLabel><MetricValue $color={COLORS.vis}>{lowVis}<MetricUnit>{t("weather.cities")}</MetricUnit></MetricValue></Metric></MetricRow>
         </div>
       </G>

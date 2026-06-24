@@ -42,7 +42,7 @@ interface EonetGeometry {
   type?: string;
 }
 
-interface EonetEvent {
+export interface EonetEvent {
   id?: string;
   title?: string;
   description?: string;
@@ -72,7 +72,7 @@ export interface DisasterEvent {
   landDegradation?: string;
 }
 
-function inferRiskLevel(event: EonetEvent): "High" | "Medium" | "Low" {
+export function inferRiskLevel(event: EonetEvent): "High" | "Medium" | "Low" {
   const catIds = event.categories?.map((c) => c.id) || [];
   const hasActive = event.geometry?.some(
     (g) => !g.date || new Date(g.date) > new Date(Date.now() - 86400000 * 7)
@@ -88,14 +88,14 @@ function inferRiskLevel(event: EonetEvent): "High" | "Medium" | "Low" {
 // These provide realistic data-driven values based on geographic location
 // rather than pure random numbers, even when API calls fail.
 
-interface EcoBaseline {
-  ndvi: number;
-  soilMoisture: number;
-  waterStress: number;
-  label: string;
-}
+// type EcoBaseline = {
+//   ndvi: number;
+//   soilMoisture: number;
+//   waterStress: number;
+//   label: string;
+// };
 
-function getEcoBaseline(lat: number, lng: number): EcoBaseline {
+export function getEcoBaseline(lat: number, lng: number): { ndvi: number; soilMoisture: number; waterStress: number; label: string } {
   // Sahara / North African Desert
   if (lat > 20) {
     return { ndvi: 0.08, soilMoisture: 10, waterStress: 92, label: "Sahara Desert" };
@@ -245,6 +245,11 @@ export async function fetchEonetEvents(
           const coords = geo.coordinates;
           if (!coords || coords.length < 2) continue;
           const [lng, lat] = coords;
+          // Filter out garbage placeholder coordinates from EONET
+          // (e.g. MOXEE ORCHARD Wildfire returns [1,3] instead of real coords).
+          // Real African events never have both |lng|<5 AND |lat|<5.
+          if (Math.abs(lng) < 5 && Math.abs(lat) < 6) continue;
+          // Africa bounding box
           if (lat < -40 || lat > 40 || lng < -20 || lng > 55) continue;
           // Exclude Asia (Arabian Peninsula, Turkey, Middle East)
           if (lat > 12 && lng > 35) continue;

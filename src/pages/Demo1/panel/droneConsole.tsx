@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { useConfigStore } from "../stores";
+import { useDroneStore } from "../stores/drone";
+import { useDisasterStore } from "../stores/disaster";
 import { planMission, type MissionPlan } from "@/services/pathPlanningService";
 import { FloatEmoji } from "./emojiAnimations";
 
@@ -88,6 +89,64 @@ const DroneBtn = styled.button<{ $color?: string; $disabled?: boolean }>`
   &:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
 `;
 
+// ── GNSS Quality Gate Indicator ──
+const gnssPulse = `
+  @keyframes gnssPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+    50% { opacity: 0.6; box-shadow: 0 0 20px rgba(34, 197, 94, 0.25); }
+  }
+`;
+
+const gnssBlink = `
+  @keyframes gnssBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+    50% { opacity: 0.35; box-shadow: 0 0 4px rgba(239, 68, 68, 0.15); }
+  }
+`;
+
+const GnssGateBar = styled.div<{ $degraded: boolean }>`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 15px;
+  border-radius: 6px;
+  border: 1px solid ${({ $degraded }) => $degraded ? "rgba(239, 68, 68, 0.35)" : "rgba(34, 197, 94, 0.35)"};
+  background: ${({ $degraded }) => $degraded ? "rgba(239, 68, 68, 0.08)" : "rgba(34, 197, 94, 0.08)"};
+  ${({ $degraded }) => $degraded ? gnssBlink : gnssPulse}
+`;
+
+const GnssDot = styled.div<{ $degraded: boolean }>`
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: ${({ $degraded }) => $degraded ? "#ef4444" : "#22c55e"};
+  animation: ${({ $degraded }) => $degraded ? "gnssBlink" : "gnssPulse"} 2s ease-in-out infinite;
+  flex-shrink: 0;
+`;
+
+const GnssText = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+`;
+
+const GnssStatusLabel = styled.span<{ $degraded: boolean }>`
+  font-size: 13px;
+  font-weight: 700;
+  color: ${({ $degraded }) => $degraded ? "#ef4444" : "#15803d"};
+  line-height: 1.3;
+`;
+
+const GnssHdopBadge = styled.span<{ $degraded: boolean }>`
+  font-size: 11px;
+  font-weight: 600;
+  color: ${({ $degraded }) => $degraded ? "#b91c1c" : "#166534"};
+  font-family: monospace;
+`;
+
 const LogList = styled.div`
   font-size: 13px;
 `;
@@ -138,12 +197,12 @@ export default function DroneConsole() {
     new Date().toLocaleString() + ": " + t("drone.mission.preFlight"),
   ]);
   const logRef = useRef<HTMLDivElement>(null);
-  const setDroneAction = useConfigStore((s) => s.setDroneAction);
-  const events = useConfigStore((s) => s.events);
-  const gnssStatus = useConfigStore((s) => s.gnssStatus);
-  const droneTelemetry = useConfigStore((s) => s.droneTelemetry);
-  const droneAnimDone = useConfigStore((s) => s.droneAnimDone);
-  const setDroneAnimDone = (v: boolean) => useConfigStore.setState({ droneAnimDone: v });
+  const setDroneAction = useDroneStore((s) => s.setDroneAction);
+  const droneTelemetry = useDroneStore((s) => s.droneTelemetry);
+  const droneAnimDone = useDroneStore((s) => s.droneAnimDone);
+  const events = useDisasterStore((s) => s.events);
+  const gnssStatus = useDisasterStore((s) => s.gnssStatus);
+  const setDroneAnimDone = (v: boolean) => useDroneStore.setState({ droneAnimDone: v });
 
   const targetEvent = useMemo(() => {
     const high = events.filter((e) => e.riskLevel === "High");
@@ -154,6 +213,11 @@ export default function DroneConsole() {
     if (!gnssStatus) return t("gnss.noFix");
     return `Galileo ${gnssStatus.visibleCount}/30 | ${gnssStatus.fixType} | GDOP ${gnssStatus.gdop.toFixed(1)}`;
   }, [gnssStatus, t]);
+
+  const hdopGateDegraded = useMemo(() => {
+    if (!droneTelemetry) return null; // no telemetry yet → no gate
+    return droneTelemetry.hdop >= 2;
+  }, [droneTelemetry]);
 
   const [missionStatus, setMissionStatus] = useState<MissionStatus>("idle");
   const [missionStepIdx, setMissionStepIdx] = useState(-1);
@@ -311,23 +375,38 @@ export default function DroneConsole() {
           </div>
         </div>
 
+        {/* ── GNSS Quality Gate ── */}
+        {droneTelemetry && hdopGateDegraded !== null && (
+          <GnssGateBar $degraded={hdopGateDegraded}>
+            <GnssDot $degraded={hdopGateDegraded} />
+            <GnssText>
+              <GnssStatusLabel $degraded={hdopGateDegraded}>
+                {hdopGateDegraded ? t("drone.gnss.qualityDegraded") : t("drone.gnss.qualityOk")}
+              </GnssStatusLabel>
+              <GnssHdopBadge $degraded={hdopGateDegraded}>
+                HDOP {droneTelemetry.hdop.toFixed(1)}
+              </GnssHdopBadge>
+            </GnssText>
+          </GnssGateBar>
+        )}
+
         {/* ── Quick Actions Section ── */}
         <div style={{ flex: 1, minHeight: 0, padding: "10px 15px 8px", borderBottom: "1px solid rgba(255,145,0,0.15)", display: "flex", flexDirection: "column" }}>
           <CardTitle style={{ marginBottom: 8, fontSize: 16, flexShrink: 0 }}>{t("drone.quickActions.title")}</CardTitle>
           <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-start", overflowY: "auto" }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-              <DroneBtn $color="#348eda" onClick={() => handleQuickAction("takeoff", t("drone.actions.autoTakeoff"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.autoTakeoff")}</DroneBtn>
+              <DroneBtn $color="#348eda" onClick={() => handleQuickAction("takeoff", t("drone.actions.autoTakeoff"))} $disabled={hdopGateDegraded === true} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.autoTakeoff")}</DroneBtn>
               <DroneBtn $color="#27ae60" onClick={() => handleQuickAction("rescue", t("drone.actions.infraredRescue"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.infraredRescue")}</DroneBtn>
               <DroneBtn $color="#e67e22" onClick={() => handleQuickAction("drop", t("drone.actions.emergencyDrop"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.supplyDrop")}</DroneBtn>
               <DroneBtn $color="#9b59b6" onClick={() => handleQuickAction("upload", t("drone.actions.upload"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.uploadData")}</DroneBtn>
             </div>
             <div style={{ display: "flex", gap: 5, marginTop: 8 }}>
-              <DroneBtn $color="#f59e0b" onClick={runAutoQuickMission} $disabled={autoQuickRunning || missionStatus === "running"} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
+              <DroneBtn $color="#f59e0b" onClick={runAutoQuickMission} $disabled={autoQuickRunning || missionStatus === "running" || hdopGateDegraded === true} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
                 {autoQuickRunning ? t("drone.quickActions.autoQuickRunning") : t("drone.quickActions.autoQuickMission")}
               </DroneBtn>
             </div>
             <div style={{ display: "flex", gap: 5, marginTop: 6 }}>
-              <DroneBtn $color="#22c55e" onClick={runMission} $disabled={missionStatus === "running"} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
+              <DroneBtn $color="#22c55e" onClick={runMission} $disabled={missionStatus === "running" || hdopGateDegraded === true} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
                 {missionStatus === "running" ? t("drone.quickActions.running") : t("drone.quickActions.runMission")}
               </DroneBtn>
               <DroneBtn $color="#ef4444" onClick={abortMission} $disabled={missionStatus !== "running"} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.abort")}</DroneBtn>

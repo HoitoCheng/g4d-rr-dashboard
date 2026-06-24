@@ -1,11 +1,8 @@
-import { useEffect, useState } from "react";
-import { useConfigStore } from "../stores";
-import {
-  fetchAllWeather,
-  fetchDailyForecast,
-  type WeatherPoint,
-  type DailyForecast,
-} from "@/services/weatherService";
+import { useTranslation } from "react-i18next";
+import { useDashboardViewStore } from "../stores/dashboardView";
+import { useWeatherData, useWeatherHelpers, type WeatherPoint } from "@/pages/Demo1/components/weatherTemplate";
+import ErrorBanner from "../components/ErrorBanner";
+import { SkeletonText } from "../components/Skeleton";
 import { FloatEmoji, BounceEmoji, PulseEmoji, FlickerEmoji } from "./emojiAnimations";
 
 const degToCompass = (d: number) => {
@@ -98,38 +95,25 @@ export default function WeatherContent({
 }: {
   cardIndex?: number;
 }) {
-  const template = useConfigStore((s) => s.weatherTemplate);
-  const [weather, setWeather] = useState<WeatherPoint[]>([]);
-  const [forecast, setForecast] = useState<DailyForecast[]>([]);
+  const { t } = useTranslation();
+  const template = useDashboardViewStore((s) => s.weatherTemplate);
+  const { weather, forecast, loading, error, refetch } = useWeatherData(template);
+  const { avgT, avgH, avgW, avgP, avgV, avgC, sumP } = useWeatherHelpers(weather, forecast);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const [w, f] = await Promise.all([
-        fetchAllWeather(),
-        fetchDailyForecast(),
-      ]);
-      if (cancelled) return;
-      setWeather(w);
-      setForecast(f);
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [template]);
+  if (loading) {
+    return <SkeletonText lines={5} />;
+  }
 
-  const avg = (fn: (w: WeatherPoint) => number) =>
-    weather.length
-      ? weather.reduce((s, w) => s + fn(w), 0) / weather.length
-      : 0;
-  const avgT = avg((w) => w.temperature);
-  const avgH = avg((w) => w.humidity);
-  const avgW = avg((w) => w.windSpeed);
-  const avgP = avg((w) => w.pressure);
-  const sumP = weather.reduce((s, w) => s + w.precipitation, 0);
-  const avgV = avg((w) => w.visibility);
-  const avgC = avg((w) => w.cloudCover);
+  if (error) {
+    return (
+      <ErrorBanner
+        title={t("common.error")}
+        message={error}
+        retryLabel={t("common.retry")}
+        onRetry={refetch}
+      />
+    );
+  }
 
   // ── Template 0: Current Conditions ──
   if (template === 0) {

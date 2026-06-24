@@ -12,7 +12,7 @@ import {
   type TooltipComponentOption,
 } from "echarts/components";
 import { LegacyGridContainLabel } from "echarts/features";
-import type { BarSeriesOption } from "echarts";
+import type { BarSeriesOption } from "echarts/charts";
 import { useConfigStore } from "../stores";
 import { getTypeCounts } from "@/disasterData";
 

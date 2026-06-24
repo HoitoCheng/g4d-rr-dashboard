@@ -1,7 +1,7 @@
 import { PieChart } from "echarts/charts";
 import Chart from "@/components/chart";
 import { TooltipComponent } from "echarts/components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getLandDegradationCounts } from "@/disasterData";
 
 const DEGRADATION_COLORS: Record<string, string> = {
@@ -9,7 +9,7 @@ const DEGRADATION_COLORS: Record<string, string> = {
 };
 
 export default function Chart5() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const counts = getLandDegradationCounts(events as any);
 
   return (

@@ -154,7 +154,7 @@ export default function Panel() {
     );
     initial = false;
     return () => { initial = true; unSub(); };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <AutoFit>

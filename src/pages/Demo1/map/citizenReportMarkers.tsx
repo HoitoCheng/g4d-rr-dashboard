@@ -1,6 +1,6 @@
 import { Marker, Popup } from "react-leaflet";
 import L from "leaflet";
-import { useConfigStore, type CitizenReport } from "../stores";
+import { useDisasterStore, type CitizenReport } from "../stores/disaster";
 
 const REPORT_ICON = L.divIcon({
   className: "",
@@ -77,8 +77,8 @@ function CitizenMarker({ report }: { report: CitizenReport }) {
 }
 
 export default function CitizenReportMarkers() {
-  const reports = useConfigStore((s) => s.citizenReports);
-  const visible = useConfigStore((s) => s.showCitizenReports);
+  const reports = useDisasterStore((s) => s.citizenReports);
+  const visible = useDisasterStore((s) => s.showCitizenReports);
 
   if (!visible) return null;
 

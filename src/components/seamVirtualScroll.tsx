@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, type FC } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import useAnimationFrame from "@/hooks/useAnimationFrame";
 import useSize from "@/hooks/useSize";
 
@@ -104,7 +105,7 @@ const ScrollItem = styled.span`
   }
 `;
 
-const Empty = styled.div.attrs({ children: "暂无数据" })`
+const Empty = styled.div`
   width: 100%;
   height: 100%;
   display: flex;
@@ -179,6 +180,7 @@ const BodyRow: FC<BodyRowProps<Record<string, React.ReactNode>>> = (props) => {
 const Index: FC<SeamVirtualScroll<Record<string, React.ReactNode>>> = (
   props
 ) => {
+    const { t } = useTranslation();
   const {
     speed = 3000,
     rowHeight = 48,
@@ -257,7 +259,7 @@ const Index: FC<SeamVirtualScroll<Record<string, React.ReactNode>>> = (
             />
           ))}
         </TableContent>
-        {!(renderList.length > 0) && <Empty />}
+        {!(renderList.length > 0) && <Empty>{t("common.noData")}</Empty>}
       </Table>
     </Wrapper>
   );

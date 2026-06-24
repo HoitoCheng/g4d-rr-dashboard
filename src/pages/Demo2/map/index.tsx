@@ -8,12 +8,11 @@ import Base from "./base";
 import Bottom from "./bottom";
 import BeamLight from "./beamLight";
 import type { CityGeoJSON } from "@/types/map";
+import { useOutlineData } from "@/hooks/useOutlineData";
 
 import scMapData from "@/assets/sc.json";
-import scOutlineData from "@/assets/sc_outline.json";
 
-const mapData = scMapData as CityGeoJSON,
-  outlineData = scOutlineData as CityGeoJSON;
+const mapData = scMapData as CityGeoJSON;
 
 const CanvasWrapper = styled.div`
   position: absolute;
@@ -23,6 +22,8 @@ const CanvasWrapper = styled.div`
 `;
 
 export default function Map() {
+  const outlineData = useOutlineData() as unknown as CityGeoJSON;
+
   return (
     <CanvasWrapper>
       <Canvas

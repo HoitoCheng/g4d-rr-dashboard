@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 
 const Container = styled.div`
   display: flex;
@@ -128,16 +128,16 @@ const SkyplotCanvas = styled.canvas`
 
 export default function GnssPanel() {
   const { t } = useTranslation();
-  const gnssStatus = useConfigStore((s) => s.gnssStatus);
-  const gnssLocation = useConfigStore((s) => s.gnssLocation);
-  const fetchGnssStatus = useConfigStore((s) => s.fetchGnssStatus);
+  const gnssStatus = useDisasterStore((s) => s.gnssStatus);
+  const gnssLocation = useDisasterStore((s) => s.gnssLocation);
+  const fetchGnssStatus = useDisasterStore((s) => s.fetchGnssStatus);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Fetch GNSS status on mount
   useEffect(() => {
     fetchGnssStatus(gnssLocation.lat, gnssLocation.lng);
     const interval = setInterval(() => {
-      const store = useConfigStore.getState();
+      const store = useDisasterStore.getState();
       store.fetchGnssStatus(store.gnssLocation.lat, store.gnssLocation.lng);
     }, 15000);
     return () => clearInterval(interval);

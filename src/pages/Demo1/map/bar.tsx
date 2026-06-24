@@ -10,7 +10,7 @@ import {
   SRGBColorSpace,
   type Mesh,
 } from "three";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
 import loadTexture from "../helpers/loadTexture";
 
 import guangquan01 from "@/assets/guangquan01.png";
@@ -45,16 +45,16 @@ export default function Bar(props: CityBarProps) {
     factor = 5,
     max = 1000,
   } = props;
-  let dirMap = { x: 1.0, y: 2.0, z: 3.0 };
+  const dirMap = { x: 1.0, y: 2.0, z: 3.0 };
 
   const quanRef = useRef<Mesh>(null!);
-  const bar = useConfigStore((s) => s.bar);
+  const bar = useMapLayersStore((s) => s.bar);
 
   const [texture1, texture2] = use(textures);
 
   const barHeight = useMemo(() => {
     return 4.0 * factor * (value / max);
-  }, []);
+  }, [factor, value, max]);
 
   useFrame((_, delta) => {
     quanRef.current.rotation.z += delta + 0.02;

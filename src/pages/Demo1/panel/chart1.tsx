@@ -1,13 +1,13 @@
 import Chart from "@/components/chart";
 import { BarChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getTypeCounts } from "@/disasterData";
 
 const TYPE_COLORS: Record<string, string> = { Flood: "#3B82F6", Wildfire: "#F97316", Drought: "#EAB308" };
 
 export default function Chart1() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const counts = getTypeCounts(events);
   const categories = Object.keys(counts);
 

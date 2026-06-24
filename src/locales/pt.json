@@ -4,6 +4,11 @@
       "title": "Monitor de Desastres em África",
       "subtitle": "MONITOR DE DESASTRES EM ÁFRICA"
     },
+    "statsBar": {
+      "active": "desastres ativos",
+      "population": "população africana afetada",
+      "update": "tempo real"
+    },
     "charts": {
       "disastersByType": "Desastres por tipo",
       "typeAnalysis": "ANÁLISE POR TIPO",
@@ -110,6 +115,10 @@
         "syncDetail": "Enviar telemetria, imagens e registros de detecção para o painel G4D-RR.",
         "autoQuickStart": "⚡ Sequência de missão rápida automática iniciada",
         "autoQuickComplete": "⚡ Missão rápida automática concluída"
+      },
+      "gnss": {
+        "qualityOk": "GNSS OK · Pronto para Decolagem",
+        "qualityDegraded": "GNSS Degradado · Decolagem Proibida"
       }
     },
     "gnss": {
@@ -335,6 +344,65 @@
     },
     "language": {
       "selector": "🌐 Idioma"
+    },
+    "common": {
+      "noData": "Sem dados disponíveis",
+      "loading": "Carregando...",
+      "loadingData": "Carregando dados...",
+      "error": "Erro",
+      "fetchFailed": "Falha ao carregar dados. Tente novamente.",
+      "retry": "Tentar novamente"
+    },
+    "demo0": {
+      "chapter1_title": "A Crise",
+      "chapter1_headline": "Todos os anos, a África enfrenta mais de 300 desastres naturais.",
+      "chapter1_sub": "485 milhões de pessoas afetadas. Inundações, secas, incêndios florestais, ciclones. 90% de todas as perdas relacionadas a desastres no continente.",
+      "chapter1_stat1": "300+",
+      "chapter1_stat1_label": "Desastres anualmente",
+      "chapter1_stat2": "485M",
+      "chapter1_stat2_label": "Pessoas afetadas",
+      "chapter1_stat3": "90%",
+      "chapter1_stat3_label": "De todas as perdas",
+      "chapter2_title": "O Desafio",
+      "chapter2_headline": "Infraestrutura terrestre limitada. Alertas atrasados. Vidas perdidas.",
+      "chapter2_sub": "A maioria das nações africanas carece de redes densas de sensores sísmicos, hidrológicos e meteorológicos. Quando o desastre ocorre, a resposta é lenta demais — e tarde demais.",
+      "chapter2_highlight": "O alerta precoce pode reduzir a mortalidade por desastres em 30%. Mas apenas 40% da África tem acesso a tais sistemas.",
+      "chapter3_title": "A Tecnologia",
+      "chapter3_headline": "Os sinais GNSS não nos dizem apenas onde estamos. Eles podem nos dizer o que está acontecendo com nosso planeta.",
+      "chapter3_sub": "O Serviço de Alta Precisão Galileo (HAS) permite posicionamento em nível centimétrico. A Reflectometria GNSS (GNSS-R) estima a umidade do solo e a extensão das inundações. Skyplots multi-constelação garantem cobertura em qualquer lugar da África.",
+      "chapter3_sat": "30",
+      "chapter3_sat_label": "Satélites Galileo",
+      "chapter3_const": "4",
+      "chapter3_const_label": "Constelações GNSS",
+      "chapter4_title": "Painel G4D-RR",
+      "chapter4_headline": "A primeira plataforma aberta da África integrando posicionamento GNSS, dados de desastres da NASA, drones autônomos e linhas de base ambientais.",
+      "chapter4_sub": "Consciência situacional em tempo real. Decisões baseadas em dados. Do satélite ao solo — em segundos.",
+      "chapter4_feat1": "Skyplot Galileo em tempo real e métricas DOP",
+      "chapter4_feat2": "Feed ao vivo de eventos NASA EONET",
+      "chapter4_feat3": "Simulação de missão de drone autônomo",
+      "chapter4_feat4": "KPIs ambientais (NDVI, umidade do solo, estresse hídrico)",
+      "chapter4_feat5": "5 modelos de inteligência meteorológica",
+      "chapter4_feat6": "Suporte multilíngue (EN/FR/SW/AR/PT)",
+      "chapter5_title": "O Impacto",
+      "chapter5_headline": "Construído para aqueles que mais precisam.",
+      "chapter5_sub": "Agências nacionais de desastres. Operadores de drones. Equipes de campo da ONU. Pesquisadores. Analistas de seguros. Todos conectados por uma plataforma.",
+      "chapter5_stat1": "4",
+      "chapter5_stat1_label": "Centros de Resposta com Drones",
+      "chapter5_stat2": "8",
+      "chapter5_stat2_label": "Ecorregiões Monitoradas",
+      "chapter5_stat3": "5",
+      "chapter5_stat3_label": "Idiomas",
+      "chapter6_title": "Explore a Plataforma",
+      "chapter6_headline": "Veja em ação.",
+      "chapter6_sub": "Duas demonstrações interativas mostram toda a capacidade do G4D-RR. Mergulhe no monitoramento em tempo real ou explore a introdução narrativa.",
+      "chapter6_demo1": "Demo 1 — Painel em Tempo Real",
+      "chapter6_demo1_desc": "Monitoramento ao vivo de desastres, inteligência meteorológica, telemetria de drones e skyplot GNSS.",
+      "chapter6_demo2": "Demo 2 — Análise Ambiental",
+      "chapter6_demo2_desc": "Visualização NDVI, degradação do solo, estresse hídrico e análise 3D do terreno.",
+      "scroll_hint": "Role para começar",
+      "built_for": "Criado para o Hackathon GNSS 4 Redução de Riscos de Desastres",
+      "leveraging": "Aproveitando o GNSS europeu (Galileo/EGNOS) para uma África mais segura",
+      "author": "Autor: Hoito Cheng · Licença MIT · Código Aberto"
     }
   }
 }

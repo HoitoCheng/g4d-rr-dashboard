@@ -4,6 +4,11 @@
       "title": "Kichunguzi cha Majanga Afrika",
       "subtitle": "KICHUNGUZI CHA MAJANGA AFRIKA"
     },
+    "statsBar": {
+      "active": "majanga yanayoendelea",
+      "population": "watu wa Afrika walioathirika",
+      "update": "wakati halisi"
+    },
     "charts": {
       "disastersByType": "Majanga kwa aina",
       "typeAnalysis": "UCHAMBUZI WA AINA",
@@ -110,6 +115,10 @@
         "syncDetail": "Pakia vipimo vya ndege, picha na kumbukumbu za utambuzi kwenye dashibodi ya G4D-RR.",
         "autoQuickStart": "⚡ Msururu wa misheni ya haraka ya kiotomatiki imeanza",
         "autoQuickComplete": "⚡ Misheni ya haraka ya kiotomatiki imekamilika"
+      },
+      "gnss": {
+        "qualityOk": "GNSS Iko Tayari · Tayari kwa Safari",
+        "qualityDegraded": "GNSS Haifai · Safari Imekatazwa"
       }
     },
     "gnss": {
@@ -335,6 +344,65 @@
     },
     "language": {
       "selector": "🌐 Lugha"
+    },
+    "common": {
+      "noData": "Hakuna data",
+      "loading": "Inapakia...",
+      "loadingData": "Inapakia data...",
+      "error": "Hitilafu",
+      "fetchFailed": "Imeshindwa kupakia data. Tafadhali jaribu tena.",
+      "retry": "Jaribu tena"
+    },
+    "demo0": {
+      "chapter1_title": "Mgogoro",
+      "chapter1_headline": "Kila mwaka, Afrika inakabiliwa na zaidi ya majanga 300 ya asili.",
+      "chapter1_sub": "Watu milioni 485 wameathirika. Mafuriko, ukame, mioto ya misitu, vimbunga. 90% ya hasara zote zinazohusiana na maafa barani.",
+      "chapter1_stat1": "300+",
+      "chapter1_stat1_label": "Majanga kwa mwaka",
+      "chapter1_stat2": "M 485",
+      "chapter1_stat2_label": "Watu walioathirika",
+      "chapter1_stat3": "90%",
+      "chapter1_stat3_label": "Ya hasara zote",
+      "chapter2_title": "Changamoto",
+      "chapter2_headline": "Miundombinu finyu ya ardhini. Tahadhari za kuchelewa. Maisha yanapotea.",
+      "chapter2_sub": "Nchi nyingi za Afrika hazina mitandao ya kutosha ya vihisi vya tetemeko, maji na hali ya hewa. Janga linapotokea, mwitikio ni wa polepole — na wa kuchelewa.",
+      "chapter2_highlight": "Tahadhari ya mapema inaweza kupunguza vifo vya maafa kwa 30%. Lakini ni 40% tu ya Afrika inayoweza kufikia mifumo kama hiyo.",
+      "chapter3_title": "Teknolojia",
+      "chapter3_headline": "Ishara za GNSS hazituambii tu tulipo. Zinaweza kutuambia kinachotokea kwenye sayari yetu.",
+      "chapter3_sub": "Huduma ya Usahihi wa Juu ya Galileo (HAS) inawezesha upangaji wa nafasi kwa usahihi wa sentimita. Uakisi wa GNSS (GNSS-R) unakadiria unyevu wa udongo na kiwango cha mafuriko. Skyplots za makundinyota mbalimbali huhakikisha huduma popote Afrika.",
+      "chapter3_sat": "30",
+      "chapter3_sat_label": "Satelaiti za Galileo",
+      "chapter3_const": "4",
+      "chapter3_const_label": "Makundinyota ya GNSS",
+      "chapter4_title": "Dashibodi ya G4D-RR",
+      "chapter4_headline": "Jukwaa la kwanza huria la Afrika linalounganisha nafasi ya GNSS, data za maafa za NASA, ndege zinazojiendesha na msingi wa mazingira.",
+      "chapter4_sub": "Uelewa wa hali kwa wakati halisi. Maamuzi yanayoongozwa na data. Kutoka satelaiti hadi ardhini — kwa sekunde chache.",
+      "chapter4_feat1": "Skyplot ya Galileo ya wakati halisi na vipimo vya DOP",
+      "chapter4_feat2": "Mlisho wa moja kwa moja wa matukio ya NASA EONET",
+      "chapter4_feat3": "Uigaji wa misheni ya ndege inayojiendesha",
+      "chapter4_feat4": "Viashiria vya mazingira (NDVI, unyevu wa udongo, mkazo wa maji)",
+      "chapter4_feat5": "Violezo 5 vya akili ya hali ya hewa",
+      "chapter4_feat6": "Msaada wa lugha nyingi (EN/FR/SW/AR/PT)",
+      "chapter5_title": "Athari",
+      "chapter5_headline": "Imeundwa kwa ajili ya wanaohitaji zaidi.",
+      "chapter5_sub": "Mashirika ya kitaifa ya maafa. Waendeshaji wa ndege. Timu za uwanjani za UN. Watafiti. Wachambuzi wa bima. Wote wameunganishwa kupitia jukwaa moja.",
+      "chapter5_stat1": "4",
+      "chapter5_stat1_label": "Vituo vya Kukabiliana na Ndege",
+      "chapter5_stat2": "8",
+      "chapter5_stat2_label": "Maeneo ya ikolojia yanafuatiliwa",
+      "chapter5_stat3": "5",
+      "chapter5_stat3_label": "Lugha",
+      "chapter6_title": "Gundua Jukwaa",
+      "chapter6_headline": "Lione likifanya kazi.",
+      "chapter6_sub": "Maonyesho mawili yanaonyesha uwezo kamili wa G4D-RR. Jitumbukize kwenye ufuatiliaji wa wakati halisi au gundua utangulizi wa hadithi.",
+      "chapter6_demo1": "Onyesho 1 — Dashibodi ya Wakati Halisi",
+      "chapter6_demo1_desc": "Ufuatiliaji wa moja kwa moja wa maafa, akili ya hali ya hewa, vipimo vya ndege na skyplot ya GNSS.",
+      "chapter6_demo2": "Onyesho 2 — Uchambuzi wa Mazingira",
+      "chapter6_demo2_desc": "Taswira ya NDVI, uharibifu wa ardhi, mkazo wa maji na uchambuzi wa ardhi wa 3D.",
+      "scroll_hint": "Tembeza kuanza",
+      "built_for": "Imetengenezwa kwa ajili ya GNSS 4 Hackathon ya Kupunguza Hatari za Maafa",
+      "leveraging": "Kutumia GNSS ya Ulaya (Galileo/EGNOS) kwa Afrika salama zaidi",
+      "author": "Mwandishi: Hoito Cheng · Leseni ya MIT · Chanzo Huria"
     }
   }
 }

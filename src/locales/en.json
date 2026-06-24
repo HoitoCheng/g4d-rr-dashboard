@@ -4,6 +4,11 @@
       "title": "Africa Disaster Monitor",
       "subtitle": "AFRICA DISASTER MONITOR"
     },
+    "statsBar": {
+      "active": "active disasters",
+      "population": "African population affected",
+      "update": "real-time"
+    },
     "charts": {
       "disastersByType": "Disasters by Type",
       "typeAnalysis": "TYPE ANALYSIS",
@@ -112,6 +117,10 @@
         "syncDetail": "Upload telemetry, imagery, detection logs to G4D-RR dashboard.",
         "autoQuickStart": "⚡ Auto quick mission sequence started",
         "autoQuickComplete": "⚡ Auto quick mission complete"
+      },
+      "gnss": {
+        "qualityOk": "GNSS OK · Ready for Takeoff",
+        "qualityDegraded": "GNSS Degraded · Takeoff Prohibited"
       }
     },
     "gnss": {
@@ -337,6 +346,65 @@
     },
     "language": {
       "selector": "🌐 Language"
+    },
+    "common": {
+      "noData": "No data available",
+      "loading": "Loading...",
+      "loadingData": "Loading data...",
+      "error": "Error",
+      "fetchFailed": "Failed to fetch data. Please try again.",
+      "retry": "Retry"
+    },
+    "demo0": {
+      "chapter1_title": "The Crisis",
+      "chapter1_headline": "Every year, Africa faces over 300 natural disasters.",
+      "chapter1_sub": "485 million people affected. Floods, droughts, wildfires, cyclones. 90% of all disaster-related losses on the continent.",
+      "chapter1_stat1": "300+",
+      "chapter1_stat1_label": "Disasters annually",
+      "chapter1_stat2": "485M",
+      "chapter1_stat2_label": "People affected",
+      "chapter1_stat3": "90%",
+      "chapter1_stat3_label": "Of all losses",
+      "chapter2_title": "The Challenge",
+      "chapter2_headline": "Limited ground infrastructure. Delayed warnings. Lost lives.",
+      "chapter2_sub": "Most African nations lack dense seismic, hydrological and meteorological sensor networks. When disaster strikes, response is too slow — and too late.",
+      "chapter2_highlight": "Early warning can reduce disaster mortality by 30%. But only 40% of Africa has access to such systems.",
+      "chapter3_title": "The Technology",
+      "chapter3_headline": "GNSS signals don't just tell us where we are. They can tell us what's happening to our planet.",
+      "chapter3_sub": "Galileo High-Accuracy Service (HAS) enables centimeter-level positioning. GNSS Reflectometry (GNSS-R) estimates soil moisture and flood extent. Multi-constellation skyplots ensure coverage anywhere in Africa.",
+      "chapter3_sat": "30",
+      "chapter3_sat_label": "Galileo Satellites",
+      "chapter3_const": "4",
+      "chapter3_const_label": "GNSS Constellations",
+      "chapter4_title": "G4D-RR Dashboard",
+      "chapter4_headline": "Africa's first open platform integrating GNSS positioning, NASA disaster data, autonomous drones, and environmental baselines.",
+      "chapter4_sub": "Real-time situational awareness. Data-driven decision making. From satellite to ground — in seconds.",
+      "chapter4_feat1": "Real-time Galileo skyplot & DOP metrics",
+      "chapter4_feat2": "NASA EONET live disaster event feed",
+      "chapter4_feat3": "Autonomous drone mission simulation",
+      "chapter4_feat4": "Environmental KPIs (NDVI, soil moisture, water stress)",
+      "chapter4_feat5": "5 Weather intelligence templates",
+      "chapter4_feat6": "Multi-language support (EN/FR/SW/AR/PT)",
+      "chapter5_title": "The Impact",
+      "chapter5_headline": "Built for those who need it most.",
+      "chapter5_sub": "National disaster agencies. Drone operators. UN field teams. Researchers. Insurance analysts. All connected through one platform.",
+      "chapter5_stat1": "4",
+      "chapter5_stat1_label": "Drone Response Hubs",
+      "chapter5_stat2": "8",
+      "chapter5_stat2_label": "Eco-regions Monitored",
+      "chapter5_stat3": "5",
+      "chapter5_stat3_label": "Languages",
+      "chapter6_title": "Explore the Platform",
+      "chapter6_headline": "See it in action.",
+      "chapter6_sub": "Two interactive demos showcase the full capability of G4D-RR. Dive into real-time monitoring or experience the storytelling intro.",
+      "chapter6_demo1": "Demo 1 — Real-time Dashboard",
+      "chapter6_demo1_desc": "Live disaster monitoring, weather intelligence, drone telemetry, and GNSS skyplot.",
+      "chapter6_demo2": "Demo 2 — Environmental Analysis",
+      "chapter6_demo2_desc": "NDVI visualization, land degradation, water stress, and 3D terrain analysis.",
+      "scroll_hint": "Scroll to begin",
+      "built_for": "Built for GNSS 4 Disaster Risk Reduction Hackathon",
+      "leveraging": "Leveraging European GNSS (Galileo/EGNOS) for a safer Africa",
+      "author": "Author: Hoito Cheng · MIT License · Open Source"
     }
   }
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
+import { useDisasterStore } from "../stores/disaster";
 import { computeGnssStatus, type GnssStatus } from "@/services/gnssService";
 
 const CONSTELLATION_COLORS: Record<string, string> = {
@@ -18,7 +19,7 @@ const CONSTELLATION_LABELS: Record<string, string> = {
 
 export default function GnssSatelliteLayer() {
   const map = useMap();
-  const visible = useConfigStore((s) => s.bar);
+  const visible = useMapLayersStore((s) => s.bar);
   const [status, setStatus] = useState<GnssStatus | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const intervalRef = useRef<number | null>(null);
@@ -32,7 +33,7 @@ export default function GnssSatelliteLayer() {
         const s = await computeGnssStatus(center.lat, center.lng);
         if (!cancelled) {
           setStatus(s);
-          useConfigStore.setState({ gnssStatus: s, gnssLocation: { lat: center.lat, lng: center.lng } });
+          useDisasterStore.setState({ gnssStatus: s, gnssLocation: { lat: center.lat, lng: center.lng } });
         }
       } catch { /**/ }
     }

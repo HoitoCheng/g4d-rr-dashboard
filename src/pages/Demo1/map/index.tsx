@@ -12,7 +12,7 @@ import CitizenReportMarkers from "./citizenReportMarkers";
 import AfricaGeoMarkers from "./africaGeoMarkers";
 
 // Fix Leaflet default icon paths
-// @ts-ignore
+// @ts-expect-error Leaflet internal API
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:

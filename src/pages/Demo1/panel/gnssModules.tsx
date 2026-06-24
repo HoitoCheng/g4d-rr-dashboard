@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import type { GnssStatus, GnssSatellite } from "@/services/gnssService";
 import { SpinEmoji } from "./emojiAnimations";
 
@@ -329,7 +329,7 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
 /* ─── Main export ─── */
 
 export default function GnssModules() {
-  const gnssStatus = useConfigStore((s) => s.gnssStatus);
+  const gnssStatus = useDisasterStore((s) => s.gnssStatus);
 
   if (!gnssStatus) {
     return (

@@ -52,20 +52,35 @@ export function getLandDegradationCounts(data: DisasterEvent[]) {
   }
 }
 
-export function getMonthlyCounts(data: DisasterEvent[], months: number = 6) {
+// Simple seeded PRNG (mulberry32)
+function mulberry32(a: number) {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+export function getMonthlyCounts(
+  data: DisasterEvent[],
+  months: number = 6,
+  seed?: number
+) {
   // Simulate monthly distribution based on type proportions
-  const typeCounts = getTypeCounts(data)
-  const total = data.length
-  const perMonth = Math.round(total / months)
+  const typeCounts = getTypeCounts(data);
+  const total = data.length;
+  const rng = seed !== undefined ? mulberry32(seed) : Math.random;
+  const perMonth = Math.round(total / months);
   return Array.from({ length: months }, (_, i) => {
-    const month = i + 1
+    const month = i + 1;
     return {
       month: `${month}`.padStart(2, '0'),
-      Flood: Math.round(perMonth * (typeCounts.Flood / total) * (0.7 + Math.random() * 0.6)),
-      Wildfire: Math.round(perMonth * (typeCounts.Wildfire / total) * (0.7 + Math.random() * 0.6)),
-      Drought: Math.round(perMonth * (typeCounts.Drought / total) * (0.7 + Math.random() * 0.6)),
-    }
-  })
+      Flood: Math.round(perMonth * (typeCounts.Flood / total) * (0.7 + rng() * 0.6)),
+      Wildfire: Math.round(perMonth * (typeCounts.Wildfire / total) * (0.7 + rng() * 0.6)),
+      Drought: Math.round(perMonth * (typeCounts.Drought / total) * (0.7 + rng() * 0.6)),
+    };
+  });
 }
 
 export function getRegionBreakdown(data: DisasterEvent[]) {

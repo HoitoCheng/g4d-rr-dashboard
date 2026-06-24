@@ -5,7 +5,6 @@ import {
   Grid,
   OrbitControls,
   Stage,
-  Stats,
   useEnvironment,
   Loader,
 } from "@react-three/drei";
@@ -92,7 +91,6 @@ export default function Demo2() {
             />
           </Canvas>
         </CanvasWrapper>
-        <Stats />
       </Wrapper>
     </>
   );

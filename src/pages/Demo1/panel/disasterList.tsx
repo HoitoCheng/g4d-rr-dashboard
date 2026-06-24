@@ -1,7 +1,8 @@
 import { type ReactNode } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
+import { SkeletonList } from "../components/Skeleton";
 import { PulseEmoji, SpinEmoji } from "./emojiAnimations";
 
 const Wrapper = styled.div`
@@ -132,13 +133,30 @@ const SectionLabel = styled.div`
 
 export default function DisasterList() {
   const { t } = useTranslation();
-  const selected = useConfigStore((s) => s.selectedDisasterId);
+  const selected = useDisasterStore((s) => s.selectedDisasterId);
   const setSelected = (id: string | null) =>
-    useConfigStore.setState({ selectedDisasterId: id });
-  const events = useConfigStore((s) => s.events);
-  const citizenReports = useConfigStore((s) => s.citizenReports);
+    useDisasterStore.setState({ selectedDisasterId: id });
+  const events = useDisasterStore((s) => s.events);
+  const citizenReports = useDisasterStore((s) => s.citizenReports);
+  const eventsLoading = useDisasterStore((s) => s.eventsLoading);
 
   const activeCitizenReports = citizenReports.filter((r) => r.status !== "resolved");
+
+  if (eventsLoading) {
+    return (
+      <Wrapper>
+        <Inner>
+          <Header>
+            {t("disasterList.title")}
+            <span>{t("common.loadingData")}</span>
+          </Header>
+          <List>
+            <SkeletonList rows={8} />
+          </List>
+        </Inner>
+      </Wrapper>
+    );
+  }
 
   return (
     <Wrapper>
@@ -158,7 +176,7 @@ export default function DisasterList() {
                   $active={selected === r.id}
                   $index={i}
                   onClick={() => {
-                    useConfigStore.setState({
+                    useDisasterStore.setState({
                       selectedDisasterId: selected === r.id ? null : r.id,
                     });
                   }}

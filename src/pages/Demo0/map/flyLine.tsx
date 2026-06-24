@@ -8,10 +8,10 @@ import {
   Vector3,
 } from "three";
 import { type GeoProjection } from "d3-geo";
-
-import scOutlineData from "@/assets/sc_outline.json";
+import { useOutlineData } from "@/hooks/useOutlineData";
 
 export default function FlyLine({ projection }: { projection: GeoProjection }) {
+  const outlineData = useOutlineData();
   const index = useRef(0); //取点索引位置
   const num = useRef(50); //从曲线上获取点数量
   const geometry = useRef(new BufferGeometry());
@@ -28,7 +28,7 @@ export default function FlyLine({ projection }: { projection: GeoProjection }) {
   useEffect(() => {
     let v3Arr: Vector3[] = [];
 
-    scOutlineData.features.map((line) => {
+    outlineData.features.map((line) => {
       line.geometry.coordinates[0].map((coords) => {
         v3Arr = coords.map((ll) => {
           const [x, y] = projection(ll as [number, number])!;
@@ -59,7 +59,7 @@ export default function FlyLine({ projection }: { projection: GeoProjection }) {
       percentArr,
       1
     );
-  }, [projection]);
+  }, [projection, outlineData.features]);
 
   useFrame((_, delta) => {
     if (!curve2.current || !controls.animation) return;

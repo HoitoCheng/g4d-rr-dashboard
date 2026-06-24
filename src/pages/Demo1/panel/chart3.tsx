@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import SeamVirtualScroll from "@/components/seamVirtualScroll";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 
 export default function Chart3() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const sorted = useMemo(() =>
     [...events]
       .sort((a, b) => (a.envIndex || 50) - (b.envIndex || 50))

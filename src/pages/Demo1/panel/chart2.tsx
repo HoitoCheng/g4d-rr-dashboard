@@ -1,11 +1,11 @@
 import Chart from "@/components/chart";
 import { BarChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getRegionBreakdown } from "@/disasterData";
 
 export default function Chart2() {
-  const events = useConfigStore((s) => s.events);
+  const events = useDisasterStore((s) => s.events);
   const regions = getRegionBreakdown(events);
   const sorted = Object.entries(regions).sort((a, b) => b[1].total - a[1].total).slice(0, 8);
   const names = sorted.map(([name]) => name);

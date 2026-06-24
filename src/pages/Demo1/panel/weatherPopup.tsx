@@ -1,12 +1,6 @@
-import { useEffect, useState } from "react";
 import styled from "styled-components";
-import { useConfigStore } from "../stores";
-import {
-  fetchAllWeather,
-  fetchDailyForecast,
-  type WeatherPoint,
-  type DailyForecast,
-} from "@/services/weatherService";
+import { useDashboardViewStore } from "../stores/dashboardView";
+import { useWeatherData, useWeatherHelpers } from "@/pages/Demo1/components/weatherTemplate";
 
 const Wrapper = styled.div`
   position: absolute;
@@ -133,38 +127,9 @@ const LABELS: Record<number, [string, string]> = {
 };
 
 export default function WeatherPopup() {
-  const template = useConfigStore((s) => s.weatherTemplate);
-  const [weather, setWeather] = useState<WeatherPoint[]>([]);
-  const [forecast, setForecast] = useState<DailyForecast[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const [w, f] = await Promise.all([
-        fetchAllWeather(),
-        fetchDailyForecast(),
-      ]);
-      if (cancelled) return;
-      setWeather(w);
-      setForecast(f);
-    }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [template]);
-
-  const avg = (fn: (w: WeatherPoint) => number) =>
-    weather.length
-      ? weather.reduce((s, w) => s + fn(w), 0) / weather.length
-      : 0;
-  const avgT = avg((w) => w.temperature);
-  const avgH = avg((w) => w.humidity);
-  const avgW = avg((w) => w.windSpeed);
-  const avgP = avg((w) => w.pressure);
-  const sumP = weather.reduce((s, w) => s + w.precipitation, 0);
-  const avgV = avg((w) => w.visibility);
-  const avgC = avg((w) => w.cloudCover);
+  const template = useDashboardViewStore((s) => s.weatherTemplate);
+  const { weather, forecast } = useWeatherData(template);
+  const { avgT, avgH, avgW, avgP, avgV, avgC, sumP } = useWeatherHelpers(weather, forecast);
 
   const MAX_P = Math.max(0.1, ...weather.map((w) => w.precipitation));
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

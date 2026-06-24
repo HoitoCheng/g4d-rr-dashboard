@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
-import { useConfigStore, type ReportType } from "../stores";
+import { useDisasterStore, type ReportType } from "../stores/disaster";
 import { PulseEmoji, SpinEmoji, FlickerEmoji } from "./emojiAnimations";
 
 const Overlay = styled.div`
@@ -196,8 +196,8 @@ const REPORT_TYPES: ReportType[] = ["Flood", "Wildfire", "Drought", "Storm", "Ot
 
 export default function ReportForm() {
   const { t } = useTranslation();
-  const close = () => useConfigStore.setState({ reportFormOpen: false });
-  const submit = useConfigStore((s) => s.submitCitizenReport);
+  const close = () => useDisasterStore.setState({ reportFormOpen: false });
+  const submit = useDisasterStore((s) => s.submitCitizenReport);
 
   const [type, setType] = useState<ReportType>("Flood");
   const [lat, setLat] = useState("");

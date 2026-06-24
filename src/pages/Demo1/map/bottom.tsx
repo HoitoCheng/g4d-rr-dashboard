@@ -7,7 +7,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
 } from "three";
-import { useConfigStore } from "../stores";
+import { useMapLayersStore } from "../stores/mapLayers";
 import loadTexture from "../helpers/loadTexture";
 
 import rotationBorder1 from "@/assets/rotationBorder1.png";
@@ -54,7 +54,7 @@ export default function Bottom() {
   });
   const meshRef1 = useRef<Mesh>(null!);
   const meshRef2 = useRef<Mesh>(null!);
-  const rotation = useConfigStore((s) => s.rotation);
+  const rotation = useMapLayersStore((s) => s.rotation);
 
   const [
     gaoGuang1Tex,

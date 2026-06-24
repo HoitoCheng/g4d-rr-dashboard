@@ -1,13 +1,15 @@
 import Chart from "@/components/chart";
 import { LineChart } from "echarts/charts";
 import { TooltipComponent, GridComponent, LegendComponent } from "echarts/components";
-import { useConfigStore } from "../stores";
+import { useDisasterStore } from "../stores/disaster";
 import { getMonthlyCounts } from "@/disasterData";
 
+import { colors } from "@/styles/theme";
+
 const TYPE_COLORS = {
-  Flood: "#3B82F6",
-  Wildfire: "#EF4444",
-  Drought: "#F59E0B",
+  Flood: colors.blue,
+  Wildfire: colors.red,
+  Drought: colors.amber,
 };
 
 const SERIES_DEFAULTS = {
@@ -24,8 +26,8 @@ const SERIES_DEFAULTS = {
 const DISASTER_TYPES = ["Flood", "Wildfire", "Drought"] as const;
 
 export default function Chart7() {
-  const events = useConfigStore((s) => s.events);
-  const monthlyData = getMonthlyCounts(events, 6);
+  const events = useDisasterStore((s) => s.events);
+  const monthlyData = getMonthlyCounts(events, 6, 42);
 
   return (
     <Chart
@@ -33,15 +35,15 @@ export default function Chart7() {
       option={{
         tooltip: {
           trigger: "axis",
-          textStyle: { color: "#5a4a42" },
-          backgroundColor: "rgba(255,245,232,0.95)",
-          borderColor: "rgba(255,145,0,0.3)",
+          textStyle: { color: colors.textPrimary },
+          backgroundColor: colors.creamBright,
+          borderColor: colors.orangeBorder,
           borderWidth: 1,
           borderRadius: 4,
         },
         legend: {
           data: [...DISASTER_TYPES],
-          textStyle: { color: "#5a4a42", fontSize: 11 },
+          textStyle: { color: colors.textPrimary, fontSize: 11 },
           top: 5,
           icon: "circle",
         },
@@ -50,7 +52,7 @@ export default function Chart7() {
           type: "category",
           data: monthlyData.map(d => `M${d.month}`),
           axisLabel: { color: "#5a4a42", fontSize: 11 },
-          axisLine: { lineStyle: { color: "rgba(0,0,0,0.1)" } },
+          axisLine: { lineStyle: { color: `${colors.textMuted}` } },
           axisTick: { show: false },
         },
         yAxis: {

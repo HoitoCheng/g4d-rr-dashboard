@@ -6,11 +6,13 @@ export function useDebounceEffect(
   delay: number
 ) {
   const cleanupRef = useRef<void | (() => void)>(null);
+  const effectRef = useRef(effect);
+  effectRef.current = effect;
 
   useEffect(() => {
     const handler = setTimeout(() => {
       // 触发副作用
-      cleanupRef.current = effect();
+      cleanupRef.current = effectRef.current();
     }, delay);
 
     return () => {
