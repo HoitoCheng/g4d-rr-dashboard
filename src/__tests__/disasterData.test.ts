@@ -52,17 +52,17 @@ describe("getAvgEnvIndex", () => {
   });
 
   it("calculates correct average", () => {
-    const data = [
-      { id: "1", lat: 0, lng: 0, type: "Flood" as const, riskLevel: "High" as const, location: "A", source: "M", eventDate: "2024-01-01", daysAgo: 1, envIndex: 50 },
-      { id: "2", lat: 0, lng: 0, type: "Flood" as const, riskLevel: "High" as const, location: "B", source: "M", eventDate: "2024-01-01", daysAgo: 1, envIndex: 80 },
+    const data: import("@/services/eonetService").DisasterEvent[] = [
+      { id: "1", lat: 0, lng: 0, type: "Flood", riskLevel: "High", location: "A", source: "Mock", eventDate: "2024-01-01", daysAgo: 1, envIndex: 50 },
+      { id: "2", lat: 0, lng: 0, type: "Flood", riskLevel: "High", location: "B", source: "Mock", eventDate: "2024-01-01", daysAgo: 1, envIndex: 80 },
     ];
     expect(getAvgEnvIndex(data)).toBe(65);
   });
 
   it("skips events without envIndex", () => {
-    const data = [
-      { id: "1", lat: 0, lng: 0, type: "Flood" as const, riskLevel: "High" as const, location: "A", source: "M", eventDate: "2024-01-01", daysAgo: 1 },
-      { id: "2", lat: 0, lng: 0, type: "Flood" as const, riskLevel: "High" as const, location: "B", source: "M", eventDate: "2024-01-01", daysAgo: 1, envIndex: 60 },
+    const data: import("@/services/eonetService").DisasterEvent[] = [
+      { id: "1", lat: 0, lng: 0, type: "Flood", riskLevel: "High", location: "A", source: "Mock", eventDate: "2024-01-01", daysAgo: 1, landDegradation: "Low" },
+      { id: "2", lat: 0, lng: 0, type: "Flood", riskLevel: "High", location: "B", source: "Mock", eventDate: "2024-01-01", daysAgo: 1, envIndex: 60, landDegradation: "Moderate" },
     ];
     expect(getAvgEnvIndex(data)).toBe(60);
   });

@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { inferRiskLevel, getEcoBaseline, type EonetEvent } from "@/services/eonetService";
+import { inferRiskLevel, getEcoBaseline } from "@/services/eonetService";
+
+type InferInput = Parameters<typeof inferRiskLevel>[0];
 
 describe("inferRiskLevel", () => {
   it("returns Low for closed events", () => {
-    const event: EonetEvent = {
+    const event: InferInput = {
       status: "closed",
       categories: [{ id: "wildfires" }],
     };
@@ -11,7 +13,7 @@ describe("inferRiskLevel", () => {
   });
 
   it("returns High for active wildfires", () => {
-    const event: EonetEvent = {
+    const event: InferInput = {
       categories: [{ id: "wildfires" }],
       geometry: [{ date: new Date().toISOString() }],
     };
@@ -19,7 +21,7 @@ describe("inferRiskLevel", () => {
   });
 
   it("returns Medium for inactive wildfires", () => {
-    const event: EonetEvent = {
+    const event: InferInput = {
       categories: [{ id: "wildfires" }],
       geometry: [{ date: new Date(Date.now() - 86400000 * 30).toISOString() }],
     };
@@ -27,7 +29,7 @@ describe("inferRiskLevel", () => {
   });
 
   it("returns Medium for active drought", () => {
-    const event: EonetEvent = {
+    const event: InferInput = {
       categories: [{ id: "drought" }],
       geometry: [{ date: new Date().toISOString() }],
     };
@@ -35,7 +37,7 @@ describe("inferRiskLevel", () => {
   });
 
   it("returns Low for inactive drought", () => {
-    const event: EonetEvent = {
+    const event: InferInput = {
       categories: [{ id: "drought" }],
       geometry: [{ date: new Date(Date.now() - 86400000 * 30).toISOString() }],
     };
