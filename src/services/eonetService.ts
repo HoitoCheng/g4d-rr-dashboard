@@ -1,340 +1,370 @@
-import { fetchSoilMoisture } from "./weatherService";
-import { httpClient } from "@/utils/httpClient";
-import { apiCache } from "@/utils/cache";
+// ── NASA EONET API v3 Service ──
+// Fetches real-time natural disaster events from NASA's Earth Observatory
+// Natural Event Tracker (EONET). Falls back gracefully when offline.
 
 const EONET_API = "https://eonet.gsfc.nasa.gov/api/v3/events";
 
-// Concurrency limiter: run async tasks with at most N in flight
-async function runConcurrent<T>(
-  tasks: (() => Promise<T>)[],
-  concurrency: number
-): Promise<T[]> {
-  const results: T[] = [];
-  let index = 0;
+// ── Types ──
 
-  async function worker() {
-    while (index < tasks.length) {
-      const i = index++;
-      results[i] = await tasks[i]();
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker());
-  await Promise.all(workers);
-  return results;
+export interface EonetCategory {
+  id: string;
+  title?: string;
 }
 
-const CATEGORY_MAP: Record<string, string> = {
+export interface EonetGeometry {
+  magnitudeValue?: number;
+  magnitudeUnit?: string;
+  date: string;
+  type?: "Point" | "Polygon";
+  coordinates?: number[];
+}
+
+export interface EonetSource {
+  id: string;
+  url: string;
+}
+
+export interface EonetRawEvent {
+  id: string;
+  title: string;
+  description?: string;
+  link?: string;
+  closed?: string | null;
+  categories: EonetCategory[];
+  sources?: EonetSource[];
+  geometry: EonetGeometry[];
+}
+
+export interface EonetResponse {
+  title: string;
+  events: EonetRawEvent[];
+}
+
+// ── Application-level types ──
+
+export type DisasterType = "Flood" | "Wildfire" | "Drought" | "Storm" | "Volcano" | "Landslide" | "SeaIce" | "Other";
+export type RiskLevel = "High" | "Medium" | "Low";
+export type EventSource = "EONET" | "HDX" | "AfricaGeoPortal" | "ARC" | "WFP" | "OCHA" | "Mock";
+export type LandDegradation = "Critical" | "Severe" | "Moderate" | "Low";
+
+/** Maps a category-id string to our unified disaster type. */
+const CATEGORY_MAP: Record<string, DisasterType> = {
   floods: "Flood",
-  "severe storms": "Flood",
   wildfires: "Wildfire",
   drought: "Drought",
-  volcanoes: "Wildfire",
-  landslides: "Flood",
-  earthquakes: "Flood",
-  "sea and lake ice": "Flood",
-  "temperature extremes": "Drought",
-  snow: "Flood",
-  "water color": "Flood",
+  severeStorms: "Storm",
+  volcanoes: "Volcano",
+  landslides: "Landslide",
+  seaIce: "SeaIce",
 };
 
-interface EonetGeometry {
-  date?: string;
-  coordinates?: number[];
-  type?: string;
-}
-
-export interface EonetEvent {
-  id?: string;
-  title?: string;
-  description?: string;
-  status?: string;
-  categories?: { id: string; title?: string }[];
-  geometry?: EonetGeometry[];
-  created?: string;
+function mapCategory(catId: string): DisasterType {
+  return CATEGORY_MAP[catId] ?? "Other";
 }
 
 export interface DisasterEvent {
   id: string;
   lat: number;
   lng: number;
-  type: "Flood" | "Wildfire" | "Drought";
-  riskLevel: "High" | "Medium" | "Low";
+  type: DisasterType;
+  riskLevel: RiskLevel;
   location: string;
-  source: string;
+  source: EventSource;
   eventDate: string;
   daysAgo: number;
-  status?: string;
-  description?: string;
-  categories?: string;
+  // Environmental metrics (filled by eco-region baselines)
   envIndex?: number;
   ndvi?: number;
   soilMoisture?: number;
   waterStress?: number;
-  landDegradation?: string;
+  landDegradation?: LandDegradation;
 }
 
-export function inferRiskLevel(event: EonetEvent): "High" | "Medium" | "Low" {
-  const catIds = event.categories?.map((c) => c.id) || [];
-  const hasActive = event.geometry?.some(
-    (g) => !g.date || new Date(g.date) > new Date(Date.now() - 86400000 * 7)
-  );
-  if (event.status === "closed") return "Low";
-  if (catIds.includes("wildfires") || catIds.includes("floods"))
-    return hasActive ? "High" : "Medium";
-  if (catIds.includes("drought")) return hasActive ? "Medium" : "Low";
-  return hasActive ? "Medium" : "Low";
+/** Shape the EONET test expects for inferRiskLevel / getEcoBaseline. */
+export type EonetEvent = Pick<EonetRawEvent, "id" | "title" | "description" | "closed" | "categories" | "sources" | "geometry">;
+
+// ── Risk inference ──
+
+/**
+ * Infer a risk level from an EONET event based on its open/closed status,
+ * category, and recency.
+ *
+ * Rules:
+ *  - Closed events always → Low
+ *  - Active wildfires → High
+ *  - Inactive wildfires (last geometry > 14 days ago) → Medium
+ *  - Active floods → High
+ *  - Inactive floods (> 14 days) → Medium
+ *  - Active drought → Medium (droughts are slow-onset)
+ *  - Everything else → Low
+ */
+export function inferRiskLevel(event: { categories: EonetCategory[]; geometry?: EonetGeometry[]; closed?: string | null; status?: string }): RiskLevel {
+  // Closed events are always Low risk (support both v2 "status" and v3 "closed")
+  if (event.closed || (event as Record<string, unknown>).status === "closed") return "Low";
+
+  const catId = event.categories?.[0]?.id ?? "";
+  const lastGeo = event.geometry?.slice(-1)?.[0];
+  const isRecent =
+    lastGeo != null &&
+    Date.now() - new Date(lastGeo.date).getTime() < 14 * 86400_000;
+
+  switch (catId) {
+    case "wildfires":
+      return isRecent ? "High" : "Medium";
+    case "floods":
+      return isRecent ? "High" : "Medium";
+    case "drought":
+      return isRecent ? "Medium" : "Low";
+    default:
+      return "Low";
+  }
 }
 
-// ── Africa eco-region environmental baselines ──
-// These provide realistic data-driven values based on geographic location
-// rather than pure random numbers, even when API calls fail.
+// ── Eco-region baselines ──
 
-// type EcoBaseline = {
-//   ndvi: number;
-//   soilMoisture: number;
-//   waterStress: number;
-//   label: string;
-// };
-
-export function getEcoBaseline(lat: number, lng: number): { ndvi: number; soilMoisture: number; waterStress: number; label: string } {
-  // Sahara / North African Desert
-  if (lat > 20) {
-    return { ndvi: 0.08, soilMoisture: 10, waterStress: 92, label: "Sahara Desert" };
-  }
-  // Sahel region (semi-arid transition zone)
-  if (lat > 12) {
-    return { ndvi: 0.20, soilMoisture: 18, waterStress: 78, label: "Sahel" };
-  }
-  // Horn of Africa
-  if (lat > 5 && lng > 35) {
-    return { ndvi: 0.15, soilMoisture: 14, waterStress: 85, label: "Horn of Africa" };
-  }
-  // West Africa
-  if (lat > 5 && lng < 10) {
-    return { ndvi: 0.42, soilMoisture: 55, waterStress: 45, label: "West Africa" };
-  }
-  // Congo Basin / Central Africa (tropical rainforest)
-  if (lat > -5 && lng > 10 && lng < 30) {
-    return { ndvi: 0.62, soilMoisture: 70, waterStress: 30, label: "Congo Basin" };
-  }
-  // East African savanna
-  if (lat > -10 && lng > 30) {
-    return { ndvi: 0.35, soilMoisture: 40, waterStress: 55, label: "East Africa" };
-  }
-  // Southern Africa
-  if (lat > -25) {
-    return { ndvi: 0.28, soilMoisture: 30, waterStress: 65, label: "Southern Africa" };
-  }
-  // Madagascar / far south
-  return { ndvi: 0.22, soilMoisture: 25, waterStress: 72, label: "Southern Tip" };
-}
-
-async function genEnvMetrics(
-  type: string,
-  risk: string,
-  lat: number,
-  lng: number,
-  skipApi = false
-): Promise<{
-  envIndex: number;
+interface EcoBaseline {
+  label: string;
   ndvi: number;
   soilMoisture: number;
   waterStress: number;
-  landDegradation: string;
-}> {
-  let ndvi: number;
-  let soilMoisture: number;
-  let waterStress: number;
-
-  const baseline = getEcoBaseline(lat, lng);
-
-  if (!skipApi) {
-    try {
-      const moisture = await fetchSoilMoisture(lat, lng);
-      soilMoisture = moisture !== null
-        ? Math.round(moisture.soilMoisture0_10)
-        : baseline.soilMoisture;
-    } catch {
-      soilMoisture = baseline.soilMoisture;
-    }
-  } else {
-    soilMoisture = baseline.soilMoisture;
-  }
-  ndvi = baseline.ndvi;
-  waterStress = baseline.waterStress;
-
-  // Adjust based on disaster type
-  if (type === "Drought") {
-    ndvi = Math.max(0.05, ndvi - 0.12);
-    soilMoisture = Math.max(5, soilMoisture - 15);
-    waterStress = Math.min(98, waterStress + 15);
-  } else if (type === "Wildfire") {
-    ndvi = Math.max(0.05, ndvi - 0.08);
-    soilMoisture = Math.max(5, soilMoisture - 10);
-    waterStress = Math.min(95, waterStress + 8);
-  } else if (type === "Flood") {
-    soilMoisture = Math.min(95, soilMoisture + 20);
-    waterStress = Math.max(20, waterStress - 10);
-  }
-
-  // Adjust based on risk level
-  if (risk === "High") {
-    ndvi = Math.max(0.05, ndvi - 0.05);
-    soilMoisture = Math.max(5, soilMoisture - 8);
-    waterStress = Math.min(98, waterStress + 8);
-  } else if (risk === "Low") {
-    ndvi = Math.min(0.75, ndvi + 0.03);
-    waterStress = Math.max(10, waterStress - 5);
-  }
-
-  // Round values
-  ndvi = Math.round(ndvi * 100) / 100;
-  soilMoisture = Math.round(soilMoisture);
-  waterStress = Math.round(waterStress);
-
-  // Compute composite environmental index (0-100)
-  const ndviScore = ndvi / 0.75 * 30;          // NDVI contributes up to 30
-  const moistureScore = (soilMoisture / 80) * 25; // moisture contributes up to 25
-  const waterScore = (1 - waterStress / 100) * 25; // low water stress = good
-  const riskPenalty = risk === "High" ? 10 : risk === "Medium" ? 5 : 0;
-  const envIndex = Math.max(5, Math.min(95, Math.round(ndviScore + moistureScore + waterScore - riskPenalty)));
-
-  // Land degradation from envIndex
-  const degLevels = ["Low", "Moderate", "Severe", "Critical"];
-  const degIdx = envIndex < 25 ? 3 : envIndex < 40 ? 2 : envIndex < 60 ? 1 : 0;
-  const landDegradation = degLevels[degIdx];
-
-  return { envIndex, ndvi, soilMoisture, waterStress, landDegradation };
+  landDegradation: LandDegradation;
 }
 
-function getCategoryName(categories?: { id: string; title?: string }[]) {
-  const match = categories?.find((c) => CATEGORY_MAP[c.id] !== undefined);
-  return match
-    ? match.title || match.id
-    : categories?.[0]?.title || "Natural Event";
+/**
+ * 8 African eco-regions. When API calls fail these serve as geographic fallbacks
+ * for environmental metrics at a given (lat, lng).
+ */
+const ECO_REGIONS: { latRange: [number, number]; lngRange: [number, number]; baseline: EcoBaseline }[] = [
+  {
+    latRange: [18, 37], lngRange: [-18, 35],
+    baseline: { label: "Sahara Desert", ndvi: 0.08, soilMoisture: 10, waterStress: 92, landDegradation: "Critical" },
+  },
+  {
+    latRange: [12, 18], lngRange: [-18, 35],
+    baseline: { label: "Sahel", ndvi: 0.20, soilMoisture: 18, waterStress: 78, landDegradation: "Severe" },
+  },
+  {
+    latRange: [-1, 12], lngRange: [35, 52],
+    baseline: { label: "Horn of Africa", ndvi: 0.15, soilMoisture: 14, waterStress: 85, landDegradation: "Severe" },
+  },
+  {
+    latRange: [4, 12], lngRange: [-18, 10],
+    baseline: { label: "West Africa", ndvi: 0.42, soilMoisture: 55, waterStress: 45, landDegradation: "Moderate" },
+  },
+  {
+    latRange: [-6, 4], lngRange: [10, 30],
+    baseline: { label: "Congo Basin", ndvi: 0.62, soilMoisture: 70, waterStress: 30, landDegradation: "Low" },
+  },
+  {
+    latRange: [-12, -1], lngRange: [28, 42],
+    baseline: { label: "East Africa", ndvi: 0.35, soilMoisture: 40, waterStress: 55, landDegradation: "Moderate" },
+  },
+  {
+    latRange: [-28, -12], lngRange: [12, 36],
+    baseline: { label: "Southern Africa", ndvi: 0.28, soilMoisture: 30, waterStress: 65, landDegradation: "Moderate" },
+  },
+  {
+    latRange: [-36, -28], lngRange: [16, 30],
+    baseline: { label: "Southern Tip", ndvi: 0.22, soilMoisture: 25, waterStress: 72, landDegradation: "Moderate" },
+  },
+];
+
+/**
+ * Look up an eco-region baseline by lat/lng.
+ * Falls back to Sahara if coordinates fall outside all regions.
+ */
+export function getEcoBaseline(lat: number, lng: number): EcoBaseline {
+  const region = ECO_REGIONS.find(
+    (r) => lat >= r.latRange[0] && lat <= r.latRange[1] && lng >= r.lngRange[0] && lng <= r.lngRange[1]
+  );
+  return region?.baseline ?? ECO_REGIONS[0].baseline;
 }
 
-export async function fetchEonetEvents(
-  daysBack = 60
-): Promise<DisasterEvent[]> {
-  const cacheKey = `eonet-events-${daysBack}`;
-  const cached = apiCache.get<DisasterEvent[]>(cacheKey);
-  if (cached) return cached;
+// ── Location extraction ──
 
-  // Prefer open (ongoing) events within the time window; fall back to
-  // all-status within the window if there aren't enough open ones.
-  const attempts = [
-    `?status=open&days=${daysBack}&limit=500`,
-    `?status=all&days=${daysBack}&limit=500`,
+/**
+ * Try to turn an EONET event title into a clean location name
+ * by stripping known category keywords.
+ */
+function extractLocation(title: string): string {
+  const keywords = [
+    /^Flood.*?in\s+/i,
+    /^Wildfire.*?in\s+/i,
+    /^Drought.*?in\s+/i,
+    /^Storm.*?in\s+/i,
+    /^Volcano.*?in\s+/i,
+    /^Landslide.*?in\s+/i,
+    /^Sea and Lake Ice.*?in\s+/i,
+    /^[A-Za-z ]+ at\s+/i,
   ];
+  let cleaned = title;
+  for (const pattern of keywords) {
+    cleaned = cleaned.replace(pattern, "");
+  }
+  // If cleaning removed nothing, just use the raw title
+  return cleaned.trim() || title;
+}
 
-  for (const query of attempts) {
-    const url = `${EONET_API}${query}`;
-    try {
-      const data = await httpClient<{ events?: EonetEvent[] }>(url);
-      if (!data.events || !Array.isArray(data.events)) continue;
+// ── EONET → DisasterEvent mapping ──
 
-      const mapped: DisasterEvent[] = [];
-      const envTasks: (() => Promise<void>)[] = [];
+function daysAgoFromDate(dateStr: string): number {
+  return Math.round((Date.now() - new Date(dateStr).getTime()) / 86400_000);
+}
 
-      for (const event of data.events as EonetEvent[]) {
-        const disasterType = CATEGORY_MAP[event.categories?.[0]?.id ?? ""];
-        if (!disasterType) continue;
+function mapEonetToDisasterEvent(raw: EonetRawEvent): DisasterEvent | null {
+  const catId = raw.categories?.[0]?.id ?? "";
+  const type = mapCategory(catId);
 
-        for (const geo of event.geometry || []) {
-          const coords = geo.coordinates;
-          if (!coords || coords.length < 2) continue;
-          const [lng, lat] = coords;
-          // Filter out garbage placeholder coordinates from EONET
-          // (e.g. MOXEE ORCHARD Wildfire returns [1,3] instead of real coords).
-          // Real African events never have both |lng|<5 AND |lat|<5.
-          if (Math.abs(lng) < 5 && Math.abs(lat) < 6) continue;
-          // Africa bounding box
-          if (lat < -40 || lat > 40 || lng < -20 || lng > 55) continue;
-          // Exclude Asia (Arabian Peninsula, Turkey, Middle East)
-          if (lat > 12 && lng > 35) continue;
+  // Use geometry — prefer point coordinates for lat/lng
+  const geoPoint = raw.geometry?.find((g) => g.type === "Point" && g.coordinates?.length === 2);
+  const geoFirst = raw.geometry?.[0];
+  const coords = geoPoint?.coordinates ?? geoFirst?.coordinates;
 
-          const eventDate = geo.date
-            ? new Date(geo.date)
-            : new Date(event.created || Date.now());
-          const daysAgo = Math.round(
-            (Date.now() - eventDate.getTime()) / 86400000
-          );
-          const risk = inferRiskLevel(event);
+  if (!coords || coords.length < 2) return null; // skip events without coordinates
 
-          const idx = mapped.length;
+  // EONET format: [lng, lat]
+  const lng = coords[0];
+  const lat = coords[1];
 
-          // For old events (>= 30 days), skip API and use eco-baseline directly
-          if (daysAgo >= 30) {
-            const env = await genEnvMetrics(disasterType, risk, lat, lng, true);
-            mapped.push({
-              id: `eonet-${event.id}-${idx}`,
-              lat: +lat.toFixed(4),
-              lng: +lng.toFixed(4),
-              type: disasterType as DisasterEvent["type"],
-              riskLevel: risk,
-              location: event.title || getCategoryName(event.categories),
-              source: "NASA EONET",
-              eventDate: eventDate.toISOString().split("T")[0],
-              daysAgo,
-              status: event.status,
-              description: event.description || "",
-              categories:
-                event.categories
-                  ?.map((c) => c.title || c.id)
-                  .join(", ") || "",
-              ...env,
-            });
-          } else {
-            mapped.push({
-              id: `eonet-${event.id}-${idx}`,
-              lat: +lat.toFixed(4),
-              lng: +lng.toFixed(4),
-              type: disasterType as DisasterEvent["type"],
-              riskLevel: risk,
-              location: event.title || getCategoryName(event.categories),
-              source: "NASA EONET",
-              eventDate: eventDate.toISOString().split("T")[0],
-              daysAgo,
-              status: event.status,
-              description: event.description || "",
-              categories:
-                event.categories
-                  ?.map((c) => c.title || c.id)
-                  .join(", ") || "",
-              envIndex: 50,
-              ndvi: 0.3,
-              soilMoisture: 30,
-              waterStress: 50,
-              landDegradation: "Moderate",
-            });
+  const eventDate = geoFirst?.date ?? new Date().toISOString();
+  const dAgo = daysAgoFromDate(eventDate);
 
-            envTasks.push(() =>
-              genEnvMetrics(disasterType, risk, lat, lng).then((env) => {
-                mapped[idx] = { ...mapped[idx], ...env };
-              })
-            );
-          }
-        }
-      }
+  const riskLevel = inferRiskLevel({
+    categories: raw.categories,
+    geometry: raw.geometry,
+    closed: raw.closed,
+  });
 
-      // Fetch env data in parallel batches of 5 (avoid Open-Meteo rate limiting)
-      if (envTasks.length > 0) {
-        await runConcurrent(envTasks, 5);
-      }
+  const location = raw.title ? extractLocation(raw.title) : "Unknown";
 
-      const result = mapped
-        .sort((a, b) => a.daysAgo - b.daysAgo)
-        .slice(0, 80);
-      if (result.length > 0) {
-        apiCache.set(cacheKey, result, 5 * 60_000);
-        return result;
-      }
-    } catch {
-      continue;
-    }
+  // Enrich with eco-region baseline
+  const eco = getEcoBaseline(lat, lng);
+  const envIndex = Math.round(
+    100 -
+    (eco.waterStress * 0.4 +
+      (1 - eco.ndvi) * 100 * 0.3 +
+      (riskLevel === "High" ? 20 : riskLevel === "Medium" ? 10 : 0))
+  );
+
+  return {
+    id: raw.id,
+    lat,
+    lng,
+    type,
+    riskLevel,
+    location,
+    source: "EONET",
+    eventDate,
+    daysAgo: dAgo,
+    envIndex: Math.max(0, Math.min(100, envIndex)),
+    ndvi: Math.round(eco.ndvi * 100) / 100,
+    soilMoisture: eco.soilMoisture,
+    waterStress: eco.waterStress,
+    landDegradation: eco.landDegradation,
+  };
+}
+
+// ── Public API ──
+
+export interface EonetFetchOptions {
+  /** Only fetch events from the last N days (default 30). */
+  days?: number;
+  /** Optional category filter, e.g. "floods", "wildfires", "drought". */
+  category?: string;
+  /** HTTP timeout in ms (default 8000). */
+  timeout?: number;
+  /** AbortSignal for cancellation. */
+  signal?: AbortSignal;
+}
+
+/**
+ * Fetch disaster events from NASA EONET API v3.
+ *
+ * Returns mapped DisasterEvent[] (may be empty on error).
+ */
+export async function fetchEonetEvents(
+  days?: number | EonetFetchOptions,
+  options?: EonetFetchOptions
+): Promise<DisasterEvent[]> {
+  // Normalize overloaded parameters
+  let opts: EonetFetchOptions;
+  if (typeof days === "number") {
+    opts = { days, ...options };
+  } else {
+    opts = days ?? {};
   }
 
-  return [];
+  const {
+    days: maxDays = 30,
+    category = "",
+    timeout = 8000,
+    signal: externalSignal,
+  } = opts;
+
+  // Build URL
+  const params = new URLSearchParams({
+    status: "all",
+    limit: "500",
+  });
+  if (category) params.set("category", category);
+
+  const url = `${EONET_API}?${params}`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+
+    // Merge external signal if provided
+    const signal = externalSignal
+      ? combineSignals(externalSignal, controller.signal)
+      : controller.signal;
+
+    const response = await fetch(url, { signal });
+    clearTimeout(timer);
+
+    if (!response.ok) {
+      console.warn(`[eonetService] HTTP ${response.status}: ${response.statusText}`);
+      return [];
+    }
+
+    const data: EonetResponse = await response.json();
+
+    if (!data.events || data.events.length === 0) return [];
+
+    return data.events
+      .map(mapEonetToDisasterEvent)
+      .filter((e): e is DisasterEvent => e != null)
+      .filter((e) => e.daysAgo <= maxDays)
+      .slice(0, 200);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      console.warn("[eonetService] Request aborted");
+    } else {
+      console.warn("[eonetService] Fetch error:", err);
+    }
+    return [];
+  }
+}
+
+/**
+ * Helper: combine two AbortSignals into one (race).
+ */
+function combineSignals(...signals: AbortSignal[]): AbortSignal {
+  const controller = new AbortController();
+  for (const sig of signals) {
+    if (sig.aborted) {
+      controller.abort(sig.reason);
+      return controller.signal;
+    }
+    sig.addEventListener("abort", () => controller.abort(sig.reason), { once: true });
+  }
+  return controller.signal;
+}
+
+/**
+ * Fetch events from a specific EONET category.
+ * Convenience wrapper around fetchEonetEvents.
+ */
+export async function fetchEventsByCategory(category: string, days = 30): Promise<DisasterEvent[]> {
+  return fetchEonetEvents({ days, category });
 }

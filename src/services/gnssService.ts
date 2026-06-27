@@ -85,9 +85,13 @@ function generateConstellation(
     const a = Math.sin(dLat / 2) ** 2 +
       Math.cos(lat * Math.PI / 180) * Math.cos(satLat * Math.PI / 180) *
       Math.sin(dLng / 2) ** 2;
-    const angularDist = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * (180 / Math.PI);
+    const psi = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); // geocentric angular distance in radians
 
-    const elevation = Math.max(-5, 90 - angularDist * 1.2 + (Math.random() - 0.5) * 2);
+    // Mathematically rigorous GNSS satellite elevation angle calculation
+    const Re = 6371; // Earth radius in km
+    const Rs = Re + config.altitude; // Satellite distance from Earth center
+    const elevationRad = Math.atan2(Rs * Math.cos(psi) - Re, Rs * Math.sin(psi));
+    const elevation = Math.max(-5, elevationRad * (180 / Math.PI));
     const azimuth = Math.atan2(
       Math.sin((satLng - lng) * Math.PI / 180) * Math.cos(satLat * Math.PI / 180),
       Math.cos(lat * Math.PI / 180) * Math.sin(satLat * Math.PI / 180) -
@@ -181,17 +185,28 @@ export async function computeGnssStatus(
         const a = Math.sin(dLat / 2) ** 2 +
           Math.cos(lat * Math.PI / 180) * Math.cos(satLat * Math.PI / 180) *
           Math.sin(dLng / 2) ** 2;
-        const angularDist = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * (180 / Math.PI);
+        const psi = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); // geocentric angular distance in radians
 
-        const elevation = Math.max(-5, 90 - angularDist * 1.2);
+        // Mathematically rigorous GNSS satellite elevation angle calculation
+        const Re = 6371; // Earth radius in km
+        const Rs = Re + 23222; // Galileo satellite distance from Earth center (altitude 23222 km)
+        const elevationRad = Math.atan2(Rs * Math.cos(psi) - Re, Rs * Math.sin(psi));
+        const elevation = Math.max(-5, elevationRad * (180 / Math.PI));
         const visible = elevation > 10;
+
+        const azimuthRad = Math.atan2(
+          Math.sin((satLng - lng) * Math.PI / 180) * Math.cos(satLat * Math.PI / 180),
+          Math.cos(lat * Math.PI / 180) * Math.sin(satLat * Math.PI / 180) -
+            Math.sin(lat * Math.PI / 180) * Math.cos((satLng - lng) * Math.PI / 180)
+        );
+        const azimuth = (azimuthRad * 180 / Math.PI + 360) % 360;
 
         tleSats.push({
           id: name.substring(0, 10),
           name,
           constellation: "Galileo",
           elevation: Math.round(elevation * 10) / 10,
-          azimuth: Math.round(Math.atan2(satLng - lng, satLat - lat) * 180 / Math.PI * 10) / 10,
+          azimuth: Math.round(azimuth * 10) / 10,
           latitude: Math.round(satLat * 10) / 10,
           longitude: Math.round(satLng * 10) / 10,
           altitude: 23222,
