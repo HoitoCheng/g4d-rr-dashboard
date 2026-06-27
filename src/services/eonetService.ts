@@ -180,6 +180,25 @@ export function getEcoBaseline(lat: number, lng: number): EcoBaseline {
   return region?.baseline ?? ECO_REGIONS[0].baseline;
 }
 
+// ── Africa boundary ──
+
+/**
+ * Check whether a (lat, lng) coordinate falls within the African continent.
+ *
+ * Uses the eco-region bounding boxes plus a small buffer to cover geographic gaps
+ * between regions. This reliably includes all of Africa (N: 37°N, S: 36°S,
+ * W: 18°W, E: 52°E) while excluding Europe, Asia, the Americas, and Oceania.
+ */
+export function isInAfrica(lat: number, lng: number, bufferDeg = 2): boolean {
+  return ECO_REGIONS.some(
+    (r) =>
+      lat >= r.latRange[0] - bufferDeg &&
+      lat <= r.latRange[1] + bufferDeg &&
+      lng >= r.lngRange[0] - bufferDeg &&
+      lng <= r.lngRange[1] + bufferDeg
+  );
+}
+
 // ── Location extraction ──
 
 /**
@@ -335,6 +354,7 @@ export async function fetchEonetEvents(
       .map(mapEonetToDisasterEvent)
       .filter((e): e is DisasterEvent => e != null)
       .filter((e) => e.daysAgo <= maxDays)
+      .filter((e) => isInAfrica(e.lat, e.lng))
       .slice(0, 200);
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {

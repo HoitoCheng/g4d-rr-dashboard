@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { inferRiskLevel, getEcoBaseline } from "@/services/eonetService";
+import { inferRiskLevel, getEcoBaseline, isInAfrica } from "@/services/eonetService";
 
 type InferInput = Parameters<typeof inferRiskLevel>[0];
 
@@ -81,5 +81,43 @@ describe("getEcoBaseline", () => {
     expect(result.label).toBe("Southern Tip");
     expect(result.ndvi).toBeGreaterThan(0.2);
     expect(result.ndvi).toBeLessThan(0.35);
+  });
+});
+
+describe("isInAfrica", () => {
+  it("returns true for Nairobi", () => {
+    expect(isInAfrica(-1.29, 36.82)).toBe(true);
+  });
+
+  it("returns true for Cairo", () => {
+    expect(isInAfrica(30.04, 31.24)).toBe(true);
+  });
+
+  it("returns true for Cape Town", () => {
+    expect(isInAfrica(-33.92, 18.42)).toBe(true);
+  });
+
+  it("returns false for London (UK)", () => {
+    expect(isInAfrica(51.51, -0.13)).toBe(false);
+  });
+
+  it("returns false for Beijing (China)", () => {
+    expect(isInAfrica(39.90, 116.40)).toBe(false);
+  });
+
+  it("returns false for New York (USA)", () => {
+    expect(isInAfrica(40.71, -74.01)).toBe(false);
+  });
+
+  it("returns false for Sydney (Australia)", () => {
+    expect(isInAfrica(-33.87, 151.21)).toBe(false);
+  });
+
+  it("returns false for Tokyo (Japan)", () => {
+    expect(isInAfrica(35.68, 139.69)).toBe(false);
+  });
+
+  it("returns false for São Paulo (South America)", () => {
+    expect(isInAfrica(-23.55, -46.63)).toBe(false);
   });
 });
