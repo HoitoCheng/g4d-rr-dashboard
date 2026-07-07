@@ -28,6 +28,7 @@ export interface CitizenReport {
 
 interface DisasterStore {
   selectedDisasterId: string | null;
+  autoNavigate: boolean;
   events: DisasterEvent[];
   eventsLoading: boolean;
   eventsError: string | null; // error or "mock" when using fallback data
@@ -40,6 +41,7 @@ interface DisasterStore {
   showCitizenReports: boolean;
   // Actions
   setSelectedDisasterId: (id: string | null) => void;
+  setAutoNavigate: (v: boolean) => void;
   fetchEvents: () => Promise<void>;
   fetchGnssStatus: (lat: number, lng: number) => Promise<void>;
   submitCitizenReport: (report: Omit<CitizenReport, "id" | "createdAt" | "status" | "upvotes" | "source">) => void;
@@ -50,6 +52,7 @@ interface DisasterStore {
 
 const defaults = {
   selectedDisasterId: null,
+  autoNavigate: true,
   events: [],
   eventsLoading: true,
   eventsError: null,
@@ -117,6 +120,7 @@ async function loadGnssForMissionTarget(events: DisasterEvent[], set: (state: Pa
 export const useDisasterStore = create<DisasterStore>((set, _get) => ({
   ...defaults,
   setSelectedDisasterId: (id) => set({ selectedDisasterId: id }),
+  setAutoNavigate: (v) => set({ autoNavigate: v }),
   fetchEvents: async () => {
     const fallbackEvents = [...mockData];
     set({ events: fallbackEvents, eventsLoading: false, eventsError: "mock" });

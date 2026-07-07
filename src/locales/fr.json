@@ -38,7 +38,9 @@
         "verified": "Vérifié",
         "resolved": "Résolu",
         "rejected": "Rejeté"
-      }
+      },
+      "autoNavigateOn": "Auto-Nav ON",
+      "autoNavigateOff": "Auto-Nav OFF"
     },
     "drone": {
       "telemetry": {

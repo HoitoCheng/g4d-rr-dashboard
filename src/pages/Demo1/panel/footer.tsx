@@ -144,7 +144,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
     useMapLayersStore.setState({ cloud: false, bar: false });
     useDroneStore.setState({ drone: false, droneAction: null });
     useAfricaGeoStore.setState({ showAfricaGeo: false });
-    useDisasterStore.setState({ reportFormOpen: false });
+    useDisasterStore.setState({ reportFormOpen: false, autoNavigate: false });
     for (const [k, v] of Object.entries(overrides)) {
       if (k === "mode") useDashboardViewStore.setState({ mode: v as boolean });
       else if (k === "weatherTemplate") useDashboardViewStore.setState({ weatherTemplate: v as 0 | 1 | 2 | 3 | 4 });

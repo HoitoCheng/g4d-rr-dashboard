@@ -44,6 +44,34 @@ const Header = styled.div`
   }
 `;
 
+const HeaderRight = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const NavToggle = styled.button<{ $active: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid ${({ $active }) => $active ? "rgba(234, 88, 12, 0.35)" : "rgba(148, 163, 184, 0.35)"};
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  background: ${({ $active }) => $active ? "rgba(234, 88, 12, 0.1)" : "rgba(148, 163, 184, 0.08)"};
+  color: ${({ $active }) => $active ? "#ea580c" : "#94a3b8"};
+  pointer-events: auto;
+  transition: all 0.2s;
+  white-space: nowrap;
+  line-height: 1;
+
+  &:hover {
+    background: ${({ $active }) => $active ? "rgba(234, 88, 12, 0.18)" : "rgba(148, 163, 184, 0.16)"};
+  }
+`;
+
 const List = styled.div`
   flex: 1;
   overflow-y: auto;
@@ -134,8 +162,10 @@ const SectionLabel = styled.div`
 export default function DisasterList() {
   const { t } = useTranslation();
   const selected = useDisasterStore((s) => s.selectedDisasterId);
+  const autoNavigate = useDisasterStore((s) => s.autoNavigate);
+  const setAutoNavigate = useDisasterStore((s) => s.setAutoNavigate);
   const setSelected = (id: string | null) =>
-    useDisasterStore.setState({ selectedDisasterId: id });
+    useDisasterStore.setState({ selectedDisasterId: id, autoNavigate: id !== null });
   const events = useDisasterStore((s) => s.events);
   const citizenReports = useDisasterStore((s) => s.citizenReports);
   const eventsLoading = useDisasterStore((s) => s.eventsLoading);
@@ -163,7 +193,16 @@ export default function DisasterList() {
       <Inner>
         <Header>
           {t("disasterList.title")}
-          <span>{t("disasterList.activeCount", { count: events.length + activeCitizenReports.length })}</span>
+          <HeaderRight>
+            <NavToggle
+              $active={autoNavigate}
+              onClick={() => setAutoNavigate(!autoNavigate)}
+              title={autoNavigate ? t("disasterList.autoNavigateOn") : t("disasterList.autoNavigateOff")}
+            >
+              {autoNavigate ? "🛰️ " + (t("disasterList.autoNavigateOn")) : "📍 " + (t("disasterList.autoNavigateOff"))}
+            </NavToggle>
+            <span>{t("disasterList.activeCount", { count: events.length + activeCitizenReports.length })}</span>
+          </HeaderRight>
         </Header>
         <List>
           {/* Citizen Reports section */}
@@ -176,8 +215,10 @@ export default function DisasterList() {
                   $active={selected === r.id}
                   $index={i}
                   onClick={() => {
+                    const nextId = selected === r.id ? null : r.id;
                     useDisasterStore.setState({
-                      selectedDisasterId: selected === r.id ? null : r.id,
+                      selectedDisasterId: nextId,
+                      autoNavigate: nextId !== null,
                     });
                   }}
                   style={{ borderLeftColor: "#0891B2" }}

@@ -31,6 +31,8 @@
       "eonetEvents": "EONET Events ({{count}})",
       "citizen": "Citizen",
       "dAgo": "d ago",
+      "autoNavigateOn": "Auto-Nav ON",
+      "autoNavigateOff": "Auto-Nav OFF",
       "activeCount": "{{count}} active",
       "daysAgo": "{{days}}d ago",
       "status": {

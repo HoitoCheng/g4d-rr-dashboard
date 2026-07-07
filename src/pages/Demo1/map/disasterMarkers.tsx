@@ -63,15 +63,18 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
   const markerRef = useRef<L.Marker>(null);
   const map = useMap();
   const selectedId = useDisasterStore((s) => s.selectedDisasterId);
+  const autoNavigate = useDisasterStore((s) => s.autoNavigate);
 
   useEffect(() => {
-    if (selectedId === data.id) {
+    if (selectedId === data.id && autoNavigate) {
       map.flyTo([data.lat, data.lng], 6, { duration: 1 });
       if (window.innerWidth >= 900) {
         setTimeout(() => markerRef.current?.openPopup(), 600);
       }
+      // 一次性导航：触发后自动关闭 autoNavigate
+      useDisasterStore.getState().setAutoNavigate(false);
     }
-  }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedId, autoNavigate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
