@@ -87,9 +87,9 @@
       "mission": {
         "initiated": "🛰️ Mission sequence initiated",
         "disaster": "📍 Disaster: {{type}} @ {{location}}",
-        "hub": "🏢 Nearest hub: {{name}}, {{country}}",
-        "distance": "📏 Distance: {{distance}} km | ETA: {{eta}} min",
-        "fuel": "⛽ Fuel: {{fuel}}% | Altitude: {{alt}}m",
+        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
+        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
         "waypoints": "🛤️ Waypoints: {{count}} nodes calculated",
         "gnssRef": "GNSS reference frame established",
         "aborted": "🛑 Mission aborted by operator",
@@ -118,7 +118,8 @@
         "sync": "Sync & report",
         "syncDetail": "Upload telemetry, imagery, detection logs to G4D-RR dashboard.",
         "autoQuickStart": "⚡ Auto quick mission sequence started",
-        "autoQuickComplete": "⚡ Auto quick mission complete"
+        "autoQuickComplete": "⚡ Auto quick mission complete",
+        "launchSite": "🚁 Local launch: {{name}}, {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS OK · Ready for Takeoff",
@@ -126,13 +127,13 @@
       },
       "control": {
         "title": "GNSS-guided response decision",
-        "summary": "Selected priority event -> nearest hub -> GNSS quality gate -> mission execution.",
+        "summary": "Selected priority event -> regional deployment -> GNSS quality gate -> local launch sortie.",
         "liveSignal": "Live Signal",
         "gnssGate": "GNSS Gate",
-        "eta": "ETA",
-        "hub": "Hub",
-        "route": "Route",
-        "fuel": "Fuel",
+        "eta": "Deploy ETA",
+        "hub": "Launch",
+        "route": "Sortie",
+        "fuel": "Battery",
         "realEonet": "REAL: EONET",
         "realWeather": "REAL: Open-Meteo",
         "derivedEco": "DERIVED: eco-baseline",
@@ -152,7 +153,8 @@
         "takeoff": "Takeoff",
         "search": "Search",
         "supplyDrop": "Supply Drop",
-        "upload": "Upload"
+        "upload": "Upload",
+        "launchMeta": "Launch from {{name}}, {{country}}."
       }
     },
     "gnss": {
@@ -305,14 +307,14 @@
       "objectives": "Project Objectives",
       "obj1": "Real-time disaster monitoring across Africa using multi-constellation GNSS data",
       "obj2": "Environmental risk assessment with NDVI, soil moisture, and climate indicators",
-      "obj3": "Autonomous drone mission planning for rapid emergency response",
+      "obj3": "Civil UAV mission planning with nearby staging and short-range emergency sorties",
       "obj4": "Open data platform for African disaster management agencies and field teams",
       "africanContext": "African Disaster Context",
       "africanContextDesc": "Africa experiences <strong>over 300 natural disasters annually</strong>, affecting 485 million people. Floods in East Africa, droughts across the Sahel and Horn of Africa, and tropical cyclones in Southern Africa account for <strong>90% of disaster-related losses</strong>. Limited ground-based monitoring infrastructure makes GNSS-based early warning and rapid response critical for saving lives.",
       "challengeTracks": "Challenge Tracks",
       "challengeI": "Challenge I",
       "challengeIValue": "Drones for Emergency Response",
-      "challengeIDesc": "Real-time disaster map + Drone flight simulation + GNSS/Galileo skyplot",
+      "challengeIDesc": "Real-time disaster map + local drone sortie simulation + GNSS/Galileo skyplot",
       "challengeII": "Challenge II",
       "challengeIIValue": "Environmental Monitoring",
       "challengeIIDesc": "NDVI, soil moisture, water stress, environmental health index",
@@ -324,7 +326,7 @@
       "keyFeatures": "Key Features",
       "featSkyplot": "GNSS/Galileo Skyplot — Real-time constellation visualization with polar projection",
       "featEonet": "NASA EONET Live Data — Fires, floods, droughts monitored globally",
-      "featDrone": "Drone Emergency Simulation — Auto takeoff, infrared rescue, supply drop, data sync",
+      "featDrone": "Drone Emergency Simulation — Local takeoff, infrared search, supply drop, data sync",
       "featEnvKpis": "Environmental KPIs — NDVI, soil moisture, water stress analysis",
       "featWeather": "Weather Intelligence — 5 templates: Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
       "featRiskAnalysis": "Land Degradation & Risk Analysis — Critical/Severe/Moderate/Low land quality assessment + High/Medium/Low risk distribution",
@@ -351,7 +353,7 @@
       "solutionIntro": "<strong>G4D-RR Dashboard</strong> is the first African disaster monitoring platform that integrates:",
       "solGalileo": "<strong>Live Galileo GNSS positioning</strong> — Real-time satellite visibility and DOP metrics",
       "solNasa": "<strong>NASA disaster data</strong> — Floods, wildfires, droughts from EONET API",
-      "solAutonomous": "<strong>Autonomous drone simulation</strong> — Path planning from 4 African hubs to disaster zones",
+      "solAutonomous": "<strong>Civil drone sortie simulation</strong> — Regional response hub selection, nearby staging point, and short-range UAV tasking",
       "solEnv": "<strong>Environmental baselines</strong> — NDVI, soil moisture, land degradation for 8 eco-regions",
       "targetUsers": "Target Users & Impact",
       "userGovTitle": "Government Agencies",
@@ -374,7 +376,15 @@
       "footerBuiltFor": "<strong>Built for GNSS 4 Disaster Risk Reduction Hackathon · June 2026</strong>",
       "footerLeveraging": "Leveraging European GNSS (Galileo/EGNOS) for a safer Africa",
       "footerAuthor": "Author: Hoito Cheng · MIT License · Open Source",
-      "footerContact": "GNSS for Disaster Risk Reduction · SATNAV Africa JPO"
+      "footerContact": "GNSS for Disaster Risk Reduction · SATNAV Africa JPO",
+      "missionDecisionLoop": "Mission Decision Loop",
+      "dataConfidence": "Data Confidence",
+      "loopSignal": "<strong>Signal</strong> NASA EONET identifies active disaster events.",
+      "loopLocate": "<strong>Locate</strong> GNSS quality is checked at the incident coordinates.",
+      "loopPlan": "<strong>Plan</strong> The dashboard selects a regional response hub and computes the deployment corridor.",
+      "loopStage": "<strong>Stage</strong> The response team moves to a nearby developed node or forward staging point.",
+      "loopExecute": "<strong>Execute</strong> Civil UAV actions run as short local sorties: takeoff, search, supply drop, data upload.",
+      "loopAssess": "<strong>Assess</strong> Weather and environmental risk inform the response decision."
     },
     "language": {
       "selector": "🌐 Language"
@@ -453,12 +463,12 @@
     },
     "missionSummary": {
       "kicker": "Priority Mission",
-      "meta": "Live disaster signal -> GNSS quality gate -> drone response decision.",
+      "meta": "Live disaster signal -> GNSS quality gate -> local launch decision.",
       "gnss": "GNSS",
-      "hub": "Hub",
-      "route": "Route",
-      "eta": "ETA",
-      "confidence": "REAL: EONET + Galileo quality gate · SIM: drone execution",
+      "hub": "Launch",
+      "route": "Sortie",
+      "eta": "Deploy ETA",
+      "confidence": "REAL: EONET + Galileo quality gate · SIM: local civil drone sortie",
       "openDrone": "Open Drone Console"
     }
   }

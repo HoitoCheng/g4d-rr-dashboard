@@ -85,9 +85,9 @@
       "mission": {
         "initiated": "🛰️ Mlolongo wa misheni umeanzishwa",
         "disaster": "📍 Janga: {{type}} @ {{location}}",
-        "hub": "🏢 Kituo cha karibu: {{name}}, {{country}}",
-        "distance": "📏 Umbali: {{distance}} km | ETA: {{eta}} dak",
-        "fuel": "⛽ Mafuta: {{fuel}}% | Mwinuko: {{alt}}m",
+        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
+        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
         "waypoints": "🛤️ Njia: {{count}} nodi zimehesabiwa",
         "gnssRef": "Muundo wa kumbukumbu wa GNSS umeanzishwa",
         "aborted": "🛑 Misheni imesitishwa na mwendeshaji",
@@ -116,7 +116,8 @@
         "sync": "Sawazisha na ripoti",
         "syncDetail": "Pakia vipimo vya ndege, picha na kumbukumbu za utambuzi kwenye dashibodi ya G4D-RR.",
         "autoQuickStart": "⚡ Msururu wa misheni ya haraka ya kiotomatiki imeanza",
-        "autoQuickComplete": "⚡ Misheni ya haraka ya kiotomatiki imekamilika"
+        "autoQuickComplete": "⚡ Misheni ya haraka ya kiotomatiki imekamilika",
+        "launchSite": "🚁 Uzinduzi wa karibu: {{name}}, {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS Iko Tayari · Tayari kwa Safari",
@@ -124,13 +125,13 @@
       },
       "control": {
         "title": "Uamuzi wa majibu unaoongozwa na GNSS",
-        "summary": "Tukio la kipaumbele -> kituo karibu -> lango la ubora GNSS -> utekelezaji wa misheni.",
+        "summary": "Tukio la kipaumbele -> upelekaji wa kikanda -> ubora wa GNSS -> safari ya karibu.",
         "liveSignal": "Ishara hai",
         "gnssGate": "Lango GNSS",
-        "eta": "ETA",
-        "hub": "Kituo",
-        "route": "Njia",
-        "fuel": "Mafuta",
+        "eta": "Deploy ETA",
+        "hub": "Uzinduzi",
+        "route": "Sortie",
+        "fuel": "Battery",
         "realEonet": "HALISI: EONET",
         "realWeather": "HALISI: Open-Meteo",
         "derivedEco": "IMETOKANA: eco-baseline",
@@ -150,7 +151,8 @@
         "takeoff": "Paa",
         "search": "Tafuta",
         "supplyDrop": "Dondosha msaada",
-        "upload": "Upload"
+        "upload": "Upload",
+        "launchMeta": "Uzinduzi kutoka {{name}}, {{country}}."
       }
     },
     "gnss": {
@@ -302,14 +304,14 @@
       "objectives": "Malengo ya Mradi",
       "obj1": "Ufuatiliaji wa maafa wa wakati halisi barani Afrika kwa kutumia data za GNSS za makundinyota mbalimbali",
       "obj2": "Tathmini ya hatari za mazingira kwa NDVI, unyevu wa udongo na viashiria vya hali ya hewa",
-      "obj3": "Upangaji wa misheni za ndege zisizo na rubani kwa ajili ya kukabiliana na dharura haraka",
+      "obj3": "Upangaji wa UAV za kiraia kwa kituo cha karibu na safari fupi za dharura",
       "obj4": "Jukwaa huria la data kwa mashirika ya usimamizi wa maafa ya Afrika na timu za uwanjani",
       "africanContext": "Muktadha wa Maafa Barani Afrika",
       "africanContextDesc": "Afrika inakabiliwa na <strong>zaidi ya maafa 300 ya asili kila mwaka</strong>, yanayoathiri watu milioni 485. Mafuriko Afrika Mashariki, ukame katika Sahel na Pembe ya Afrika, na vimbunga vya kitropiki Kusini mwa Afrika vinachangia <strong>90% ya hasara zinazohusiana na maafa</strong>. Miundombinu finyu ya ufuatiliaji wa ardhini inafanya suluhisho la GNSS kuwa muhimu kwa tahadhari ya mapema na kukabiliana haraka.",
       "challengeTracks": "Nyimbo za Changamoto",
       "challengeI": "Changamoto I",
       "challengeIValue": "Ndege Zisizo na Rubani kwa Majibu ya Dharura",
-      "challengeIDesc": "Ramani ya maafa ya wakati halisi + Uigaji wa safari ya ndege + Skyplot ya GNSS/Galileo",
+      "challengeIDesc": "Real-time disaster map + local drone sortie simulation + GNSS/Galileo skyplot",
       "challengeII": "Changamoto II",
       "challengeIIValue": "Ufuatiliaji wa Mazingira",
       "challengeIIDesc": "NDVI, unyevu wa udongo, mkazo wa maji, faharasa ya afya ya mazingira",
@@ -321,7 +323,7 @@
       "keyFeatures": "Vipengele Muhimu",
       "featSkyplot": "Skyplot ya GNSS/Galileo — Taswira ya wakati halisi ya kundinyota kwa makadirio ya polar",
       "featEonet": "Data ya Moja kwa Moja ya NASA EONET — Mioto, mafuriko, ukame vinafuatiliwa duniani kote",
-      "featDrone": "Uigaji wa Ndege ya Dharura — Kupaa otomatiki, uokoaji wa IR, usambazaji, usawazishaji",
+      "featDrone": "Drone Emergency Simulation — Local takeoff, infrared search, supply drop, data sync",
       "featEnvKpis": "Viashiria vya Mazingira — NDVI, unyevu wa udongo, uchambuzi wa mkazo wa maji",
       "featWeather": "Akili ya Hali ya Hewa — Violezo 5: Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
       "featRiskAnalysis": "Uchambuzi wa Uharibifu wa Ardhi na Hatari — Tathmini Muhimu/Kali/Wastani/Chini + Usambazaji wa Juu/Kati/Chini",
@@ -348,7 +350,7 @@
       "solutionIntro": "<strong>Dashibodi ya G4D-RR</strong> ni jukwaa la kwanza la Kiafrika la ufuatiliaji wa maafa linalounganisha:",
       "solGalileo": "<strong>Uwekaji nafasi wa moja kwa moja wa Galileo GNSS</strong> — Mwonekano wa satelaiti wa wakati halisi na vipimo vya DOP",
       "solNasa": "<strong>Data ya maafa ya NASA</strong> — Mafuriko, mioto ya misitu, ukame kutoka API ya EONET",
-      "solAutonomous": "<strong>Uigaji wa ndege inayojiendesha</strong> — Upangaji wa njia kutoka vituo 4 vya Afrika hadi maeneo ya maafa",
+      "solAutonomous": "<strong>Civil drone sortie simulation</strong> — Regional response hub selection, nearby staging point, and short-range UAV tasking",
       "solEnv": "<strong>Msingi wa mazingira</strong> — NDVI, unyevu wa udongo, uharibifu wa ardhi kwa maeneo 8 ya ikolojia",
       "targetUsers": "Watumiaji Walengwa na Athari",
       "userGovTitle": "Mashirika ya Serikali",
@@ -371,7 +373,15 @@
       "footerBuiltFor": "<strong>Imetengenezwa kwa ajili ya GNSS 4 Hackathon ya Kupunguza Hatari za Maafa · Juni 2026</strong>",
       "footerLeveraging": "Kutumia GNSS ya Ulaya (Galileo/EGNOS) kwa Afrika salama zaidi",
       "footerAuthor": "Mwandishi: Hoito Cheng · Leseni ya MIT · Chanzo Huria",
-      "footerContact": "GNSS kwa Kupunguza Hatari za Maafa · SATNAV Africa JPO"
+      "footerContact": "GNSS kwa Kupunguza Hatari za Maafa · SATNAV Africa JPO",
+      "missionDecisionLoop": "Mzunguko wa uamuzi wa misheni",
+      "dataConfidence": "Uaminifu wa data",
+      "loopSignal": "<strong>Ishara</strong> NASA EONET hutambua matukio hai ya maafa.",
+      "loopLocate": "<strong>Eneo</strong> Ubora wa GNSS hukaguliwa kwenye viwianishi vya tukio.",
+      "loopPlan": "<strong>Panga</strong> Dashibodi huchagua kituo cha kikanda na kukokotoa njia ya upelekaji.",
+      "loopStage": "<strong>Weka karibu</strong> Timu huenda kwenye kituo kilichoendelea karibu au eneo la mbele.",
+      "loopExecute": "<strong>Tekeleza</strong> UAV za kiraia hufanya safari fupi za karibu: kuruka, kutafuta, kupeleka vifaa, kupakia data.",
+      "loopAssess": "<strong>Tathmini</strong> Hali ya hewa na hatari ya mazingira huongoza uamuzi."
     },
     "language": {
       "selector": "🌐 Lugha"
@@ -450,12 +460,12 @@
     },
     "missionSummary": {
       "kicker": "Misheni ya kipaumbele",
-      "meta": "Ishara ya maafa -> lango la ubora GNSS -> uamuzi wa majibu ya drone.",
+      "meta": "Ishara hai ya maafa -> ubora wa GNSS -> uamuzi wa uzinduzi wa karibu.",
       "gnss": "GNSS",
-      "hub": "Kituo",
-      "route": "Njia",
-      "eta": "ETA",
-      "confidence": "HALISI: EONET + lango Galileo · SIM: utekelezaji drone",
+      "hub": "Uzinduzi",
+      "route": "Sortie",
+      "eta": "Deploy ETA",
+      "confidence": "HALISI: EONET + ubora wa Galileo · SIM: safari ya kiraia ya karibu",
       "openDrone": "Fungua console ya drone"
     }
   }

@@ -11,6 +11,12 @@ export interface DroneHub extends Coordinate {
   country: string;
 }
 
+export interface StagingSite extends Coordinate {
+  name: string;
+  country: string;
+  kind: "city" | "airport" | "field hub" | "forward staging";
+}
+
 export interface PathNode {
   coordinate: Coordinate;
   distance: number;
@@ -23,6 +29,53 @@ export const DRONE_HUBS: DroneHub[] = [
   { name: "Accra Hub", country: "Ghana", lat: 5.6037, lng: -0.1870 },
   { name: "Johannesburg Hub", country: "South Africa", lat: -26.2041, lng: 28.0473 },
   { name: "Addis Ababa Hub", country: "Ethiopia", lat: 9.0240, lng: 38.7469 },
+];
+
+export const STAGING_SITES: StagingSite[] = [
+  { name: "Cairo", country: "Egypt", kind: "city", lat: 30.0444, lng: 31.2357 },
+  { name: "Alexandria", country: "Egypt", kind: "city", lat: 31.2001, lng: 29.9187 },
+  { name: "Khartoum", country: "Sudan", kind: "city", lat: 15.5007, lng: 32.5599 },
+  { name: "Port Sudan", country: "Sudan", kind: "airport", lat: 19.5765, lng: 37.2164 },
+  { name: "Addis Ababa", country: "Ethiopia", kind: "city", lat: 9.0240, lng: 38.7469 },
+  { name: "Dire Dawa", country: "Ethiopia", kind: "city", lat: 9.6009, lng: 41.8501 },
+  { name: "Mogadishu", country: "Somalia", kind: "city", lat: 2.0469, lng: 45.3182 },
+  { name: "Nairobi", country: "Kenya", kind: "city", lat: -1.2921, lng: 36.8219 },
+  { name: "Mombasa", country: "Kenya", kind: "city", lat: -4.0435, lng: 39.6682 },
+  { name: "Kampala", country: "Uganda", kind: "city", lat: 0.3476, lng: 32.5825 },
+  { name: "Kigali", country: "Rwanda", kind: "city", lat: -1.9441, lng: 30.0619 },
+  { name: "Dar es Salaam", country: "Tanzania", kind: "city", lat: -6.7924, lng: 39.2083 },
+  { name: "Dodoma", country: "Tanzania", kind: "city", lat: -6.1630, lng: 35.7516 },
+  { name: "Lusaka", country: "Zambia", kind: "city", lat: -15.3875, lng: 28.3228 },
+  { name: "Harare", country: "Zimbabwe", kind: "city", lat: -17.8252, lng: 31.0335 },
+  { name: "Maputo", country: "Mozambique", kind: "city", lat: -25.9692, lng: 32.5732 },
+  { name: "Johannesburg", country: "South Africa", kind: "city", lat: -26.2041, lng: 28.0473 },
+  { name: "Pretoria", country: "South Africa", kind: "city", lat: -25.7479, lng: 28.2293 },
+  { name: "Durban", country: "South Africa", kind: "city", lat: -29.8587, lng: 31.0218 },
+  { name: "Cape Town", country: "South Africa", kind: "city", lat: -33.9249, lng: 18.4241 },
+  { name: "Windhoek", country: "Namibia", kind: "city", lat: -22.5609, lng: 17.0658 },
+  { name: "Gaborone", country: "Botswana", kind: "city", lat: -24.6282, lng: 25.9231 },
+  { name: "Luanda", country: "Angola", kind: "city", lat: -8.8390, lng: 13.2894 },
+  { name: "Kinshasa", country: "DR Congo", kind: "city", lat: -4.4419, lng: 15.2663 },
+  { name: "Lubumbashi", country: "DR Congo", kind: "city", lat: -11.6876, lng: 27.5026 },
+  { name: "Yaounde", country: "Cameroon", kind: "city", lat: 3.8480, lng: 11.5021 },
+  { name: "Douala", country: "Cameroon", kind: "city", lat: 4.0511, lng: 9.7679 },
+  { name: "Lagos", country: "Nigeria", kind: "city", lat: 6.5244, lng: 3.3792 },
+  { name: "Abuja", country: "Nigeria", kind: "city", lat: 9.0765, lng: 7.3986 },
+  { name: "Port Harcourt", country: "Nigeria", kind: "city", lat: 4.8156, lng: 7.0498 },
+  { name: "Accra", country: "Ghana", kind: "city", lat: 5.6037, lng: -0.1870 },
+  { name: "Kumasi", country: "Ghana", kind: "city", lat: 6.6885, lng: -1.6244 },
+  { name: "Abidjan", country: "Cote d'Ivoire", kind: "city", lat: 5.3600, lng: -4.0083 },
+  { name: "Yamoussoukro", country: "Cote d'Ivoire", kind: "city", lat: 6.8276, lng: -5.2893 },
+  { name: "Dakar", country: "Senegal", kind: "city", lat: 14.7167, lng: -17.4677 },
+  { name: "Bamako", country: "Mali", kind: "city", lat: 12.6392, lng: -8.0029 },
+  { name: "Ouagadougou", country: "Burkina Faso", kind: "city", lat: 12.3714, lng: -1.5197 },
+  { name: "Niamey", country: "Niger", kind: "city", lat: 13.5116, lng: 2.1254 },
+  { name: "Tunis", country: "Tunisia", kind: "city", lat: 36.8065, lng: 10.1815 },
+  { name: "Algiers", country: "Algeria", kind: "city", lat: 36.7538, lng: 3.0588 },
+  { name: "Casablanca", country: "Morocco", kind: "city", lat: 33.5731, lng: -7.5898 },
+  { name: "Rabat", country: "Morocco", kind: "city", lat: 34.0209, lng: -6.8416 },
+  { name: "Tripoli", country: "Libya", kind: "city", lat: 32.8872, lng: 13.1913 },
+  { name: "Benghazi", country: "Libya", kind: "city", lat: 32.1167, lng: 20.0667 },
 ];
 
 /**
@@ -58,6 +111,21 @@ export function findNearestHub(disaster: Coordinate): DroneHub {
     if (distance < minDistance) {
       minDistance = distance;
       nearest = hub;
+    }
+  }
+
+  return nearest;
+}
+
+export function findNearestStagingSite(disaster: Coordinate): StagingSite {
+  let nearest = STAGING_SITES[0];
+  let minDistance = haversineDistance(disaster, nearest);
+
+  for (const site of STAGING_SITES.slice(1)) {
+    const distance = haversineDistance(disaster, site);
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearest = site;
     }
   }
 
@@ -169,8 +237,20 @@ export function estimateFuelConsumption(
 export interface MissionPlan {
   hub: DroneHub;
   disaster: Coordinate;
+  sortieLaunch: Coordinate;
+  sortieLaunchName: string;
+  sortieLaunchCountry: string;
+  sortieLaunchKind: StagingSite["kind"];
+  nearestDevelopedSite: StagingSite;
+  developedSiteDistanceKm: number;
+  isForwardStaging: boolean;
   waypoints: Coordinate[];
   totalDistanceKm: number;
+  deploymentDistanceKm: number;
+  deploymentEtaMin: number;
+  sortieDistanceKm: number;
+  sortieTimeMin: number;
+  batteryUsePercent: number;
   estimatedFlightTimeMin: number;
   fuelConsumptionPercent: number;
   optimalAltitudeM: number;
@@ -178,22 +258,47 @@ export interface MissionPlan {
 
 export function planMission(disaster: Coordinate): MissionPlan {
   const hub = findNearestHub(disaster);
-  const waypoints = calculateWaypoints(hub, disaster);
-  const totalDistance = haversineDistance(hub, disaster);
-  const flightTime = estimateFlightTime(totalDistance);
-  const fuelConsumption = estimateFuelConsumption(totalDistance);
+  const nearestDevelopedSite = findNearestStagingSite(disaster);
+  const deploymentDistance = haversineDistance(hub, disaster);
+  const deploymentEta = Math.round((deploymentDistance / 80) * 60 + 45);
+  const developedSiteDistance = haversineDistance(nearestDevelopedSite, disaster);
+  const maxCivilSortieKm = 38;
+  const isForwardStaging = developedSiteDistance > maxCivilSortieKm;
+  const bearingToDevelopedSite = calculateBearing(disaster, nearestDevelopedSite);
+  const fallbackSortieDistance = Math.min(32, Math.max(12, Math.round(deploymentDistance * 0.018)));
+  const sortieLaunch = isForwardStaging
+    ? calculateDestination(disaster, fallbackSortieDistance, bearingToDevelopedSite)
+    : nearestDevelopedSite;
+  const sortieDistance = Math.max(1, Math.round(haversineDistance(sortieLaunch, disaster)));
+  const waypoints = calculateWaypoints(sortieLaunch, disaster, 8);
+  const sortieTime = estimateFlightTime(sortieDistance, 70);
+  const batteryUse = estimateFuelConsumption(sortieDistance, 55);
 
-  // Optimal altitude: 100m for short distances, 500m for long distances
-  const optimalAltitude = totalDistance < 100 ? 100 :
-                         totalDistance < 300 ? 300 : 500;
+  // Civil response UAVs perform local sorties after deployment to a nearby staging point.
+  const optimalAltitude = sortieDistance < 12 ? 90 :
+                         sortieDistance < 22 ? 120 : 150;
 
   return {
     hub,
     disaster,
+    sortieLaunch,
+    sortieLaunchName: isForwardStaging
+      ? `${nearestDevelopedSite.name} forward staging point`
+      : nearestDevelopedSite.name,
+    sortieLaunchCountry: nearestDevelopedSite.country,
+    sortieLaunchKind: isForwardStaging ? "forward staging" : nearestDevelopedSite.kind,
+    nearestDevelopedSite,
+    developedSiteDistanceKm: Math.round(developedSiteDistance),
+    isForwardStaging,
     waypoints,
-    totalDistanceKm: Math.round(totalDistance),
-    estimatedFlightTimeMin: flightTime,
-    fuelConsumptionPercent: fuelConsumption,
+    totalDistanceKm: Math.round(deploymentDistance),
+    deploymentDistanceKm: Math.round(deploymentDistance),
+    deploymentEtaMin: deploymentEta,
+    sortieDistanceKm: sortieDistance,
+    sortieTimeMin: sortieTime,
+    batteryUsePercent: batteryUse,
+    estimatedFlightTimeMin: deploymentEta,
+    fuelConsumptionPercent: batteryUse,
     optimalAltitudeM: optimalAltitude,
   };
 }

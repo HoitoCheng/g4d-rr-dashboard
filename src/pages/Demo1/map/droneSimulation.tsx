@@ -3,23 +3,7 @@ import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { useDroneStore } from "../stores/drone";
 import { useDisasterStore } from "../stores/disaster";
-
-const DRONE_HUBS = [
-  { lat: -1.2921, lng: 36.8219, name: "Nairobi" },
-  { lat: 5.6037, lng: -0.187, name: "Accra" },
-  { lat: -26.2041, lng: 28.0473, name: "Johannesburg" },
-  { lat: 9.024, lng: 38.7469, name: "Addis Ababa" },
-];
-
-function nearestHub(lat: number, lng: number) {
-  let minDist = Infinity;
-  let hub = DRONE_HUBS[0];
-  for (const h of DRONE_HUBS) {
-    const d = Math.sqrt((h.lat - lat) ** 2 + (h.lng - lng) ** 2);
-    if (d < minDist) { minDist = d; hub = h; }
-  }
-  return hub;
-}
+import { planMission } from "@/services/pathPlanningService";
 
 function svgIcon(svg: string, size: number) {
   return L.divIcon({
@@ -30,13 +14,13 @@ function svgIcon(svg: string, size: number) {
   });
 }
 
-const DRONE_SVG = `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="38" rx="10" ry="4" fill="#ff6715" opacity="0.85"/><rect x="29" y="24" width="6" height="14" rx="2" fill="#ff6715"/><line x1="15" y1="28" x2="29" y2="26" stroke="#ff6715" stroke-width="2.5" stroke-linecap="round"/><line x1="49" y1="28" x2="35" y2="26" stroke="#ff6715" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="12" cy="24" rx="8" ry="2.5" fill="#ff6715" opacity="0.6"/><ellipse cx="52" cy="24" rx="8" ry="2.5" fill="#ff6715" opacity="0.6"/><rect x="31" y="30" width="2" height="6" rx="0.5" fill="#fff"/><rect x="30" y="31" width="4" height="2" rx="0.5" fill="#fff"/><circle cx="32" cy="23" r="2.5" fill="#e74c3c" opacity="0.9"/></svg>`;
+const DRONE_SVG = `<svg viewBox="0 0 64 64" fill="none"><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity=".35"/></filter><g filter="url(#s)"><circle cx="32" cy="32" r="29" fill="#fff" opacity=".92"/><ellipse cx="32" cy="42" rx="13" ry="4" fill="#ff6715" opacity="0.85"/><rect x="28" y="22" width="8" height="18" rx="3" fill="#ff6715"/><line x1="13" y1="28" x2="28" y2="25" stroke="#ff6715" stroke-width="3" stroke-linecap="round"/><line x1="51" y1="28" x2="36" y2="25" stroke="#ff6715" stroke-width="3" stroke-linecap="round"/><ellipse cx="11" cy="24" rx="9" ry="3" fill="#ff6715" opacity="0.7"/><ellipse cx="53" cy="24" rx="9" ry="3" fill="#ff6715" opacity="0.7"/><rect x="31" y="29" width="2" height="8" rx="0.5" fill="#fff"/><rect x="29" y="32" width="6" height="2" rx="0.5" fill="#fff"/><circle cx="32" cy="20" r="3" fill="#e74c3c" opacity="0.95"/></g></svg>`;
 const FIRE_SVG = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4C24 4 12 18 12 28C12 34.627 17.373 40 24 40C30.627 40 36 34.627 36 28C36 18 24 4 24 4Z" fill="#e74c3c" opacity="0.85"/><path d="M24 10C24 10 16 20 16 28C16 32.418 19.582 36 24 36C28.418 36 32 32.418 32 28C32 20 24 10 24 10Z" fill="#ff6715" opacity="0.7"/><path d="M24 16C24 16 20 23 20 28C20 30.209 21.791 32 24 32C26.209 32 28 30.209 28 28C28 23 24 16 24 16Z" fill="#fdb961" opacity="0.6"/></svg>`;
 const PERSON_SVG = `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="14" r="6" fill="#27ae60" opacity="0.9"/><path d="M12 42C12 33.716 17.373 28 24 28C30.627 28 36 33.716 36 42" fill="#27ae60" opacity="0.8"/><rect x="23" y="10" width="2" height="8" rx="0.5" fill="#fff"/><rect x="20" y="13" width="8" height="2" rx="0.5" fill="#fff"/><circle cx="24" cy="28" r="14" stroke="#e74c3c" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="3,3"/></svg>`;
 const DROP_SVG = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 8C14.627 8 8 14.627 8 20H40C40 14.627 33.373 8 24 8Z" fill="#3498db" opacity="0.7"/><line x1="24" y1="20" x2="24" y2="32" stroke="#3498db" stroke-width="1.2"/><rect x="18" y="30" width="12" height="10" rx="2" fill="#e67e22"/><rect x="21" y="33" width="6" height="4" rx="1" fill="#fff" opacity="0.5"/></svg>`;
 const SYNC_SVG = `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="36" rx="8" ry="5" fill="#9b59b6" opacity="0.6"/><rect x="22" y="8" width="4" height="18" rx="1" fill="#9b59b6"/><path d="M14 26C14 26 20 20 24 20C28 20 34 26 34 26" fill="none" stroke="#9b59b6" stroke-width="2" opacity="0.8"/><path d="M16 16C16 16 20 12 24 12C28 12 32 16 32 16" fill="none" stroke="#9b59b6" stroke-width="1.5" opacity="0.5"/></svg>`;
 
-const DRONE_ICON = svgIcon(DRONE_SVG, 36);
+const DRONE_ACTIVE_ICON = svgIcon(DRONE_SVG, 52);
 const FIRE_ICON = svgIcon(FIRE_SVG, 32);
 const PERSON_ICON = svgIcon(PERSON_SVG, 32);
 const DROP_ICON = svgIcon(DROP_SVG, 32);
@@ -75,32 +59,42 @@ export default function DroneSimulation() {
     layersRef.current.forEach((l) => l.remove());
     layersRef.current = [];
     const allLayers: ManagedLayers = [];
-    const type = droneAction;
+    const type = droneAction.split("-")[0];
 
     // Read events and gnssStatus directly from store — non-reactively,
     // so this effect only re-runs when drone/droneAction actually changes
-    const { events, gnssStatus } = useDisasterStore.getState();
+    const { events, gnssStatus, selectedDisasterId } = useDisasterStore.getState();
 
     const highRiskEvents = events.filter((e) => e.riskLevel === "High");
-    const target = highRiskEvents.length > 0 ? highRiskEvents[0] : events[0];
+    const selectedEvent = events.find((event) => event.id === selectedDisasterId);
+    const target = selectedEvent ?? (highRiskEvents.length > 0 ? highRiskEvents[0] : events[0]);
     if (!target) return;
 
-    const hub = nearestHub(target.lat, target.lng);
+    const missionPlan = planMission({ lat: target.lat, lng: target.lng });
+    const launch = missionPlan.sortieLaunch;
     const gnssInfo = gnssStatus
       ? `Galileo: ${gnssStatus.visibleCount}/30 | GDOP: ${gnssStatus.gdop.toFixed(1)}`
       : "Acquiring GNSS...";
 
-    // ── Common: flight path from hub to target ──
-    const flightPath = buildFlightPath(hub.lat, hub.lng, target.lat, target.lng, 60);
-    const midLat = (hub.lat + target.lat) / 2;
-    const midLng = (hub.lng + target.lng) / 2;
+    // ── Common: flight path from local launch site to target ──
+    const flightPath = buildFlightPath(launch.lat, launch.lng, target.lat, target.lng, 90);
 
     // Planned route (dashed line)
     const route = L.polyline(
-      [[hub.lat, hub.lng], [target.lat, target.lng]],
-      { color: "#ff6715", weight: 1.5, dashArray: "6, 4", opacity: 0.3, interactive: false }
+      [[launch.lat, launch.lng], [target.lat, target.lng]],
+      { color: "#ff6715", weight: 3, dashArray: "8, 6", opacity: 0.68, interactive: false }
     ).addTo(map);
     allLayers.push(route);
+
+    const launchMarker = L.circleMarker([launch.lat, launch.lng], {
+      radius: 8,
+      color: "#16a34a",
+      fillColor: "#22c55e",
+      fillOpacity: 0.9,
+      weight: 2,
+      interactive: false,
+    }).addTo(map);
+    allLayers.push(launchMarker);
 
     // Disaster zone indicator
     const zone = L.circle([target.lat, target.lng], {
@@ -123,6 +117,20 @@ export default function DroneSimulation() {
     );
     allLayers.push(eventMarker);
 
+    if (type === "preview") {
+      const standby = L.marker([launch.lat, launch.lng], { icon: DRONE_ACTIVE_ICON }).addTo(map);
+      standby.bindPopup(
+        `<b>${missionPlan.sortieLaunchName}</b><br/>Civil drone ready<br/>${missionPlan.sortieDistanceKm} km sortie → ${target.location}`
+      );
+      allLayers.push(standby);
+      map.fitBounds([[launch.lat, launch.lng], [target.lat, target.lng]], {
+        padding: [120, 120],
+        maxZoom: 10,
+        animate: true,
+        duration: 1.2,
+      });
+    }
+
     // ── Takeoff: smooth 60fps animated flight ──
     if (type === "takeoff") {
       const trail = L.polyline([], {
@@ -130,7 +138,7 @@ export default function DroneSimulation() {
       }).addTo(map);
       allLayers.push(trail);
 
-      const droneMarker = L.marker(flightPath[0], { icon: DRONE_ICON }).addTo(map);
+      const droneMarker = L.marker([launch.lat, launch.lng], { icon: DRONE_ACTIVE_ICON }).addTo(map);
       allLayers.push(droneMarker);
 
       // Persistent pulse ring (reuse instead of recreate)
@@ -146,7 +154,7 @@ export default function DroneSimulation() {
 
       function frame(now: number) {
         const elapsed = now - startTime;
-        const progress = Math.min(elapsed / (totalSteps * 60), 1); // 60ms per step
+        const progress = Math.min(elapsed / (totalSteps * 55), 1); // visible flight, about 5s
         const idx = Math.min(Math.floor(progress * totalSteps), totalSteps - 1);
 
         const pt = flightPath[idx];
@@ -179,7 +187,12 @@ export default function DroneSimulation() {
 
       animId = requestAnimationFrame(frame);
       allLayers._cleanup = () => cancelAnimationFrame(animId);
-      map.flyTo([midLat, midLng], 7, { duration: 1.5 });
+      map.fitBounds([[launch.lat, launch.lng], [target.lat, target.lng]], {
+        padding: [120, 120],
+        maxZoom: 10,
+        animate: true,
+        duration: 1.2,
+      });
     }
 
     // ── Rescue: IR scan with rotating scan line ──

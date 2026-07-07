@@ -6,6 +6,7 @@ import {
   estimateFuelConsumption,
   planMission,
   findNearestHub,
+  findNearestStagingSite,
   type Coordinate,
 } from "@/services/pathPlanningService";
 
@@ -106,15 +107,42 @@ describe("planMission", () => {
     expect(plan.waypoints.length).toBeGreaterThanOrEqual(2);
     expect(plan.totalDistanceKm).toBeGreaterThan(0);
     expect(plan.estimatedFlightTimeMin).toBeGreaterThan(0);
+    expect(plan.deploymentDistanceKm).toBe(plan.totalDistanceKm);
+    expect(plan.deploymentEtaMin).toBe(plan.estimatedFlightTimeMin);
+    expect(plan.sortieLaunchName).toBeTruthy();
+    expect(plan.sortieLaunchCountry).toBeTruthy();
+    expect(plan.nearestDevelopedSite).toBeDefined();
+    expect(plan.developedSiteDistanceKm).toBeGreaterThan(0);
+    expect(plan.sortieDistanceKm).toBeGreaterThanOrEqual(1);
+    expect(plan.sortieDistanceKm).toBeLessThanOrEqual(38);
+    expect(plan.sortieDistanceKm).toBeLessThan(plan.deploymentDistanceKm);
+    expect(plan.sortieTimeMin).toBeGreaterThan(0);
+    expect(plan.batteryUsePercent).toBe(plan.fuelConsumptionPercent);
     expect(plan.fuelConsumptionPercent).toBeGreaterThanOrEqual(0);
     expect(plan.fuelConsumptionPercent).toBeLessThanOrEqual(100);
-    expect(plan.optimalAltitudeM).toBeOneOf([100, 300, 500]);
+    expect(plan.optimalAltitudeM).toBeOneOf([90, 120, 150]);
   });
 
   it("assigns nearest hub", () => {
     const disaster: Coordinate = { lat: -1, lng: 37 }; // Near Nairobi
     const plan = planMission(disaster);
     expect(plan.hub.name).toBe("Nairobi Hub");
+  });
+
+  it("uses a nearby developed launch site when one is within civil sortie range", () => {
+    const disaster: Coordinate = { lat: -1.35, lng: 36.9 }; // Near Nairobi
+    const plan = planMission(disaster);
+    expect(plan.isForwardStaging).toBe(false);
+    expect(plan.sortieLaunchName).toBe("Nairobi");
+    expect(plan.sortieDistanceKm).toBeLessThanOrEqual(38);
+  });
+
+  it("creates a forward staging point when the nearest developed site is too far", () => {
+    const disaster: Coordinate = { lat: 0, lng: 30 };
+    const plan = planMission(disaster);
+    expect(plan.isForwardStaging).toBe(true);
+    expect(plan.sortieLaunchName).toContain("forward staging point");
+    expect(plan.sortieDistanceKm).toBeLessThanOrEqual(38);
   });
 });
 
@@ -125,5 +153,15 @@ describe("findNearestHub", () => {
 
   it("finds Accra for West Africa", () => {
     expect(findNearestHub({ lat: 5, lng: -1 }).name).toBe("Accra Hub");
+  });
+});
+
+describe("findNearestStagingSite", () => {
+  it("finds Nairobi for a local Kenya event", () => {
+    expect(findNearestStagingSite({ lat: -1.35, lng: 36.9 }).name).toBe("Nairobi");
+  });
+
+  it("finds Khartoum for a central Sudan event", () => {
+    expect(findNearestStagingSite({ lat: 15.6, lng: 32.5 }).name).toBe("Khartoum");
   });
 });

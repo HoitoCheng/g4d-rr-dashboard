@@ -178,14 +178,14 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   marginBottom: 3,
                 }}
               >
-                Drone Response
+                Response Deployment
               </div>
               <div style={{ fontSize: 10 }}>
                 <span style={{ color: "#94A3B8" }}>{hub.name}</span>
                 <span style={{ color: "#94A3B8" }}> · {distance}km</span>
                 <span style={{ color: "#94A3B8" }}> · </span>
                 <span style={{ fontWeight: 600, color: "#0F172A" }}>
-                  {flightTime(distance)}
+                  deploy {flightTime(distance)}
                 </span>
               </div>
             </div>

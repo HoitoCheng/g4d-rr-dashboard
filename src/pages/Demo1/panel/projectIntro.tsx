@@ -204,6 +204,14 @@ const USERS_KEYS = ["project.userGov", "project.userDrone", "project.userUN", "p
 const PARTNERS_KEYS = ["project.partner1", "project.partner2", "project.partner3", "project.partner4"];
 const USER_TITLE_KEYS = ["project.userGovTitle", "project.userDroneTitle", "project.userUNTitle", "project.userInsuranceTitle"];
 const PARTNER_TITLE_KEYS = ["project.partner1Title", "project.partner2Title", "project.partner3Title", "project.partner4Title"];
+const MISSION_LOOP_KEYS = [
+  "project.loopSignal",
+  "project.loopLocate",
+  "project.loopPlan",
+  "project.loopStage",
+  "project.loopExecute",
+  "project.loopAssess",
+];
 
 const DATA_SOURCE_LABEL_KEYS = [
   "project.dsNasaLabel", "project.dsCelestrakLabel",
@@ -224,16 +232,14 @@ export default function ProjectIntro() {
           <Title>{t("project.title")}</Title>
           <Subtitle>{t("project.subtitle")}</Subtitle>
 
-          <SectionTitle>Mission Decision Loop</SectionTitle>
+          <SectionTitle>{t("project.missionDecisionLoop")}</SectionTitle>
           <FeatureList>
-            <FeatureItem><strong>1. Signal</strong> NASA EONET identifies active disaster events.</FeatureItem>
-            <FeatureItem><strong>2. Locate</strong> GNSS quality is checked at the incident coordinates.</FeatureItem>
-            <FeatureItem><strong>3. Plan</strong> The dashboard computes nearest hub, route, ETA, fuel, and waypoints.</FeatureItem>
-            <FeatureItem><strong>4. Execute</strong> Drone actions run: takeoff, search, supply drop, data upload.</FeatureItem>
-            <FeatureItem><strong>5. Assess</strong> Weather and environmental risk inform the response decision.</FeatureItem>
+            {MISSION_LOOP_KEYS.map((key, i) => (
+              <FeatureItem key={key} dangerouslySetInnerHTML={{ __html: `<strong>${i + 1}.</strong> ${t(key)}` }} />
+            ))}
           </FeatureList>
 
-          <SectionTitle>Data Confidence</SectionTitle>
+          <SectionTitle>{t("project.dataConfidence")}</SectionTitle>
           <div style={{ marginBottom: 16 }}>
             <ConfidenceBadge $kind="real">REAL: NASA EONET</ConfidenceBadge>
             <ConfidenceBadge $kind="real">REAL: Open-Meteo</ConfidenceBadge>

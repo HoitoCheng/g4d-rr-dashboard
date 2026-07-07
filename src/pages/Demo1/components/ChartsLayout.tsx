@@ -251,15 +251,15 @@ export default function ChartsLayout() {
             </MissionCell>
             <MissionCell>
               <MissionCellLabel>{t("missionSummary.hub")}</MissionCellLabel>
-              <MissionCellValue>{priorityPlan.hub.name.replace(" Hub", "")}</MissionCellValue>
+              <MissionCellValue>{priorityPlan.sortieLaunchName}</MissionCellValue>
             </MissionCell>
             <MissionCell>
               <MissionCellLabel>{t("missionSummary.route")}</MissionCellLabel>
-              <MissionCellValue>{priorityPlan.totalDistanceKm} km</MissionCellValue>
+              <MissionCellValue>{priorityPlan.sortieDistanceKm} km</MissionCellValue>
             </MissionCell>
             <MissionCell>
               <MissionCellLabel>{t("missionSummary.eta")}</MissionCellLabel>
-              <MissionCellValue>{formatEta(priorityPlan.estimatedFlightTimeMin)}</MissionCellValue>
+              <MissionCellValue>{formatEta(priorityPlan.deploymentEtaMin)}</MissionCellValue>
             </MissionCell>
           </MissionGrid>
           <MissionActions>

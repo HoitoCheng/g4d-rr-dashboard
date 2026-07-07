@@ -516,14 +516,21 @@ export default function DroneConsole() {
   const runMission = () => {
     if (missionStatus === "running") return;
     setMissionStatus("running");
+    setDroneAnimDone(false);
+    setDroneAction(`preview-${Date.now()}`);
 
     if (targetEvent) {
       const plan: MissionPlan = planMission({ lat: targetEvent.lat, lng: targetEvent.lng });
       addLog(t("drone.mission.initiated"), { label: "MISSION", color: "#348eda" });
       addLog(t("drone.mission.disaster", { type: targetEvent.type, location: targetEvent.location }));
       addLog(t("drone.mission.hub", { name: plan.hub.name, country: plan.hub.country }));
-      addLog(t("drone.mission.distance", { distance: plan.totalDistanceKm, eta: plan.estimatedFlightTimeMin }));
-      addLog(t("drone.mission.fuel", { fuel: plan.fuelConsumptionPercent, alt: plan.optimalAltitudeM }));
+      addLog(t("drone.mission.launchSite", {
+        name: plan.sortieLaunchName,
+        country: plan.sortieLaunchCountry,
+        kind: plan.sortieLaunchKind,
+      }));
+      addLog(t("drone.mission.distance", { distance: plan.deploymentDistanceKm, eta: plan.deploymentEtaMin }));
+      addLog(t("drone.mission.fuel", { distance: plan.sortieDistanceKm, fuel: plan.batteryUsePercent, alt: plan.optimalAltitudeM }));
       addLog(t("drone.mission.waypoints", { count: plan.waypoints.length }));
       addLog(`${gnssPrefix} | ${t("drone.mission.gnssRef")}`);
     } else {
@@ -595,7 +602,11 @@ export default function DroneConsole() {
             <>
               <TargetName>{targetEvent.type} · {targetEvent.location}</TargetName>
               <TargetMeta>
-                {t("drone.control.summary")}
+                {t("drone.control.summary")}<br />
+                {t("drone.control.launchMeta", {
+                  name: missionPlan.sortieLaunchName,
+                  country: missionPlan.sortieLaunchCountry,
+                })}
               </TargetMeta>
               <ReadinessGrid>
                 <ReadinessCell $tone="real">
@@ -608,19 +619,19 @@ export default function DroneConsole() {
                 </ReadinessCell>
                 <ReadinessCell>
                   <CellLabel>{t("drone.control.eta")}</CellLabel>
-                  <CellValue>{formatEta(missionPlan.estimatedFlightTimeMin)}</CellValue>
+                  <CellValue>{formatEta(missionPlan.deploymentEtaMin)}</CellValue>
                 </ReadinessCell>
                 <ReadinessCell>
                   <CellLabel>{t("drone.control.hub")}</CellLabel>
-                  <CellValue>{missionPlan.hub.name.replace(" Hub", "")}</CellValue>
+                  <CellValue>{missionPlan.sortieLaunchName}</CellValue>
                 </ReadinessCell>
                 <ReadinessCell>
                   <CellLabel>{t("drone.control.route")}</CellLabel>
-                  <CellValue>{missionPlan.totalDistanceKm} km</CellValue>
+                  <CellValue>{missionPlan.sortieDistanceKm} km</CellValue>
                 </ReadinessCell>
-                <ReadinessCell $tone={missionPlan.fuelConsumptionPercent < 80 ? "ok" : "warn"}>
+                <ReadinessCell $tone={missionPlan.batteryUsePercent < 80 ? "ok" : "warn"}>
                   <CellLabel>{t("drone.control.fuel")}</CellLabel>
-                  <CellValue>{missionPlan.fuelConsumptionPercent}%</CellValue>
+                  <CellValue>{missionPlan.batteryUsePercent}%</CellValue>
                 </ReadinessCell>
               </ReadinessGrid>
               <ConfidenceStrip aria-label="Data confidence">

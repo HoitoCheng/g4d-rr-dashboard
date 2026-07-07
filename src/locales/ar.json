@@ -85,9 +85,9 @@
       "mission": {
         "initiated": "🛰️ بدء تسلسل المهمة",
         "disaster": "📍 كارثة: {{type}} @ {{location}}",
-        "hub": "🏢 أقرب مركز: {{name}}، {{country}}",
-        "distance": "📏 المسافة: {{distance}} كم | الوقت المقدر: {{eta}} دقيقة",
-        "fuel": "⛽ الوقود: {{fuel}}% | الارتفاع: {{alt}}م",
+        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
+        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
         "waypoints": "🛤️ نقاط المسار: {{count}} عقدة محسوبة",
         "gnssRef": "تم إنشاء الإطار المرجعي GNSS",
         "aborted": "🛑 تم إلغاء المهمة من قبل المشغل",
@@ -116,7 +116,8 @@
         "sync": "المزامنة والتقرير",
         "syncDetail": "تحميل القياس عن بعد والصور وسجلات الكشف إلى لوحة تحكم G4D-RR.",
         "autoQuickStart": "⚡ بدء تسلسل المهمة السريعة التلقائية",
-        "autoQuickComplete": "⚡ اكتملت المهمة السريعة التلقائية"
+        "autoQuickComplete": "⚡ اكتملت المهمة السريعة التلقائية",
+        "launchSite": "🚁 إطلاق محلي: {{name}}، {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS جاهز · جاهز للإقلاع",
@@ -124,13 +125,13 @@
       },
       "control": {
         "title": "قرار الاستجابة الموجه بنظام GNSS",
-        "summary": "حدث ذو اولوية -> اقرب مركز -> بوابة جودة GNSS -> تنفيذ المهمة.",
+        "summary": "حدث ذو أولوية -> نشر إقليمي -> بوابة جودة GNSS -> طلعة محلية.",
         "liveSignal": "اشارة مباشرة",
         "gnssGate": "بوابة GNSS",
-        "eta": "ETA",
-        "hub": "المركز",
-        "route": "المسار",
-        "fuel": "الوقود",
+        "eta": "Deploy ETA",
+        "hub": "الإطلاق",
+        "route": "Sortie",
+        "fuel": "Battery",
         "realEonet": "حقيقي: EONET",
         "realWeather": "حقيقي: Open-Meteo",
         "derivedEco": "مشتق: خط بيئي",
@@ -150,7 +151,8 @@
         "takeoff": "اقلاع",
         "search": "بحث",
         "supplyDrop": "اسقاط امدادات",
-        "upload": "رفع"
+        "upload": "رفع",
+        "launchMeta": "الإطلاق من {{name}}، {{country}}."
       }
     },
     "gnss": {
@@ -302,14 +304,14 @@
       "objectives": "أهداف المشروع",
       "obj1": "مراقبة الكوارث في أفريقيا في الوقت الفعلي باستخدام بيانات GNSS متعددة الكوكبات",
       "obj2": "تقييم المخاطر البيئية باستخدام NDVI ورطوبة التربة ومؤشرات المناخ",
-      "obj3": "تخطيط مهام الطائرات بدون طيار بشكل ذاتي للاستجابة السريعة للطوارئ",
+      "obj3": "تخطيط مهام UAV مدنية من نقطة قريبة وطلعات طوارئ قصيرة المدى",
       "obj4": "منصة بيانات مفتوحة لوكالات إدارة الكوارث والفرق الميدانية في أفريقيا",
       "africanContext": "سياق الكوارث في أفريقيا",
       "africanContextDesc": "تشهد أفريقيا <strong>أكثر من 300 كارثة طبيعية سنوياً</strong>، تؤثر على 485 مليون شخص. تستحوذ الفيضانات في شرق أفريقيا، والجفاف في منطقة الساحل والقرن الأفريقي، والأعاصير الاستوائية في جنوب أفريقيا على <strong>90% من الخسائر المتعلقة بالكوارث</strong>. البنية التحتية المحدودة للمراقبة الأرضية تجعل الحلول القائمة على GNSS حاسمة لإنقاذ الأرواح.",
       "challengeTracks": "مسارات التحدي",
       "challengeI": "التحدي الأول",
       "challengeIValue": "طائرات بدون طيار للاستجابة للطوارئ",
-      "challengeIDesc": "خريطة كوارث فورية + محاكاة طيران + Skyplot GNSS/Galileo",
+      "challengeIDesc": "Real-time disaster map + local drone sortie simulation + GNSS/Galileo skyplot",
       "challengeII": "التحدي الثاني",
       "challengeIIValue": "المراقبة البيئية",
       "challengeIIDesc": "NDVI، رطوبة التربة، الإجهاد المائي، مؤشر الصحة البيئية",
@@ -321,7 +323,7 @@
       "keyFeatures": "الميزات الرئيسية",
       "featSkyplot": "خريطة سماء GNSS/Galileo — تصور فوري للكوكبة بإسقاط قطبي",
       "featEonet": "بيانات NASA EONET المباشرة — حرائق، فيضانات، جفاف مراقبة عالمياً",
-      "featDrone": "محاكاة طائرة طوارئ — إقلاع تلقائي، إنقاذ بالأشعة تحت الحمراء، إسقاط إمدادات، مزامنة",
+      "featDrone": "Drone Emergency Simulation — Local takeoff, infrared search, supply drop, data sync",
       "featEnvKpis": "مؤشرات بيئية — NDVI، رطوبة التربة، تحليل الإجهاد المائي",
       "featWeather": "ذكاء الطقس — 5 نماذج: Live Weather، Rainfall Radar، Satellite Cloud، Extended Forecast، Special Weather",
       "featRiskAnalysis": "تحليل تدهور الأراضي والمخاطر — تقييم حرج/شديد/متوسط/منخفض + توزيع عالي/متوسط/منخفض",
@@ -348,7 +350,7 @@
       "solutionIntro": "<strong>لوحة تحكم G4D-RR</strong> هي أول منصة أفريقية لمراقبة الكوارث تدمج:",
       "solGalileo": "<strong>تحديد موقع Galileo GNSS المباشر</strong> — رؤية الأقمار في الوقت الفعلي ومقاييس DOP",
       "solNasa": "<strong>بيانات كوارث NASA</strong> — فيضانات، حرائق غابات، جفاف من API EONET",
-      "solAutonomous": "<strong>محاكاة طائرة ذاتية</strong> — تخطيط المسار من 4 مراكز أفريقية إلى مناطق الكوارث",
+      "solAutonomous": "<strong>Civil drone sortie simulation</strong> — Regional response hub selection, nearby staging point, and short-range UAV tasking",
       "solEnv": "<strong>خطوط الأساس البيئية</strong> — NDVI، رطوبة التربة، تدهور الأراضي لـ 8 مناطق بيئية",
       "targetUsers": "المستخدمون المستهدفون والأثر",
       "userGovTitle": "الوكالات الحكومية",
@@ -371,7 +373,15 @@
       "footerBuiltFor": "<strong>صُنع لـ Hackathon GNSS 4 للحد من مخاطر الكوارث · يونيو 2026</strong>",
       "footerLeveraging": "الاستفادة من GNSS الأوروبي (Galileo/EGNOS) من أجل أفريقيا أكثر أماناً",
       "footerAuthor": "المؤلف: Hoito Cheng · رخصة MIT · مفتوح المصدر",
-      "footerContact": "GNSS للحد من مخاطر الكوارث · SATNAV Africa JPO"
+      "footerContact": "GNSS للحد من مخاطر الكوارث · SATNAV Africa JPO",
+      "missionDecisionLoop": "حلقة قرار المهمة",
+      "dataConfidence": "موثوقية البيانات",
+      "loopSignal": "<strong>الإشارة</strong> تحدد NASA EONET أحداث الكوارث النشطة.",
+      "loopLocate": "<strong>التحديد</strong> يتم فحص جودة GNSS عند إحداثيات الحادث.",
+      "loopPlan": "<strong>التخطيط</strong> تختار اللوحة مركز استجابة إقليميا وتحسب ممر النشر.",
+      "loopStage": "<strong>التمركز</strong> ينتقل الفريق إلى نقطة حضرية قريبة أو نقطة تمركز أمامية.",
+      "loopExecute": "<strong>التنفيذ</strong> تنفذ الطائرات المدنية طلعات محلية قصيرة: إقلاع، بحث، إسقاط إمدادات، رفع بيانات.",
+      "loopAssess": "<strong>التقييم</strong> الطقس والمخاطر البيئية يدعمان قرار الاستجابة."
     },
     "language": {
       "selector": "🌐 اللغة"
@@ -450,12 +460,12 @@
     },
     "missionSummary": {
       "kicker": "مهمة ذات اولوية",
-      "meta": "اشارة كارثة مباشرة -> بوابة جودة GNSS -> قرار استجابة الدرون.",
+      "meta": "إشارة كارثة مباشرة -> جودة GNSS -> قرار إطلاق محلي.",
       "gnss": "GNSS",
-      "hub": "المركز",
-      "route": "المسار",
-      "eta": "ETA",
-      "confidence": "حقيقي: EONET + بوابة Galileo · محاكاة: تنفيذ الدرون",
+      "hub": "الإطلاق",
+      "route": "Sortie",
+      "eta": "Deploy ETA",
+      "confidence": "حقيقي: EONET + جودة Galileo · محاكاة: طلعة مدنية محلية",
       "openDrone": "فتح لوحة الدرون"
     }
   }
