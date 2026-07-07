@@ -264,7 +264,8 @@
       "alertWind": "🟡 Wind: {{count}} cities",
       "alertNoWind": "✅ No strong wind",
       "alertVis": "🟠 Low vis: {{count}} cities",
-      "alertNormalVis": "✅ Normal visibility"
+      "alertNormalVis": "✅ Normal visibility",
+      "estimatedData": "⚠ Estimated — API unreachable"
     },
     "project": {
       "title": "G4D-RR Dashboard",

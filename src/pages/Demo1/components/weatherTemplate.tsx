@@ -11,21 +11,24 @@ import {
   type DailyForecast,
 } from "@/services/weatherService";
 
-export function useWeatherData(template: number) {
+export function useWeatherData(_template: number) {
   const [weather, setWeather] = useState<WeatherPoint[]>([]);
   const [forecast, setForecast] = useState<DailyForecast[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasMockData, setHasMockData] = useState(false);
   const mountedRef = useRef(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setHasMockData(false);
     try {
       const [w, f] = await Promise.all([fetchAllWeather(), fetchDailyForecast()]);
       if (!mountedRef.current) return;
       setWeather(w);
       setForecast(f);
+      setHasMockData(w.some((wp) => wp.isMockData));
     } catch (e) {
       if (!mountedRef.current) return;
       setError(e instanceof Error ? e.message : "Unknown error");
@@ -42,9 +45,10 @@ export function useWeatherData(template: number) {
       mountedRef.current = false;
       clearInterval(interval);
     };
-  }, [template, load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [load]);
 
-  return { weather, forecast, loading, error, refetch: load };
+  return { weather, forecast, loading, error, hasMockData, refetch: load };
 }
 
 export function useWeatherHelpers(weather: WeatherPoint[], _forecast: DailyForecast[]) {

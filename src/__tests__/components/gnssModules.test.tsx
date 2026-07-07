@@ -2,7 +2,24 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render } from "@testing-library/react";
 import React from "react";
 
-// ── Mock emoji animations ──
+// ── Mock i18next ──
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const map: Record<string, string> = {
+        "gnss.satelliteData": "GNSS Satellite Data",
+        "gnss.constellationStats": "Constellation Stats",
+        "gnss.signalStrength": "Signal Strength",
+        "gnss.positioningQuality": "Positioning Quality",
+        "gnss.satelliteList": "Satellite List",
+        "gnss.polarSkyplot": "Polar Skyplot",
+        "gnss.fetching": "Fetching satellite data...",
+      };
+      return map[key] || key;
+    },
+    i18n: { language: "en" },
+  }),
+}));
 vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
   const mk = (name: string) => {
     const C = ({ children }: { children: React.ReactNode }) =>

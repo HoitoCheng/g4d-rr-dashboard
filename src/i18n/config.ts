@@ -16,7 +16,7 @@ i18n
     resources: { en, fr, ar, sw, pt },
     lng: savedLang,
     fallbackLng: 'en',
-    interpolation: { escapeValue: false },
+    interpolation: { escapeValue: true },
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],

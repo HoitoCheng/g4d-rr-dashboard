@@ -61,8 +61,6 @@ export default function DroneSimulation() {
   const map = useMap();
   const drone = useDroneStore((s) => s.drone);
   const droneAction = useDroneStore((s) => s.droneAction);
-  const events = useDisasterStore((s) => s.events);
-  const gnssStatus = useDisasterStore((s) => s.gnssStatus);
   const layersRef = useRef<L.Layer[]>([]);
 
   useEffect(() => {
@@ -75,8 +73,9 @@ export default function DroneSimulation() {
     layersRef.current.forEach((l) => l.remove());
     layersRef.current = [];
 
-    const type = droneAction.split("-")[0];
-    const allLayers: L.Layer[] = [];
+    // Read events and gnssStatus directly from store — non-reactively,
+    // so this effect only re-runs when drone/droneAction actually changes
+    const { events, gnssStatus } = useDisasterStore.getState();
 
     const highRiskEvents = events.filter((e) => e.riskLevel === "High");
     const target = highRiskEvents.length > 0 ? highRiskEvents[0] : events[0];
@@ -326,7 +325,7 @@ export default function DroneSimulation() {
       (allLayers as any)._cleanup?.();
       allLayers.forEach((l) => l.remove());
     };
-  }, [drone, droneAction, map, events, gnssStatus]);
+  }, [drone, droneAction, map]);
 
   return null;
 }

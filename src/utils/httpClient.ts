@@ -15,9 +15,11 @@ export async function httpClient<T>(
 ): Promise<T> {
   const { timeout = 5000, ...fetchOptions } = options;
 
-  // Request deduplication
-  const dedupeKey = `${fetchOptions.method ?? "GET"}:${url}`;
-  if (pendingRequests.has(dedupeKey)) {
+  // Request deduplication — only de-duplicate GET requests to avoid
+  // incorrectly collapsing POST/PUT/PATCH with different bodies.
+  const method = fetchOptions.method ?? "GET";
+  const dedupeKey = `${method}:${url}`;
+  if (method === "GET" && pendingRequests.has(dedupeKey)) {
     return pendingRequests.get(dedupeKey) as Promise<T>;
   }
 

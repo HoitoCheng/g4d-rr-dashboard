@@ -2,6 +2,8 @@
 // Uses Celestrak TLE data for Galileo constellation positioning
 // Falls back to a multi-constellation orbital simulation when API is unavailable
 
+import { apiCache } from "@/utils/cache";
+
 const CELESTRAK_URL =
   "https://celestrak.org/NORAD/elements/gp.php?GROUP=galileo&FORMAT=tle";
 
@@ -150,6 +152,12 @@ export async function computeGnssStatus(
   lat: number,
   lng: number
 ): Promise<GnssStatus> {
+  // Cache key includes approximate location (rounded to 1° grid) so small
+  // movements reuse the same cached result. TLE data changes infrequently.
+  const cacheKey = `gnss:${Math.round(lat)},${Math.round(lng)}`;
+  const cached = apiCache.get<GnssStatus>(cacheKey);
+  if (cached) return cached;
+
   // Try to fetch real TLE data for authenticity
   let satellites: GnssSatellite[] | null = null;
 
@@ -162,9 +170,17 @@ export async function computeGnssStatus(
       const tleSats: GnssSatellite[] = [];
 
       for (let i = 0; i + 2 < lines.length; i += 3) {
-        const name = lines[i].trim().replace(/[^A-Za-z0-9-]/g, "");
+        const nameLine = lines[i].trim();
+        const tle1 = lines[i + 1].trim();
         const tle2 = lines[i + 2].trim();
 
+        // Validate TLE format: line 1 starts with "1 ", line 2 starts with "2 "
+        if (!tle1.startsWith("1 ") || !tle2.startsWith("2 ")) {
+          console.warn("[gnssService] Skipping malformed TLE triplet at index", i);
+          continue;
+        }
+
+        const name = nameLine.replace(/[^A-Za-z0-9-]/g, "");
         const inc = parseFloat(tle2.substring(8, 16)) || 56;
         const raan = parseFloat(tle2.substring(17, 25)) || 0;
         const meanAnomaly = parseFloat(tle2.substring(43, 51)) || 0;
@@ -219,8 +235,8 @@ export async function computeGnssStatus(
         satellites = tleSats;
       }
     }
-  } catch {
-    // Fall through to simulation
+  } catch (err) {
+    console.warn("[gnssService] Celestrak fetch failed, falling back to simulation:", err);
   }
 
   // Use simulation if TLE parsing failed
@@ -232,7 +248,7 @@ export async function computeGnssStatus(
   const visibleCount = satellites.filter((s) => s.visible).length;
   const fixType = computeFixType(visibleCount, dop.gdop);
 
-  return {
+  const result: GnssStatus = {
     satellites,
     ...dop,
     visibleCount,
@@ -250,4 +266,7 @@ export async function computeGnssStatus(
               : 0,
     timestamp: new Date().toISOString(),
   };
+
+  apiCache.set(cacheKey, result, 300_000); // cache for 5 minutes
+  return result;
 }

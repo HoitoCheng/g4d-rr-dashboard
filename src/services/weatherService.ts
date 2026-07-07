@@ -1,5 +1,7 @@
 const API = "https://api.open-meteo.com/v1/forecast";
 
+import { apiCache } from "@/utils/cache";
+
 export interface WeatherPoint {
   lat: number;
   lng: number;
@@ -12,6 +14,8 @@ export interface WeatherPoint {
   pressure: number;
   cloudCover: number;
   visibility: number;
+  /** true when data is synthetic fallback (API call failed) */
+  isMockData?: boolean;
 }
 
 const AFRICA_CITIES = [
@@ -61,6 +65,10 @@ async function fetchCityWeather(
   lat: number,
   lng: number
 ): Promise<Omit<WeatherPoint, "location" | "lat" | "lng"> | null> {
+  const cacheKey = `weather-city:${lat.toFixed(2)},${lng.toFixed(2)}`;
+  const cached = apiCache.get<Omit<WeatherPoint, "location" | "lat" | "lng">>(cacheKey);
+  if (cached) return cached;
+
   const params = [
     "temperature_2m",
     "relative_humidity_2m",
@@ -80,7 +88,7 @@ async function fetchCityWeather(
     const data = await res.json();
     const cur = data.current;
     if (!cur) return null;
-    return {
+    const result = {
       temperature: cur.temperature_2m ?? 25,
       humidity: cur.relative_humidity_2m ?? 50,
       precipitation: cur.precipitation ?? 0,
@@ -92,6 +100,8 @@ async function fetchCityWeather(
       cloudCover: cur.cloud_cover ?? 0,
       visibility: cur.visibility ?? 10000,
     };
+    apiCache.set(cacheKey, result, 120_000); // cache for 2 minutes
+    return result;
   } catch {
     return null;
   }
@@ -99,13 +109,18 @@ async function fetchCityWeather(
 
 export async function fetchAllWeather(): Promise<WeatherPoint[]> {
   const results: WeatherPoint[] = [];
+  let hasFallback = false;
   for (let i = 0; i < AFRICA_CITIES.length; i += 5) {
     const batch = AFRICA_CITIES.slice(i, i + 5);
     const batchResults = await Promise.allSettled(
       batch.map((city) =>
-        fetchCityWeather(city.lat, city.lng).then((data) => ({
-          ...city,
-          ...(data ?? {
+        fetchCityWeather(city.lat, city.lng).then((data) => {
+          if (data) {
+            return { ...city, ...data, isMockData: false };
+          }
+          hasFallback = true;
+          return {
+            ...city,
             temperature: 25 + Math.random() * 10,
             humidity: 40 + Math.random() * 40,
             precipitation: Math.random() * 5,
@@ -114,8 +129,9 @@ export async function fetchAllWeather(): Promise<WeatherPoint[]> {
             pressure: 1013,
             cloudCover: Math.random() * 100,
             visibility: 5000 + Math.random() * 10000,
-          }),
-        }))
+            isMockData: true,
+          };
+        })
       )
     );
     for (const r of batchResults) {
@@ -123,6 +139,9 @@ export async function fetchAllWeather(): Promise<WeatherPoint[]> {
     }
     if (i + 5 < AFRICA_CITIES.length)
       await new Promise((r) => setTimeout(r, 200));
+  }
+  if (hasFallback) {
+    console.warn("[weatherService] Some weather data is synthetic — API call failed for one or more cities");
   }
   return results;
 }

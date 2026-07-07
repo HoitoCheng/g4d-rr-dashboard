@@ -346,11 +346,17 @@ export async function fetchEonetEvents(
       return [];
     }
 
-    const data: EonetResponse = await response.json();
+    const data: unknown = await response.json();
 
-    if (!data.events || data.events.length === 0) return [];
+    // Runtime validation: ensure the response has the expected shape
+    if (!data || typeof data !== "object" || !Array.isArray((data as Record<string, unknown>).events)) {
+      console.warn("[eonetService] Invalid API response structure");
+      return [];
+    }
+    const events = (data as EonetResponse).events;
+    if (events.length === 0) return [];
 
-    return data.events
+    return events
       .map(mapEonetToDisasterEvent)
       .filter((e): e is DisasterEvent => e != null)
       .filter((e) => e.daysAgo <= maxDays)
@@ -371,12 +377,23 @@ export async function fetchEonetEvents(
  */
 function combineSignals(...signals: AbortSignal[]): AbortSignal {
   const controller = new AbortController();
+  const listeners: Array<[AbortSignal, () => void]> = [];
   for (const sig of signals) {
     if (sig.aborted) {
       controller.abort(sig.reason);
       return controller.signal;
     }
-    sig.addEventListener("abort", () => controller.abort(sig.reason), { once: true });
+    const handler = () => controller.abort(sig.reason);
+    sig.addEventListener("abort", handler, { once: true });
+    listeners.push([sig, handler]);
+
+    // Cleanup listeners when the combined controller resolves or aborts
+    const cleanup = () => {
+      for (const [s, h] of listeners) {
+        s.removeEventListener("abort", h);
+      }
+    };
+    controller.signal.addEventListener("abort", cleanup, { once: true });
   }
   return controller.signal;
 }

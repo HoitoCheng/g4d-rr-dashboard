@@ -24,4 +24,16 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
     },
   },
+  // Animation-heavy components where exhaustive-deps would break GSAP timelines
+  {
+    files: [
+      'src/pages/Demo0/panel/index.tsx',
+      'src/pages/Demo1/panel/index.tsx',
+      'src/pages/Demo2/panel/index.tsx',
+      'src/pages/Demo1/map/cloud.tsx',
+    ],
+    rules: {
+      'react-hooks/exhaustive-deps': 'off',
+    },
+  },
 ])

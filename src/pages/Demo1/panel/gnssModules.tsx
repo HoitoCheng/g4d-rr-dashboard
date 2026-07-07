@@ -330,6 +330,7 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
 
 export default function GnssModules() {
   const gnssStatus = useDisasterStore((s) => s.gnssStatus);
+  const gnssError = useDisasterStore((s) => s.gnssError);
 
   if (!gnssStatus) {
     return (
@@ -337,13 +338,19 @@ export default function GnssModules() {
         position: "absolute",
         inset: 0,
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         color: "rgba(0,0,0,0.25)",
         fontSize: 14,
         pointerEvents: "none",
+        gap: 8,
       }}>
-        <SpinEmoji>🛰️</SpinEmoji> Fetching satellite data...
+        {gnssError ? (
+          <span style={{ color: "#ef4444", fontSize: 12 }}>{gnssError}</span>
+        ) : (
+          <><SpinEmoji>🛰️</SpinEmoji> Fetching satellite data...</>
+        )}
       </div>
     );
   }

@@ -108,15 +108,17 @@ const Container = styled.div`
   animation: ${barFadeIn} 0.6s ease-out;
 `;
 
-const Content = styled.span`
+const Content = styled.span<{ $vertical?: boolean }>`
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.5px;
   color: #5a4a42;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+  gap: ${(p) => p.$vertical ? "0" : "6px"};
+  white-space: ${(p) => p.$vertical ? "normal" : "nowrap"};
+  flex-direction: ${(p) => p.$vertical ? "column" : "row"};
+  align-items: ${(p) => p.$vertical ? "stretch" : "center"};
+  margin-top: ${(p) => p.$vertical ? "-14px" : "0"};
 `;
 
 const Number = styled.span`
@@ -149,8 +151,9 @@ function formatPopulation(value: number): string {
 // ── Component ──
 
 export default function StatsBar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const events = useDisasterStore((s) => s.events);
+  const isFr = i18n.language === "fr";
 
   const activeCount = events.length;
   const populationTotal = estimateAffectedPopulation(events);
@@ -162,12 +165,20 @@ export default function StatsBar() {
 
   return (
     <Container>
-      <Content>
-        <Number>{animatedCount}</Number>
-        <span>{t("statsBar.active")}</span>
-        <Divider>|</Divider>
-        <Number>{formatPopulation(animatedPop)}</Number>
-        <span>{t("statsBar.population")}</span>
+      <Content $vertical={isFr}>
+        <span style={{ display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <span style={{ minWidth: "3ch", textAlign: "right", display: "inline-block" }}>
+            <Number>{animatedCount}</Number>
+          </span>
+          <span>{t("statsBar.active")}</span>
+        </span>
+        {!isFr && <Divider>|</Divider>}
+        <span style={{ display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <span style={{ minWidth: "3ch", textAlign: "right", display: "inline-block" }}>
+            <Number>{formatPopulation(animatedPop)}</Number>
+          </span>
+          <span>{t("statsBar.population")}</span>
+        </span>
       </Content>
     </Container>
   );

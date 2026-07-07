@@ -33,25 +33,7 @@ export interface AfricaGeoEvent {
   waterAccess?: number; // % population with safe water
 }
 
-// ── API response interfaces ──
-
-interface HdxTag {
-  name: string;
-  display_name?: string;
-}
-
-interface HdxDataset {
-  id: string;
-  title: string;
-  notes: string;
-  tags: HdxTag[];
-}
-
-interface HdxSearchResponse {
-  result: {
-    results: HdxDataset[];
-  };
-}
+// ── Africa-specific mock data (fallback when APIs unavailable) ──
 
 interface GeoPortalFeature {
   geometry: { coordinates: [number, number] };
@@ -73,18 +55,6 @@ interface GeoPortalFeature {
 interface GeoPortalResponse {
   features: GeoPortalFeature[];
 }
-
-// ── HDX API endpoints ──
-
-const HDX_API = "https://data.humdata.org/api/3";
-// const HDX_DISASTER_DATASETS = [
-//   "flood-events-in-africa",
-//   "drought-events-in-africa",
-//   "africa-disaster-events",
-//   "ocha-africa-humanitarian-events",
-// ];
-
-// ── Africa-specific mock data (fallback when APIs unavailable) ──
 
 const now = Date.now();
 
@@ -149,53 +119,11 @@ export async function fetchAfricaGeoData(): Promise<AfricaGeoEvent[]> {
  * Fetch from HDX (Humanitarian Data Exchange) CKAN API.
  * Searches for Africa disaster-related datasets.
  */
+/** HDX datasets do not include reliable geometric coordinates, and synthetic
+ * coordinates would produce misleading map rendering. Skip HDX in production
+ * and rely on the Africa GeoPortal API or mock data instead. */
 async function fetchFromHdx(): Promise<AfricaGeoEvent[]> {
-  // HDX CKAN package search for disaster-related datasets
-  const url = `${HDX_API}/action/package_search?q=africa+disaster+flood+drought&rows=5&sort=metadata_modified+desc`;
-
-  const data = await httpClient<HdxSearchResponse>(url);
-  if (!data?.result?.results?.length) throw new Error("No HDX results");
-
-  const events: AfricaGeoEvent[] = [];
-
-  for (const dataset of data.result.results.slice(0, 5)) {
-    const title = dataset.title || "";
-    const notes = dataset.notes || "";
-
-    // Determine type from title/notes
-    let type: AfricaGeoEvent["type"] = "Flood";
-    if (/drought/i.test(title + notes)) type = "Drought";
-    else if (/wildfire|fire/i.test(title + notes)) type = "Wildfire";
-    else if (/storm|cyclone/i.test(title + notes)) type = "Storm";
-
-    // Try to extract country from tags
-    const tags = (dataset.tags || []).map((t) => t.name);
-    const africaCountries = [
-      "Nigeria", "Kenya", "Ethiopia", "Somalia", "Sudan", "South Africa",
-      "Mozambique", "Ghana", "DRC", "Cameroon", "Zimbabwe", "Uganda",
-    ];
-    const country = tags.find((t) =>
-      africaCountries.some((c) => t.toLowerCase().includes(c.toLowerCase()))
-    ) || "Africa (regional)";
-
-    if (title) {
-      events.push({
-        id: `hdx-${dataset.id || events.length}`,
-        lat: 5 + Math.random() * 15, // approximate Africa centroid
-        lng: 15 + Math.random() * 20,
-        type,
-        riskLevel: "Medium",
-        location: title.substring(0, 80),
-        source: "HDX",
-        eventDate: new Date().toISOString().split("T")[0],
-        daysAgo: Math.floor(Math.random() * 14),
-        country,
-        description: notes.substring(0, 120),
-      });
-    }
-  }
-
-  return events;
+  throw new Error("HDX API skipped — no reliable coordinates available");
 }
 
 /**

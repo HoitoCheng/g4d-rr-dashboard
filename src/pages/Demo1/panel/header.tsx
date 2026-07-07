@@ -118,11 +118,21 @@ const Signature = styled.div`
   left: 20px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 18px;
   color: rgba(90, 74, 66, 0.75);
   font-style: italic;
   font-family: "Brush Script MT", cursive, sans-serif;
   letter-spacing: 0.5px;
+`;
+
+const LogoImg = styled.img`
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: contain;
 `;
 
 const LangSwitcher = styled.div`
@@ -166,7 +176,10 @@ export default function Header(props: ComponentProps<typeof TitleWrapper>) {
   return (
     <TitleWrapper {...props}>
       <Bg />
-      <Signature>— Hoito Cheng</Signature>
+      <Signature>
+        <LogoImg src={new URL("/favicon.png?v=2", import.meta.url).href} alt="G4D-RR" />
+        — Hoito Cheng
+      </Signature>
       <div>
         <Title>{t("header.title")}</Title>
         <Subtitle>{t("header.subtitle")}</Subtitle>

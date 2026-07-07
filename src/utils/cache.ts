@@ -1,5 +1,9 @@
 /**
- * In-memory API cache with TTL (stale-while-revalidate pattern).
+ * In-memory API cache with lazy-expiration TTL.
+ *
+ * NOTE: This is NOT a stale-while-revalidate cache. Expired entries are
+ * deleted on `get()` and return `null` — no background refresh occurs.
+ * Consumers should treat `null` as a cache miss and re-fetch.
  */
 
 interface CacheEntry<T> {
