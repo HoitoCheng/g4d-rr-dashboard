@@ -1,5 +1,5 @@
 // ── Africa Disaster Monitoring Data ──
-// Replaces sc-datav's economy/business mock data with real disaster stats
+// Curated fallback disaster statistics used when live APIs are unavailable.
 
 import type { DisasterEvent } from "@/services/eonetService";
 

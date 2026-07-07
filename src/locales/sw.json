@@ -119,6 +119,36 @@
       "gnss": {
         "qualityOk": "GNSS Iko Tayari · Tayari kwa Safari",
         "qualityDegraded": "GNSS Haifai · Safari Imekatazwa"
+      },
+      "control": {
+        "title": "Uamuzi wa majibu unaoongozwa na GNSS",
+        "summary": "Tukio la kipaumbele -> kituo karibu -> lango la ubora GNSS -> utekelezaji wa misheni.",
+        "liveSignal": "Ishara hai",
+        "gnssGate": "Lango GNSS",
+        "eta": "ETA",
+        "hub": "Kituo",
+        "route": "Njia",
+        "fuel": "Mafuta",
+        "realEonet": "HALISI: EONET",
+        "realWeather": "HALISI: Open-Meteo",
+        "derivedEco": "IMETOKANA: eco-baseline",
+        "simDrone": "SIM: misheni drone",
+        "waiting": "Inasubiri ishara za maafa...",
+        "runFullMission": "Endesha misheni kamili",
+        "missionRunning": "Misheni inaendelea...",
+        "missionComplete": "Misheni imekamilika",
+        "autoQuick": "Mlolongo wa haraka auto",
+        "autoRunning": "Auto inaendelea...",
+        "abort": "Sitisha",
+        "reset": "Reset",
+        "missionStages": "Hatua za misheni",
+        "telemetry": "Telemetry",
+        "telemetryStandby": "Drone imesubiri · telemetry itaonekana baada ya kuanza",
+        "manualOverrides": "Udhibiti wa mkono",
+        "takeoff": "Paa",
+        "search": "Tafuta",
+        "supplyDrop": "Dondosha msaada",
+        "upload": "Upload"
       }
     },
     "gnss": {
@@ -292,7 +322,7 @@
       "featDrone": "Uigaji wa Ndege ya Dharura — Kupaa otomatiki, uokoaji wa IR, usambazaji, usawazishaji",
       "featEnvKpis": "Viashiria vya Mazingira — NDVI, unyevu wa udongo, uchambuzi wa mkazo wa maji",
       "featWeather": "Akili ya Hali ya Hewa — Violezo 5: Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
-      "feat3DBars": "Uchambuzi wa Uharibifu wa Ardhi na Hatari — Tathmini Muhimu/Kali/Wastani/Chini + Usambazaji wa Juu/Kati/Chini",
+      "featRiskAnalysis": "Uchambuzi wa Uharibifu wa Ardhi na Hatari — Tathmini Muhimu/Kali/Wastani/Chini + Usambazaji wa Juu/Kati/Chini",
       "techStack": "Mkusanyiko wa Teknolojia",
       "techReact": "React 19",
       "techVite": "Vite 8",
@@ -302,7 +332,6 @@
       "techECharts": "ECharts 6",
       "techZustand": "Zustand",
       "techStyledComponents": "styled-components",
-      "techThreeJS": "Three.js",
       "techCanvas2D": "Canvas 2D",
       "dataSources": "Vyanzo vya Data",
       "dsNasaLabel": "NASA EONET",
@@ -398,11 +427,34 @@
       "chapter6_demo1": "Onyesho 1 — Dashibodi ya Wakati Halisi",
       "chapter6_demo1_desc": "Ufuatiliaji wa moja kwa moja wa maafa, akili ya hali ya hewa, vipimo vya ndege na skyplot ya GNSS.",
       "chapter6_demo2": "Onyesho 2 — Uchambuzi wa Mazingira",
-      "chapter6_demo2_desc": "Taswira ya NDVI, uharibifu wa ardhi, mkazo wa maji na uchambuzi wa ardhi wa 3D.",
+      "chapter6_demo2_desc": "Taswira ya NDVI, uharibifu wa ardhi, mkazo wa maji na uchambuzi wa hatari za mazingira.",
       "scroll_hint": "Tembeza kuanza",
       "built_for": "Imetengenezwa kwa ajili ya GNSS 4 Hackathon ya Kupunguza Hatari za Maafa",
       "leveraging": "Kutumia GNSS ya Ulaya (Galileo/EGNOS) kwa Afrika salama zaidi",
       "author": "Mwandishi: Hoito Cheng · Leseni ya MIT · Chanzo Huria"
+    },
+    "nav": {
+      "weather": "Tabaka za hali ya hewa",
+      "disaster": "Matukio ya maafa",
+      "intro": "Utangulizi wa mradi",
+      "drone": "Majibu ya drone",
+      "gnss": "Satelaiti GNSS",
+      "report": "Ripoti maafa",
+      "geo": "Muktadha wa Afrika"
+    },
+    "errorBoundary": {
+      "title": "Hitilafu imetokea",
+      "retry": "Jaribu tena"
+    },
+    "missionSummary": {
+      "kicker": "Misheni ya kipaumbele",
+      "meta": "Ishara ya maafa -> lango la ubora GNSS -> uamuzi wa majibu ya drone.",
+      "gnss": "GNSS",
+      "hub": "Kituo",
+      "route": "Njia",
+      "eta": "ETA",
+      "confidence": "HALISI: EONET + lango Galileo · SIM: utekelezaji drone",
+      "openDrone": "Fungua console ya drone"
     }
   }
 }

@@ -13,14 +13,15 @@ export interface NumberAnimationProps {
 export default function NumberAnimation(props: NumberAnimationProps) {
   const { value, duration = 2, delay, options, className, style } = props;
   const fromVal = useRef<number>(0);
-  const elRef = useRef<HTMLDivElement>(null!);
+  const elRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let tween: gsap.core.Tween;
+    const el = elRef.current;
+    if (!el) return;
+    let tween: gsap.core.Tween | undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // 只在第一次进入视口时触发
         if (entry.isIntersecting) {
           tween = gsap.to(fromVal, {
             current: value,
@@ -28,6 +29,7 @@ export default function NumberAnimation(props: NumberAnimationProps) {
             delay,
             ease: "power3.out",
             onUpdate() {
+              if (!elRef.current) return;
               elRef.current.innerHTML = fromVal.current.toLocaleString(
                 "zh-CN",
                 options
@@ -41,7 +43,7 @@ export default function NumberAnimation(props: NumberAnimationProps) {
       }
     );
 
-    observer.observe(elRef.current);
+    observer.observe(el);
 
     return () => {
       tween?.kill();

@@ -119,6 +119,36 @@
       "gnss": {
         "qualityOk": "GNSS OK · Prêt pour le décollage",
         "qualityDegraded": "GNSS Dégradé · Décollage interdit"
+      },
+      "control": {
+        "title": "Decision de reponse guidee par GNSS",
+        "summary": "Evenement prioritaire -> hub le plus proche -> controle qualite GNSS -> execution de mission.",
+        "liveSignal": "Signal live",
+        "gnssGate": "Controle GNSS",
+        "eta": "ETA",
+        "hub": "Hub",
+        "route": "Route",
+        "fuel": "Carburant",
+        "realEonet": "REEL: EONET",
+        "realWeather": "REEL: Open-Meteo",
+        "derivedEco": "DERIVE: base eco",
+        "simDrone": "SIM: mission drone",
+        "waiting": "En attente des signaux de catastrophe...",
+        "runFullMission": "Lancer mission complete",
+        "missionRunning": "Mission en cours...",
+        "missionComplete": "Mission terminee",
+        "autoQuick": "Sequence auto rapide",
+        "autoRunning": "Auto en cours...",
+        "abort": "Arreter",
+        "reset": "Reset",
+        "missionStages": "Etapes mission",
+        "telemetry": "Telemetrie",
+        "telemetryStandby": "Drone en attente · la telemetrie apparait apres le depart",
+        "manualOverrides": "Commandes manuelles",
+        "takeoff": "Decollage",
+        "search": "Recherche",
+        "supplyDrop": "Depot secours",
+        "upload": "Upload"
       }
     },
     "gnss": {
@@ -292,7 +322,7 @@
       "featDrone": "Simulation de Drone d'Urgence — Décollage auto, sauvetage IR, largage, synchronisation",
       "featEnvKpis": "KPI Environnementaux — NDVI, humidité du sol, analyse du stress hydrique",
       "featWeather": "Intelligence Météo — 5 modèles : Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
-      "feat3DBars": "Analyse de Dégradation des Sols & Risques — Évaluation Critique/Sévère/Modérée/Faible + Distribution Haute/Moyenne/Basse",
+      "featRiskAnalysis": "Analyse de Dégradation des Sols & Risques — Évaluation Critique/Sévère/Modérée/Faible + Distribution Haute/Moyenne/Basse",
       "techStack": "Stack Technique",
       "techReact": "React 19",
       "techVite": "Vite 8",
@@ -302,7 +332,6 @@
       "techECharts": "ECharts 6",
       "techZustand": "Zustand",
       "techStyledComponents": "styled-components",
-      "techThreeJS": "Three.js",
       "techCanvas2D": "Canvas 2D",
       "dataSources": "Sources de Données",
       "dsNasaLabel": "NASA EONET",
@@ -398,11 +427,34 @@
       "chapter6_demo1": "Démo 1 — Tableau de Bord Temps Réel",
       "chapter6_demo1_desc": "Surveillance en direct des catastrophes, intelligence météo, télémétrie drone et skyplot GNSS.",
       "chapter6_demo2": "Démo 2 — Analyse Environnementale",
-      "chapter6_demo2_desc": "Visualisation NDVI, dégradation des sols, stress hydrique et analyse 3D du terrain.",
+      "chapter6_demo2_desc": "Visualisation NDVI, dégradation des sols, stress hydrique et analyse des risques environnementaux.",
       "scroll_hint": "Faites défiler pour commencer",
       "built_for": "Conçu pour le Hackathon GNSS 4 Réduction des Risques de Catastrophes",
       "leveraging": "Exploitant le GNSS européen (Galileo/EGNOS) pour une Afrique plus sûre",
       "author": "Auteur : Hoito Cheng · Licence MIT · Open Source"
+    },
+    "nav": {
+      "weather": "Couches meteo",
+      "disaster": "Evenements desastre",
+      "intro": "Introduction projet",
+      "drone": "Reponse drone",
+      "gnss": "Satellites GNSS",
+      "report": "Signaler un desastre",
+      "geo": "Contexte geo Afrique"
+    },
+    "errorBoundary": {
+      "title": "Une erreur est survenue",
+      "retry": "Reessayer"
+    },
+    "missionSummary": {
+      "kicker": "Mission prioritaire",
+      "meta": "Signal catastrophe live -> controle qualite GNSS -> decision de reponse drone.",
+      "gnss": "GNSS",
+      "hub": "Hub",
+      "route": "Route",
+      "eta": "ETA",
+      "confidence": "REEL: EONET + controle Galileo · SIM: execution drone",
+      "openDrone": "Ouvrir console drone"
     }
   }
 }

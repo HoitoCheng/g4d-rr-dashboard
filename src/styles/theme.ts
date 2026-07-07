@@ -32,7 +32,7 @@ export const colors = {
   textMuted: "rgba(0, 0, 0, 0.35)",
   textOnDark: "rgba(255, 245, 232, 0.75)",
 
-  // Map / 3D
+  // Map
   mapBg: "#26282a",
   gridCell: "#6f6f6f",
   gridSection: "#7fe5a8",

@@ -163,6 +163,7 @@ export default function GnssPanel() {
     const r = Math.min(w, h) / 2 - 8;
 
     ctx.clearRect(0, 0, w, h);
+    if (!Number.isFinite(r) || r <= 0) return;
 
     // Background
     ctx.fillStyle = "rgba(255, 245, 232, 0.5)";

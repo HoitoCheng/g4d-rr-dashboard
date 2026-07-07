@@ -32,8 +32,24 @@ vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
 
 // ── Mock canvas context ──
 const originalGetContext = HTMLCanvasElement.prototype.getContext;
-beforeAll(() => {
-  HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+const originalGetBoundingClientRect = HTMLCanvasElement.prototype.getBoundingClientRect;
+let canvasContext: {
+  scale: ReturnType<typeof vi.fn>;
+  clearRect: ReturnType<typeof vi.fn>;
+  beginPath: ReturnType<typeof vi.fn>;
+  arc: ReturnType<typeof vi.fn>;
+  fill: ReturnType<typeof vi.fn>;
+  stroke: ReturnType<typeof vi.fn>;
+  fillText: ReturnType<typeof vi.fn>;
+  fillStyle: string;
+  strokeStyle: string;
+  lineWidth: number;
+  font: string;
+  textAlign: string;
+};
+
+function makeCanvasContext() {
+  return {
     scale: vi.fn(),
     clearRect: vi.fn(),
     beginPath: vi.fn(),
@@ -46,10 +62,15 @@ beforeAll(() => {
     lineWidth: 0,
     font: "",
     textAlign: "",
-  })) as unknown as typeof originalGetContext;
+  };
+}
+
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = vi.fn(() => canvasContext) as unknown as typeof originalGetContext;
 });
 afterAll(() => {
   HTMLCanvasElement.prototype.getContext = originalGetContext;
+  HTMLCanvasElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
 });
 
 // ── Mutable store state ──
@@ -104,6 +125,18 @@ function makeStatus(overrides: Partial<GnssStat> = {}): GnssStat {
 describe("GnssModules — Rendering", () => {
   beforeEach(() => {
     storeState = { gnssStatus: null };
+    canvasContext = makeCanvasContext();
+    HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn(() => ({
+      x: 0,
+      y: 0,
+      width: 240,
+      height: 180,
+      top: 0,
+      right: 240,
+      bottom: 180,
+      left: 0,
+      toJSON: () => ({}),
+    })) as unknown as typeof originalGetBoundingClientRect;
   });
 
   it("shows fetching message when gnssStatus is null", () => {
@@ -182,5 +215,25 @@ describe("GnssModules — Rendering", () => {
     const { container } = render(<GnssModules />);
     expect(container.textContent).toContain("Visible");
     expect(container.textContent).toContain("Masked");
+  });
+
+  it("does not draw skyplot arcs when canvas is too small", () => {
+    HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn(() => ({
+      x: 0,
+      y: 0,
+      width: 8,
+      height: 8,
+      top: 0,
+      right: 8,
+      bottom: 8,
+      left: 0,
+      toJSON: () => ({}),
+    })) as unknown as typeof originalGetBoundingClientRect;
+    storeState.gnssStatus = makeStatus();
+
+    render(<GnssModules />);
+
+    expect(canvasContext.clearRect).toHaveBeenCalled();
+    expect(canvasContext.arc).not.toHaveBeenCalled();
   });
 });

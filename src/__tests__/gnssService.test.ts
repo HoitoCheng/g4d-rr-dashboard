@@ -63,9 +63,9 @@ describe("computeFixType", () => {
     expect(computeFixType(3, 1)).toBe("2D");
   });
 
-  it("returns 3D for 4+ visible with high GDOP", () => {
-    expect(computeFixType(4, 6)).toBe("3D");
-    expect(computeFixType(10, 10)).toBe("3D");
+  it("returns Full Fix for 4+ visible with high GDOP", () => {
+    expect(computeFixType(4, 6)).toBe("Full Fix");
+    expect(computeFixType(10, 10)).toBe("Full Fix");
   });
 
   it("returns Differential for GDOP 2-5", () => {

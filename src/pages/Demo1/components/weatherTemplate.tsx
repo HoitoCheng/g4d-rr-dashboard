@@ -45,7 +45,6 @@ export function useWeatherData(_template: number) {
       mountedRef.current = false;
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   return { weather, forecast, loading, error, hasMockData, refetch: load };

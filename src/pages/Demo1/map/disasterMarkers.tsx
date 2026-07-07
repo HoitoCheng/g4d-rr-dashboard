@@ -67,8 +67,9 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
   useEffect(() => {
     if (selectedId === data.id) {
       map.flyTo([data.lat, data.lng], 6, { duration: 1 });
-      setTimeout(() => markerRef.current?.openPopup(), 600);
-      useDisasterStore.setState({ selectedDisasterId: null });
+      if (window.innerWidth >= 900) {
+        setTimeout(() => markerRef.current?.openPopup(), 600);
+      }
     }
   }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
 

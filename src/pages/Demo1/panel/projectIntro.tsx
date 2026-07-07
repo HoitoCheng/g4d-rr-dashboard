@@ -10,7 +10,7 @@ const Card = styled.div`
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  height: 100%;
+  height: calc(100% - 72px);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 
   &::before {
@@ -52,12 +52,25 @@ const Card = styled.div`
 `;
 
 const CardInner = styled.div`
-  padding: 24px;
+  padding: 24px 24px 96px;
   overflow-y: auto;
   overflow-x: hidden;
   height: 100%;
   position: relative;
   z-index: 2;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(234, 88, 12, 0.45) rgba(255, 245, 232, 0.4);
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 245, 232, 0.4);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(234, 88, 12, 0.45);
+    border-radius: 999px;
+  }
 `;
 
 const Title = styled.div`
@@ -156,17 +169,36 @@ const InfoCard = styled.div`
   border: 1px solid rgba(255, 145, 0, 0.12);
 `;
 
-// Static i18n keys — moved outside component to avoid per-render recreation
+const ConfidenceBadge = styled.span<{ $kind: "real" | "derived" | "simulated" }>`
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  margin: 2px 4px 2px 0;
+  color: ${({ $kind }) =>
+    $kind === "real" ? "#166534" : $kind === "derived" ? "#92400e" : "#5b21b6"};
+  border: 1px solid ${({ $kind }) =>
+    $kind === "real" ? "rgba(22, 101, 52, 0.25)" :
+    $kind === "derived" ? "rgba(146, 64, 14, 0.25)" :
+    "rgba(91, 33, 182, 0.22)"};
+  background: ${({ $kind }) =>
+    $kind === "real" ? "rgba(22, 163, 74, 0.09)" :
+    $kind === "derived" ? "rgba(245, 158, 11, 0.12)" :
+    "rgba(139, 92, 246, 0.09)"};
+`;
+
 const TECH_STACK_KEYS = [
   "project.techReact", "project.techVite", "project.techTypeScript",
   "project.techLeaflet", "project.techReactLeaflet", "project.techECharts",
-  "project.techZustand", "project.techStyledComponents", "project.techThreeJS",
+  "project.techZustand", "project.techStyledComponents",
   "project.techCanvas2D",
 ];
 
 const OBJECTIVES_KEYS = ["project.obj1", "project.obj2", "project.obj3", "project.obj4"];
 const GNSS_KEYS = ["project.gnss1", "project.gnss2", "project.gnss3", "project.gnss4"];
-const FEATURES_KEYS = ["project.featSkyplot", "project.featEonet", "project.featDrone", "project.featEnvKpis", "project.featWeather", "project.feat3DBars"];
+const FEATURES_KEYS = ["project.featSkyplot", "project.featEonet", "project.featDrone", "project.featEnvKpis", "project.featWeather", "project.featRiskAnalysis"];
 const SOLUTIONS_KEYS = ["project.solGalileo", "project.solNasa", "project.solAutonomous", "project.solEnv"];
 const USERS_KEYS = ["project.userGov", "project.userDrone", "project.userUN", "project.userInsurance"];
 const PARTNERS_KEYS = ["project.partner1", "project.partner2", "project.partner3", "project.partner4"];
@@ -191,6 +223,23 @@ export default function ProjectIntro() {
         <CardInner>
           <Title>{t("project.title")}</Title>
           <Subtitle>{t("project.subtitle")}</Subtitle>
+
+          <SectionTitle>Mission Decision Loop</SectionTitle>
+          <FeatureList>
+            <FeatureItem><strong>1. Signal</strong> NASA EONET identifies active disaster events.</FeatureItem>
+            <FeatureItem><strong>2. Locate</strong> GNSS quality is checked at the incident coordinates.</FeatureItem>
+            <FeatureItem><strong>3. Plan</strong> The dashboard computes nearest hub, route, ETA, fuel, and waypoints.</FeatureItem>
+            <FeatureItem><strong>4. Execute</strong> Drone actions run: takeoff, search, supply drop, data upload.</FeatureItem>
+            <FeatureItem><strong>5. Assess</strong> Weather and environmental risk inform the response decision.</FeatureItem>
+          </FeatureList>
+
+          <SectionTitle>Data Confidence</SectionTitle>
+          <div style={{ marginBottom: 16 }}>
+            <ConfidenceBadge $kind="real">REAL: NASA EONET</ConfidenceBadge>
+            <ConfidenceBadge $kind="real">REAL: Open-Meteo</ConfidenceBadge>
+            <ConfidenceBadge $kind="derived">DERIVED: eco-region baselines</ConfidenceBadge>
+            <ConfidenceBadge $kind="simulated">SIMULATED: drone mission execution</ConfidenceBadge>
+          </div>
 
           <SectionTitle>{t("project.objectives")}</SectionTitle>
           <FeatureList>
@@ -286,16 +335,15 @@ export default function ProjectIntro() {
           <InfoGrid>
             {PARTNERS_KEYS.map((key, i) => {
               const titles = PARTNER_TITLE_KEYS.map(tk => t(tk));
-                return (
-                  <InfoCard key={i}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: "#ea580c", marginBottom: 6 }}>
-                      {titles[i]}
-                    </div>
-                    <div style={{ fontSize: 12, color: "#64748b" }} dangerouslySetInnerHTML={{ __html: t(key) }} />
-                  </InfoCard>
-                );
-              }
-            )}
+              return (
+                <InfoCard key={i}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#ea580c", marginBottom: 6 }}>
+                    {titles[i]}
+                  </div>
+                  <div style={{ fontSize: 12, color: "#64748b" }} dangerouslySetInnerHTML={{ __html: t(key) }} />
+                </InfoCard>
+              );
+            })}
           </InfoGrid>
 
           <div

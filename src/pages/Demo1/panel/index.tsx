@@ -50,7 +50,6 @@ export default function Content() {
     // Trigger entrance animations on mount
     topBox.restart();
     bottomBox.restart();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -67,7 +66,6 @@ export default function Content() {
     return () => {
       unMapPlaySub();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

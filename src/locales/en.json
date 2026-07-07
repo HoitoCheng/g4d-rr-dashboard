@@ -121,6 +121,36 @@
       "gnss": {
         "qualityOk": "GNSS OK · Ready for Takeoff",
         "qualityDegraded": "GNSS Degraded · Takeoff Prohibited"
+      },
+      "control": {
+        "title": "GNSS-guided response decision",
+        "summary": "Selected priority event -> nearest hub -> GNSS quality gate -> mission execution.",
+        "liveSignal": "Live Signal",
+        "gnssGate": "GNSS Gate",
+        "eta": "ETA",
+        "hub": "Hub",
+        "route": "Route",
+        "fuel": "Fuel",
+        "realEonet": "REAL: EONET",
+        "realWeather": "REAL: Open-Meteo",
+        "derivedEco": "DERIVED: eco-baseline",
+        "simDrone": "SIM: drone mission",
+        "waiting": "Waiting for disaster signals...",
+        "runFullMission": "Run Full Mission",
+        "missionRunning": "Mission Running...",
+        "missionComplete": "Mission Complete",
+        "autoQuick": "Auto Quick Sequence",
+        "autoRunning": "Auto Running...",
+        "abort": "Abort",
+        "reset": "Reset",
+        "missionStages": "Mission Stages",
+        "telemetry": "Telemetry",
+        "telemetryStandby": "Drone standby · telemetry appears after mission start",
+        "manualOverrides": "Manual Overrides",
+        "takeoff": "Takeoff",
+        "search": "Search",
+        "supplyDrop": "Supply Drop",
+        "upload": "Upload"
       }
     },
     "gnss": {
@@ -295,7 +325,7 @@
       "featDrone": "Drone Emergency Simulation — Auto takeoff, infrared rescue, supply drop, data sync",
       "featEnvKpis": "Environmental KPIs — NDVI, soil moisture, water stress analysis",
       "featWeather": "Weather Intelligence — 5 templates: Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
-      "feat3DBars": "Land Degradation & Risk Analysis — Critical/Severe/Moderate/Low land quality assessment + High/Medium/Low risk distribution",
+      "featRiskAnalysis": "Land Degradation & Risk Analysis — Critical/Severe/Moderate/Low land quality assessment + High/Medium/Low risk distribution",
       "techStack": "Tech Stack",
       "techReact": "React 19",
       "techVite": "Vite 8",
@@ -305,7 +335,6 @@
       "techECharts": "ECharts 6",
       "techZustand": "Zustand",
       "techStyledComponents": "styled-components",
-      "techThreeJS": "Three.js",
       "techCanvas2D": "Canvas 2D",
       "dataSources": "Data Sources",
       "dsNasaLabel": "NASA EONET",
@@ -401,11 +430,34 @@
       "chapter6_demo1": "Demo 1 — Real-time Dashboard",
       "chapter6_demo1_desc": "Live disaster monitoring, weather intelligence, drone telemetry, and GNSS skyplot.",
       "chapter6_demo2": "Demo 2 — Environmental Analysis",
-      "chapter6_demo2_desc": "NDVI visualization, land degradation, water stress, and 3D terrain analysis.",
+      "chapter6_demo2_desc": "NDVI visualization, land degradation, water stress, and environmental risk analysis.",
       "scroll_hint": "Scroll to begin",
       "built_for": "Built for GNSS 4 Disaster Risk Reduction Hackathon",
       "leveraging": "Leveraging European GNSS (Galileo/EGNOS) for a safer Africa",
       "author": "Author: Hoito Cheng · MIT License · Open Source"
+    },
+    "nav": {
+      "weather": "Weather layers",
+      "disaster": "Disaster events",
+      "intro": "Project introduction",
+      "drone": "Drone response",
+      "gnss": "GNSS satellites",
+      "report": "Report disaster",
+      "geo": "Africa geo context"
+    },
+    "errorBoundary": {
+      "title": "Something went wrong",
+      "retry": "Retry"
+    },
+    "missionSummary": {
+      "kicker": "Priority Mission",
+      "meta": "Live disaster signal -> GNSS quality gate -> drone response decision.",
+      "gnss": "GNSS",
+      "hub": "Hub",
+      "route": "Route",
+      "eta": "ETA",
+      "confidence": "REAL: EONET + Galileo quality gate · SIM: drone execution",
+      "openDrone": "Open Drone Console"
     }
   }
 }

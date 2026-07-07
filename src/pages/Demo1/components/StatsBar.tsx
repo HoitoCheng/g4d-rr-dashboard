@@ -106,6 +106,10 @@ const Container = styled.div`
   z-index: 10;
   pointer-events: none;
   animation: ${barFadeIn} 0.6s ease-out;
+
+  @media (max-width: 1100px) {
+    display: none;
+  }
 `;
 
 const Content = styled.span<{ $vertical?: boolean }>`

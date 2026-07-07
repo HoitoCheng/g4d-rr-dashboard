@@ -18,9 +18,9 @@ interface MissionStep {
 
 const Card = styled.div`
   position: relative;
-  background: rgba(255, 245, 232, 0.65);
+  background: rgba(255, 248, 238, 0.9);
   border: 1px solid rgba(255, 145, 0, 0.3);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(7px);
   border-radius: 4px;
   padding: 15px;
   display: flex;
@@ -179,6 +179,246 @@ const EmptyState = styled.div`
   color: #94a3b8; font-size: 14px; gap: 8px;
 `;
 
+const MissionBrief = styled.div`
+  padding: 12px 15px 10px;
+  border-bottom: 1px solid rgba(255, 145, 0, 0.15);
+`;
+
+const MissionTitle = styled.div`
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ea580c;
+  margin-bottom: 8px;
+`;
+
+const TargetName = styled.div`
+  font-size: 16px;
+  font-weight: 800;
+  color: #3d2f28;
+  line-height: 1.25;
+`;
+
+const TargetMeta = styled.div`
+  margin-top: 5px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.45;
+`;
+
+const ReadinessGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+`;
+
+const ReadinessCell = styled.div<{ $tone?: "ok" | "warn" | "real" | "sim" }>`
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid ${({ $tone }) =>
+    $tone === "ok" || $tone === "real" ? "rgba(22, 163, 74, 0.25)" :
+    $tone === "warn" ? "rgba(245, 158, 11, 0.3)" :
+    "rgba(234, 88, 12, 0.18)"};
+  background: ${({ $tone }) =>
+    $tone === "ok" || $tone === "real" ? "rgba(22, 163, 74, 0.08)" :
+    $tone === "warn" ? "rgba(245, 158, 11, 0.1)" :
+    "rgba(255, 245, 232, 0.68)"};
+`;
+
+const CellLabel = styled.div`
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 3px;
+`;
+
+const CellValue = styled.div`
+  font-size: 13px;
+  font-weight: 800;
+  color: #3d2f28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+const ConfidenceStrip = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+`;
+
+const ConfidenceBadge = styled.span<{ $kind: "real" | "derived" | "simulated" }>`
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: ${({ $kind }) =>
+    $kind === "real" ? "#166534" : $kind === "derived" ? "#92400e" : "#5b21b6"};
+  border: 1px solid ${({ $kind }) =>
+    $kind === "real" ? "rgba(22, 101, 52, 0.25)" :
+    $kind === "derived" ? "rgba(146, 64, 14, 0.25)" :
+    "rgba(91, 33, 182, 0.22)"};
+  background: ${({ $kind }) =>
+    $kind === "real" ? "rgba(22, 163, 74, 0.09)" :
+    $kind === "derived" ? "rgba(245, 158, 11, 0.12)" :
+    "rgba(139, 92, 246, 0.09)"};
+`;
+
+const ActionDeck = styled.div`
+  padding: 12px 15px;
+  border-bottom: 1px solid rgba(255, 145, 0, 0.15);
+`;
+
+const PrimaryMissionButton = styled.button<{ $disabled?: boolean }>`
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid ${({ $disabled }) => $disabled ? "rgba(90, 74, 66, 0.22)" : "rgba(22, 163, 74, 0.35)"};
+  border-radius: 8px;
+  background: ${({ $disabled }) => $disabled
+    ? "rgba(90, 74, 66, 0.22)"
+    : "linear-gradient(135deg, #16a34a, #22c55e)"};
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
+  box-shadow: ${({ $disabled }) => $disabled ? "none" : "0 10px 24px rgba(22, 163, 74, 0.18)"};
+  opacity: ${({ $disabled }) => $disabled ? 0.55 : 1};
+  pointer-events: auto;
+  transition: transform 0.18s ease, filter 0.18s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+`;
+
+const ControlRow = styled.div`
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+`;
+
+const StageRail = styled.div`
+  padding: 10px 15px 11px;
+  border-bottom: 1px solid rgba(255, 145, 0, 0.15);
+`;
+
+const StageTitle = styled.div`
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ea580c;
+  margin-bottom: 8px;
+`;
+
+const StageGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+`;
+
+const StageItem = styled.div<{ $state: "done" | "active" | "pending" }>`
+  min-height: 60px;
+  border-radius: 6px;
+  padding: 7px 4px;
+  text-align: center;
+  border: 1px solid ${({ $state }) =>
+    $state === "done" ? "rgba(22, 163, 74, 0.28)" :
+    $state === "active" ? "rgba(234, 88, 12, 0.38)" :
+    "rgba(234, 88, 12, 0.12)"};
+  background: ${({ $state }) =>
+    $state === "done" ? "rgba(22, 163, 74, 0.09)" :
+    $state === "active" ? "rgba(234, 88, 12, 0.12)" :
+    "rgba(255, 245, 232, 0.45)"};
+
+  @media (max-width: 1100px) {
+    min-height: 34px;
+    padding: 6px 3px;
+  }
+`;
+
+const StageIndex = styled.div<{ $state: "done" | "active" | "pending" }>`
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  background: ${({ $state }) =>
+    $state === "done" ? "#16a34a" :
+    $state === "active" ? "#ea580c" :
+    "#cbd5e1"};
+`;
+
+const StageLabel = styled.div`
+  font-size: 10px;
+  line-height: 1.18;
+  font-weight: 800;
+  color: #3d2f28;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 1100px) {
+    display: none;
+  }
+`;
+
+const TelemetryPanel = styled.div`
+  padding: 10px 15px;
+  border-bottom: 1px solid rgba(255, 145, 0, 0.15);
+`;
+
+const ManualActions = styled.div`
+  padding: 9px 15px;
+  border-bottom: 1px solid rgba(255, 145, 0, 0.15);
+`;
+
+const ManualLabel = styled.div`
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 6px;
+`;
+
+const ManualGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+`;
+
+const PanelShell = styled.div`
+  grid-area: 1 / 1 / 7 / 2;
+  position: relative;
+  overflow: visible;
+  width: 430px;
+  max-width: calc(100vw - 32px);
+
+  @media (max-width: 900px) {
+    grid-area: 1 / 1 / 7 / 5;
+    width: min(430px, calc(100vw - 24px));
+  }
+`;
+
+function formatEta(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+}
+
 export default function DroneConsole() {
   const { t } = useTranslation();
 
@@ -201,13 +441,21 @@ export default function DroneConsole() {
   const droneTelemetry = useDroneStore((s) => s.droneTelemetry);
   const droneAnimDone = useDroneStore((s) => s.droneAnimDone);
   const events = useDisasterStore((s) => s.events);
+  const selectedDisasterId = useDisasterStore((s) => s.selectedDisasterId);
   const gnssStatus = useDisasterStore((s) => s.gnssStatus);
   const setDroneAnimDone = (v: boolean) => useDroneStore.setState({ droneAnimDone: v });
 
   const targetEvent = useMemo(() => {
+    const selected = events.find((e) => e.id === selectedDisasterId);
+    if (selected) return selected;
     const high = events.filter((e) => e.riskLevel === "High");
     return high.length > 0 ? high[0] : events[0];
-  }, [events]);
+  }, [events, selectedDisasterId]);
+
+  const missionPlan = useMemo(() => {
+    if (!targetEvent) return null;
+    return planMission({ lat: targetEvent.lat, lng: targetEvent.lng });
+  }, [targetEvent]);
 
   const gnssPrefix = useMemo(() => {
     if (!gnssStatus) return t("gnss.noFix");
@@ -218,6 +466,8 @@ export default function DroneConsole() {
     if (!droneTelemetry) return null; // no telemetry yet → no gate
     return droneTelemetry.hdop >= 2;
   }, [droneTelemetry]);
+
+  const missionReady = Boolean(targetEvent && missionPlan && (!gnssStatus || gnssStatus.visibleCount >= 4));
 
   const [missionStatus, setMissionStatus] = useState<MissionStatus>("idle");
   const [missionStepIdx, setMissionStepIdx] = useState(-1);
@@ -337,45 +587,114 @@ export default function DroneConsole() {
   };
 
   return (
-    <div style={{ gridArea: "1 / 1 / 7 / 2", position: "relative", overflow: "visible" }}>
+    <PanelShell>
       <Card style={{ height: "100%", display: "flex", flexDirection: "column", gap: 0 }}>
-        {/* ── Telemetry Section ── */}
-        <div style={{ flex: 1, minHeight: 0, overflow: "hidden", padding: "10px 15px 8px", borderBottom: "1px solid rgba(255,145,0,0.15)", display: "flex", flexDirection: "column" }}>
-          <CardTitle style={{ marginBottom: 8, fontSize: 18, flexShrink: 0 }}>{t("drone.telemetry.title")}</CardTitle>
-          <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-start", overflowY: "auto" }}>
-            {droneTelemetry ? (
-              <>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5 }}>
-                  <TeleItem label={t("drone.telemetry.latitude")} value={`${droneTelemetry.lat.toFixed(4)}°`} />
-                  <TeleItem label={t("drone.telemetry.longitude")} value={`${droneTelemetry.lng.toFixed(4)}°`} />
-                  <TeleItem label={t("drone.telemetry.altitude")} value={`${droneTelemetry.alt.toFixed(0)} m`} />
-                  <TeleItem label={t("drone.telemetry.speed")} value={`${droneTelemetry.speed.toFixed(1)} m/s`} />
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6, padding: "8px 12px", background: "rgba(255,245,232,0.5)", borderRadius: 6, border: "1px solid rgba(234, 88, 12, 0.12)" }}>
-                  <div style={{ position: "relative", width: 36, height: 36, flexShrink: 0 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: "50%", border: "2px solid rgba(234, 88, 12, 0.25)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.4)" }}>
-                      <div style={{ position: "absolute", top: 2, fontSize: 8, color: "#ef4444", fontWeight: 700 }}>N</div>
-                      <div style={{ width: 2, height: 16, background: "#ea580c", borderRadius: 1, transform: `rotate(${droneTelemetry.heading}deg)`, transformOrigin: "center center", position: "absolute", bottom: 10 }} />
-                      <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#3d2f28", zIndex: 1 }} />
-                    </div>
-                  </div>
-                  <div style={{ flex: 1, fontSize: 14, color: "#3d2f28" }}>
-                    <strong style={{ fontSize: 18 }}>{droneTelemetry.heading.toFixed(0)}°</strong> {t("drone.telemetry.heading")}
-                  </div>
-                  <div style={{ fontSize: 13, color: "#64748b", fontWeight: 500 }}>
-                    {missionStatus === "running" ? <FloatEmoji>✈️</FloatEmoji> : <FloatEmoji>🛸</FloatEmoji>}{" "}{missionStatus === "running" ? t("drone.telemetry.inFlight") : missionStatus === "complete" ? t("drone.telemetry.complete") : t("drone.telemetry.standby")}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div style={{ textAlign: "center", fontSize: 12, color: "#64748b" }}>
-                <FloatEmoji>🛸</FloatEmoji> {t("drone.telemetry.droneStandby")} — {t("drone.telemetry.telemetryNote")}
-              </div>
-            )}
-          </div>
-        </div>
+        <MissionBrief>
+          <MissionTitle>{t("drone.control.title")}</MissionTitle>
+          {targetEvent && missionPlan ? (
+            <>
+              <TargetName>{targetEvent.type} · {targetEvent.location}</TargetName>
+              <TargetMeta>
+                {t("drone.control.summary")}
+              </TargetMeta>
+              <ReadinessGrid>
+                <ReadinessCell $tone="real">
+                  <CellLabel>{t("drone.control.liveSignal")}</CellLabel>
+                  <CellValue>{targetEvent.source}</CellValue>
+                </ReadinessCell>
+                <ReadinessCell $tone={missionReady ? "ok" : "warn"}>
+                  <CellLabel>{t("drone.control.gnssGate")}</CellLabel>
+                  <CellValue>{gnssStatus ? gnssStatus.fixType : t("gnss.acquiring")}</CellValue>
+                </ReadinessCell>
+                <ReadinessCell>
+                  <CellLabel>{t("drone.control.eta")}</CellLabel>
+                  <CellValue>{formatEta(missionPlan.estimatedFlightTimeMin)}</CellValue>
+                </ReadinessCell>
+                <ReadinessCell>
+                  <CellLabel>{t("drone.control.hub")}</CellLabel>
+                  <CellValue>{missionPlan.hub.name.replace(" Hub", "")}</CellValue>
+                </ReadinessCell>
+                <ReadinessCell>
+                  <CellLabel>{t("drone.control.route")}</CellLabel>
+                  <CellValue>{missionPlan.totalDistanceKm} km</CellValue>
+                </ReadinessCell>
+                <ReadinessCell $tone={missionPlan.fuelConsumptionPercent < 80 ? "ok" : "warn"}>
+                  <CellLabel>{t("drone.control.fuel")}</CellLabel>
+                  <CellValue>{missionPlan.fuelConsumptionPercent}%</CellValue>
+                </ReadinessCell>
+              </ReadinessGrid>
+              <ConfidenceStrip aria-label="Data confidence">
+                <ConfidenceBadge $kind="real">{t("drone.control.realEonet")}</ConfidenceBadge>
+                <ConfidenceBadge $kind="real">{t("drone.control.realWeather")}</ConfidenceBadge>
+                <ConfidenceBadge $kind="derived">{t("drone.control.derivedEco")}</ConfidenceBadge>
+                <ConfidenceBadge $kind="simulated">{t("drone.control.simDrone")}</ConfidenceBadge>
+              </ConfidenceStrip>
+            </>
+          ) : (
+            <TargetMeta>{t("drone.control.waiting")}</TargetMeta>
+          )}
+        </MissionBrief>
 
-        {/* ── GNSS Quality Gate ── */}
+        <ActionDeck>
+          <PrimaryMissionButton
+            onClick={runMission}
+            disabled={missionStatus === "running" || hdopGateDegraded === true}
+            $disabled={missionStatus === "running" || hdopGateDegraded === true}
+          >
+            {missionStatus === "running" ? t("drone.control.missionRunning") : missionStatus === "complete" ? t("drone.control.missionComplete") : t("drone.control.runFullMission")}
+          </PrimaryMissionButton>
+          <ControlRow>
+            <DroneBtn $color="#f59e0b" onClick={runAutoQuickMission} $disabled={autoQuickRunning || missionStatus === "running" || hdopGateDegraded === true} style={{ fontSize: 12, padding: "9px 6px" }}>
+              {autoQuickRunning ? t("drone.control.autoRunning") : t("drone.control.autoQuick")}
+            </DroneBtn>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+              <DroneBtn $color="#ef4444" onClick={abortMission} $disabled={missionStatus !== "running"} style={{ fontSize: 12, padding: "9px 6px" }}>{t("drone.control.abort")}</DroneBtn>
+              <DroneBtn $color="#94a3b8" onClick={resetMission} style={{ fontSize: 12, padding: "9px 6px" }}>{t("drone.control.reset")}</DroneBtn>
+            </div>
+          </ControlRow>
+          {gnssStatus && <div style={{ fontSize: 12, color: "#64748b", textAlign: "center", marginTop: 7 }}><FloatEmoji>📡</FloatEmoji> {gnssPrefix}</div>}
+        </ActionDeck>
+
+        <StageRail>
+          <StageTitle>{t("drone.control.missionStages")}</StageTitle>
+          <StageGrid>
+            {MISSION_STEPS.map((step, index) => {
+              const state = missionStatus === "complete" || index < missionStepIdx
+                ? "done"
+                : index === missionStepIdx && missionStatus === "running"
+                  ? "active"
+                  : "pending";
+              return (
+                <StageItem key={step.id} $state={state}>
+                  <StageIndex $state={state}>{state === "done" ? "✓" : index + 1}</StageIndex>
+                  <StageLabel>{step.label}</StageLabel>
+                </StageItem>
+              );
+            })}
+          </StageGrid>
+        </StageRail>
+
+        <TelemetryPanel>
+          <ManualLabel>{t("drone.control.telemetry")}</ManualLabel>
+          {droneTelemetry ? (
+            <>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5 }}>
+                <TeleItem label={t("drone.telemetry.latitude")} value={`${droneTelemetry.lat.toFixed(4)}°`} />
+                <TeleItem label={t("drone.telemetry.longitude")} value={`${droneTelemetry.lng.toFixed(4)}°`} />
+                <TeleItem label={t("drone.telemetry.altitude")} value={`${droneTelemetry.alt.toFixed(0)} m`} />
+                <TeleItem label={t("drone.telemetry.speed")} value={`${droneTelemetry.speed.toFixed(1)} m/s`} />
+              </div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 6, textAlign: "center" }}>
+                {t("drone.telemetry.heading")} <strong style={{ color: "#3d2f28" }}>{droneTelemetry.heading.toFixed(0)}°</strong> · {missionStatus === "running" ? t("drone.telemetry.inFlight") : missionStatus === "complete" ? t("drone.telemetry.complete") : t("drone.telemetry.standby")}
+              </div>
+            </>
+          ) : (
+            <div style={{ textAlign: "center", fontSize: 12, color: "#64748b", padding: "8px 6px", borderRadius: 6, background: "rgba(255,245,232,0.5)", border: "1px solid rgba(234, 88, 12, 0.12)" }}>
+              <FloatEmoji>🛸</FloatEmoji> {t("drone.control.telemetryStandby")}
+            </div>
+          )}
+        </TelemetryPanel>
+
         {droneTelemetry && hdopGateDegraded !== null && (
           <GnssGateBar $degraded={hdopGateDegraded}>
             <GnssDot $degraded={hdopGateDegraded} />
@@ -390,32 +709,15 @@ export default function DroneConsole() {
           </GnssGateBar>
         )}
 
-        {/* ── Quick Actions Section ── */}
-        <div style={{ flex: 1, minHeight: 0, padding: "10px 15px 8px", borderBottom: "1px solid rgba(255,145,0,0.15)", display: "flex", flexDirection: "column" }}>
-          <CardTitle style={{ marginBottom: 8, fontSize: 16, flexShrink: 0 }}>{t("drone.quickActions.title")}</CardTitle>
-          <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-start", overflowY: "auto" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-              <DroneBtn $color="#348eda" onClick={() => handleQuickAction("takeoff", t("drone.actions.autoTakeoff"))} $disabled={hdopGateDegraded === true} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.autoTakeoff")}</DroneBtn>
-              <DroneBtn $color="#27ae60" onClick={() => handleQuickAction("rescue", t("drone.actions.infraredRescue"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.infraredRescue")}</DroneBtn>
-              <DroneBtn $color="#e67e22" onClick={() => handleQuickAction("drop", t("drone.actions.emergencyDrop"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.supplyDrop")}</DroneBtn>
-              <DroneBtn $color="#9b59b6" onClick={() => handleQuickAction("upload", t("drone.actions.upload"))} style={{ flex: "1 1 calc(50% - 2.5px)", fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.uploadData")}</DroneBtn>
-            </div>
-            <div style={{ display: "flex", gap: 5, marginTop: 8 }}>
-              <DroneBtn $color="#f59e0b" onClick={runAutoQuickMission} $disabled={autoQuickRunning || missionStatus === "running" || hdopGateDegraded === true} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
-                {autoQuickRunning ? t("drone.quickActions.autoQuickRunning") : t("drone.quickActions.autoQuickMission")}
-              </DroneBtn>
-            </div>
-            <div style={{ display: "flex", gap: 5, marginTop: 6 }}>
-              <DroneBtn $color="#22c55e" onClick={runMission} $disabled={missionStatus === "running" || hdopGateDegraded === true} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>
-                {missionStatus === "running" ? t("drone.quickActions.running") : t("drone.quickActions.runMission")}
-              </DroneBtn>
-              <DroneBtn $color="#ef4444" onClick={abortMission} $disabled={missionStatus !== "running"} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.abort")}</DroneBtn>
-              <DroneBtn $color="#94a3b8" onClick={resetMission} style={{ flex: 1, fontSize: 13, padding: "10px 6px" }}>{t("drone.quickActions.reset")}</DroneBtn>
-            </div>
-            {missionStatus === "complete" && <div style={{ fontSize: 13, color: "#15803d", textAlign: "center", fontWeight: 600, marginTop: 6 }}>{t("drone.quickActions.missionComplete")}</div>}
-            {gnssStatus && <div style={{ fontSize: 12, color: "#64748b", textAlign: "center", marginTop: 6 }}><FloatEmoji>📡</FloatEmoji> {gnssPrefix}</div>}
-          </div>
-        </div>
+        <ManualActions>
+          <ManualLabel>{t("drone.control.manualOverrides")}</ManualLabel>
+          <ManualGrid>
+            <DroneBtn $color="#348eda" onClick={() => handleQuickAction("takeoff", t("drone.actions.autoTakeoff"))} $disabled={hdopGateDegraded === true} style={{ fontSize: 11, padding: "8px 5px" }}>{t("drone.control.takeoff")}</DroneBtn>
+            <DroneBtn $color="#27ae60" onClick={() => handleQuickAction("rescue", t("drone.actions.infraredRescue"))} style={{ fontSize: 11, padding: "8px 5px" }}>{t("drone.control.search")}</DroneBtn>
+            <DroneBtn $color="#e67e22" onClick={() => handleQuickAction("drop", t("drone.actions.emergencyDrop"))} style={{ fontSize: 11, padding: "8px 5px" }}>{t("drone.control.supplyDrop")}</DroneBtn>
+            <DroneBtn $color="#9b59b6" onClick={() => handleQuickAction("upload", t("drone.actions.upload"))} style={{ fontSize: 11, padding: "8px 5px" }}>{t("drone.control.upload")}</DroneBtn>
+          </ManualGrid>
+        </ManualActions>
 
         {/* ── Mission Log Section ── */}
         <div style={{ flex: 1, minHeight: 0, padding: "8px 15px 10px", display: "flex", flexDirection: "column" }}>
@@ -450,6 +752,6 @@ export default function DroneConsole() {
           </LogList>
         </div>
       </Card>
-    </div>
+    </PanelShell>
   );
 }

@@ -1,12 +1,11 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
 import { visualizer } from "rollup-plugin-visualizer";
 
 // Strip modulepreload for heavy vendor chunks (>500 kB uncompressed) so
 // they don't block first-screen bandwidth. They load on-demand anyway.
 function stripHeavyPreloads(): Plugin {
-  const HEAVY = [/vendor-drei/, /vendor-echarts/, /vendor-postprocessing/];
+  const HEAVY = [/vendor-echarts/];
   return {
     name: "strip-heavy-preloads",
     transformIndexHtml(html) {
@@ -19,7 +18,7 @@ function stripHeavyPreloads(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   base: "/g4d-rr-dashboard/",
   plugins: [
     react(),
@@ -33,20 +32,15 @@ export default defineConfig(({ mode }) => ({
   ],
   resolve: {
     alias: {
-      "@": resolve("src"),
-      // In production, replace leva with a lightweight stub that returns schema defaults.
-      // Eliminates ~200 kB from the production bundle.
-      ...(mode === "production" ? { leva: resolve("src/stubs/leva-stub.ts") } : {}),
+      "@": "/src",
     },
   },
   build: {
     rolldownOptions: {
       output: {
         // Split vendor chunks for better caching and parallel loading.
-        // NOTE: Rolldown may merge chunks that have only one consumer;
-        // three.js modules end up in vendor-drei for this reason.
         manualChunks(id: string) {
-          // Shared: react (catch before @react-three to avoid false match)
+          // Shared: react
           if (
             id.includes("node_modules/react/") ||
             id.includes("node_modules/react-dom/") ||
@@ -56,24 +50,12 @@ export default defineConfig(({ mode }) => ({
           ) {
             return "vendor-react";
           }
-          // three.js & three-stdlib
-          if (id.includes("node_modules/three/") || id.includes("node_modules/three-stdlib/")) {
-            return "vendor-three";
-          }
-          // @react-three/drei
-          if (id.includes("node_modules/@react-three/drei/")) {
-            return "vendor-drei";
-          }
-          // @react-three/fiber
-          if (id.includes("node_modules/@react-three/fiber/")) {
-            return "vendor-fiber";
-          }
-          // @react-three/postprocessing
-          if (id.includes("node_modules/@react-three/postprocessing/")) {
-            return "vendor-postprocessing";
+          // zrender is ECharts' renderer engine; split it out to keep chunks below warning limits.
+          if (id.includes("node_modules/zrender/")) {
+            return "vendor-zrender";
           }
           // echarts
-          if (id.includes("node_modules/echarts/") || id.includes("node_modules/zrender/")) {
+          if (id.includes("node_modules/echarts/")) {
             return "vendor-echarts";
           }
           // gsap
@@ -89,5 +71,8 @@ export default defineConfig(({ mode }) => ({
     },
     // Drop console/debugger in production
     minify: true,
+    // ECharts is lazy-loaded behind chart/weather views; 600 kB keeps real regressions visible
+    // without flagging the known visualization vendor chunk on every build.
+    chunkSizeWarningLimit: 600,
   },
 }));

@@ -119,6 +119,36 @@
       "gnss": {
         "qualityOk": "GNSS جاهز · جاهز للإقلاع",
         "qualityDegraded": "GNSS متدهور · الإقلاع ممنوع"
+      },
+      "control": {
+        "title": "قرار الاستجابة الموجه بنظام GNSS",
+        "summary": "حدث ذو اولوية -> اقرب مركز -> بوابة جودة GNSS -> تنفيذ المهمة.",
+        "liveSignal": "اشارة مباشرة",
+        "gnssGate": "بوابة GNSS",
+        "eta": "ETA",
+        "hub": "المركز",
+        "route": "المسار",
+        "fuel": "الوقود",
+        "realEonet": "حقيقي: EONET",
+        "realWeather": "حقيقي: Open-Meteo",
+        "derivedEco": "مشتق: خط بيئي",
+        "simDrone": "محاكاة: مهمة الدرون",
+        "waiting": "بانتظار اشارات الكوارث...",
+        "runFullMission": "تشغيل المهمة كاملة",
+        "missionRunning": "المهمة قيد التشغيل...",
+        "missionComplete": "اكتملت المهمة",
+        "autoQuick": "تسلسل تلقائي سريع",
+        "autoRunning": "التشغيل التلقائي...",
+        "abort": "ايقاف",
+        "reset": "اعادة ضبط",
+        "missionStages": "مراحل المهمة",
+        "telemetry": "القياسات",
+        "telemetryStandby": "الدرون في الانتظار · تظهر القياسات بعد بدء المهمة",
+        "manualOverrides": "تحكم يدوي",
+        "takeoff": "اقلاع",
+        "search": "بحث",
+        "supplyDrop": "اسقاط امدادات",
+        "upload": "رفع"
       }
     },
     "gnss": {
@@ -292,7 +322,7 @@
       "featDrone": "محاكاة طائرة طوارئ — إقلاع تلقائي، إنقاذ بالأشعة تحت الحمراء، إسقاط إمدادات، مزامنة",
       "featEnvKpis": "مؤشرات بيئية — NDVI، رطوبة التربة، تحليل الإجهاد المائي",
       "featWeather": "ذكاء الطقس — 5 نماذج: Live Weather، Rainfall Radar، Satellite Cloud، Extended Forecast، Special Weather",
-      "feat3DBars": "تحليل تدهور الأراضي والمخاطر — تقييم حرج/شديد/متوسط/منخفض + توزيع عالي/متوسط/منخفض",
+      "featRiskAnalysis": "تحليل تدهور الأراضي والمخاطر — تقييم حرج/شديد/متوسط/منخفض + توزيع عالي/متوسط/منخفض",
       "techStack": "المجموعة التقنية",
       "techReact": "React 19",
       "techVite": "Vite 8",
@@ -302,7 +332,6 @@
       "techECharts": "ECharts 6",
       "techZustand": "Zustand",
       "techStyledComponents": "styled-components",
-      "techThreeJS": "Three.js",
       "techCanvas2D": "Canvas 2D",
       "dataSources": "مصادر البيانات",
       "dsNasaLabel": "NASA EONET",
@@ -398,11 +427,34 @@
       "chapter6_demo1": "العرض 1 — لوحة التحكم في الوقت الفعلي",
       "chapter6_demo1_desc": "مراقبة مباشرة للكوارث، ذكاء جوي، قياسات الطائرات بدون طيار وSkyplot GNSS.",
       "chapter6_demo2": "العرض 2 — التحليل البيئي",
-      "chapter6_demo2_desc": "تصور NDVI، تدهور الأراضي، الإجهاد المائي وتحليل التضاريس ثلاثي الأبعاد.",
+      "chapter6_demo2_desc": "تصور NDVI، تدهور الأراضي، الإجهاد المائي وتحليل المخاطر البيئية.",
       "scroll_hint": "مرر للبدء",
       "built_for": "مُصمم لـ GNSS 4 هاكاثون الحد من مخاطر الكوارث",
       "leveraging": "الاستفادة من GNSS الأوروبي (Galileo/EGNOS) من أجل أفريقيا أكثر أمانًا",
       "author": "المؤلف: Hoito Cheng · رخصة MIT · مفتوح المصدر"
+    },
+    "nav": {
+      "weather": "طبقات الطقس",
+      "disaster": "احداث الكوارث",
+      "intro": "مقدمة المشروع",
+      "drone": "استجابة الدرون",
+      "gnss": "اقمار GNSS",
+      "report": "ابلاغ عن كارثة",
+      "geo": "سياق افريقيا الجغرافي"
+    },
+    "errorBoundary": {
+      "title": "حدث خطأ ما",
+      "retry": "إعادة المحاولة"
+    },
+    "missionSummary": {
+      "kicker": "مهمة ذات اولوية",
+      "meta": "اشارة كارثة مباشرة -> بوابة جودة GNSS -> قرار استجابة الدرون.",
+      "gnss": "GNSS",
+      "hub": "المركز",
+      "route": "المسار",
+      "eta": "ETA",
+      "confidence": "حقيقي: EONET + بوابة Galileo · محاكاة: تنفيذ الدرون",
+      "openDrone": "فتح لوحة الدرون"
     }
   }
 }

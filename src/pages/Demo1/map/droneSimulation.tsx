@@ -42,6 +42,8 @@ const PERSON_ICON = svgIcon(PERSON_SVG, 32);
 const DROP_ICON = svgIcon(DROP_SVG, 32);
 const SYNC_ICON = svgIcon(SYNC_SVG, 40);
 
+type ManagedLayers = L.Layer[] & { _cleanup?: () => void };
+
 /** Generate smooth curved path points between two coordinates */
 function buildFlightPath(fromLat: number, fromLng: number, toLat: number, toLng: number, steps: number) {
   const points: [number, number][] = [];
@@ -72,6 +74,8 @@ export default function DroneSimulation() {
 
     layersRef.current.forEach((l) => l.remove());
     layersRef.current = [];
+    const allLayers: ManagedLayers = [];
+    const type = droneAction;
 
     // Read events and gnssStatus directly from store — non-reactively,
     // so this effect only re-runs when drone/droneAction actually changes
@@ -174,7 +178,7 @@ export default function DroneSimulation() {
       }
 
       animId = requestAnimationFrame(frame);
-      (allLayers as any)._cleanup = () => cancelAnimationFrame(animId);
+      allLayers._cleanup = () => cancelAnimationFrame(animId);
       map.flyTo([midLat, midLng], 7, { duration: 1.5 });
     }
 
@@ -197,7 +201,7 @@ export default function DroneSimulation() {
         // Remove old scan ring
         if (allLayers.length > 4) {
           const old = allLayers[4];
-          if (old && (old as any)._isScan) {
+          if (old && "_isScan" in old) {
             old.remove();
             allLayers.splice(4, 1);
           }
@@ -212,13 +216,13 @@ export default function DroneSimulation() {
           opacity: Math.max(0, 0.5 - (scanStep % 20) * 0.025),
           interactive: false,
         });
-        (scanRing as any)._isScan = true;
+        Object.assign(scanRing, { _isScan: true });
         scanRing.addTo(map);
         allLayers.push(scanRing);
         scanStep++;
       }, 100);
 
-      (allLayers as any)._cleanup = () => clearInterval(scan);
+      allLayers._cleanup = () => clearInterval(scan);
       map.flyTo([target.lat, target.lng], 9, { duration: 1.5 });
     }
 
@@ -281,7 +285,7 @@ export default function DroneSimulation() {
         dropStep++;
       }, 100);
 
-      (allLayers as any)._cleanup = () => clearInterval(drop);
+      allLayers._cleanup = () => clearInterval(drop);
       map.flyTo([target.lat, target.lng], 10, { duration: 1.5 });
     }
 
@@ -316,13 +320,13 @@ export default function DroneSimulation() {
         upStep++;
       }, 80);
 
-      (allLayers as any)._cleanup = () => clearInterval(upload);
+      allLayers._cleanup = () => clearInterval(upload);
     }
 
     layersRef.current = allLayers;
 
     return () => {
-      (allLayers as any)._cleanup?.();
+      allLayers._cleanup?.();
       allLayers.forEach((l) => l.remove());
     };
   }, [drone, droneAction, map]);

@@ -20,11 +20,6 @@ body {
   inset: 0;
 }
 
-@font-face {
-  font-family: "pmzd";
-  src: url("/sc-datav/font/pmzd.woff2") format("woff2");
-}
-
 @keyframes disaster-ripple-expand {
   0% {
     transform: scale(0.5);

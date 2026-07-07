@@ -27,7 +27,7 @@ export interface GnssStatus {
   hdop: number;
   visibleCount: number;
   totalCount: number;
-  fixType: "No Fix" | "2D" | "3D" | "Differential" | "RTK";
+  fixType: "No Fix" | "2D" | "Full Fix" | "Differential" | "RTK";
   fixQuality: number;
   timestamp: string;
 }
@@ -143,7 +143,7 @@ export function computeDOP(satellites: GnssSatellite[]) {
 export function computeFixType(visibleCount: number, gdop: number): GnssStatus["fixType"] {
   if (visibleCount < 3) return "No Fix";
   if (visibleCount < 4) return "2D";
-  if (gdop > 5) return "3D";
+  if (gdop > 5) return "Full Fix";
   if (gdop > 2) return "Differential";
   return "RTK";
 }
@@ -259,7 +259,7 @@ export async function computeGnssStatus(
         ? 5
         : fixType === "Differential"
           ? 4
-          : fixType === "3D"
+          : fixType === "Full Fix"
             ? 3
             : fixType === "2D"
               ? 2

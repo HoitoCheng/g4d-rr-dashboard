@@ -235,6 +235,7 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
     const r = Math.min(w, h) / 2 - 10;
 
     ctx.clearRect(0, 0, w, h);
+    if (!Number.isFinite(r) || r <= 0) return;
 
     // Pure white background
     ctx.fillStyle = "#fdf6ef";

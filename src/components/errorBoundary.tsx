@@ -1,4 +1,5 @@
 import React from "react";
+import i18n from "@/i18n/config";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -40,7 +41,7 @@ export default class ErrorBoundary extends React.Component<
           }}
         >
           <div style={{ fontSize: 24, fontWeight: 700, color: "#ea580c", marginBottom: 8 }}>
-            Something went wrong
+            {i18n.t("errorBoundary.title", "Something went wrong")}
           </div>
           <pre
             style={{
@@ -66,7 +67,7 @@ export default class ErrorBoundary extends React.Component<
               fontSize: 14,
             }}
           >
-            Retry
+            {i18n.t("errorBoundary.retry", "Retry")}
           </button>
         </div>
       );

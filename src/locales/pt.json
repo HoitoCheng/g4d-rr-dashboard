@@ -119,6 +119,36 @@
       "gnss": {
         "qualityOk": "GNSS OK · Pronto para Decolagem",
         "qualityDegraded": "GNSS Degradado · Decolagem Proibida"
+      },
+      "control": {
+        "title": "Decisao de resposta guiada por GNSS",
+        "summary": "Evento prioritario -> hub mais proximo -> controle de qualidade GNSS -> execucao da missao.",
+        "liveSignal": "Sinal ao vivo",
+        "gnssGate": "Gate GNSS",
+        "eta": "ETA",
+        "hub": "Hub",
+        "route": "Rota",
+        "fuel": "Combustivel",
+        "realEonet": "REAL: EONET",
+        "realWeather": "REAL: Open-Meteo",
+        "derivedEco": "DERIVADO: eco-baseline",
+        "simDrone": "SIM: missao drone",
+        "waiting": "Aguardando sinais de desastre...",
+        "runFullMission": "Executar missao completa",
+        "missionRunning": "Missao em curso...",
+        "missionComplete": "Missao concluida",
+        "autoQuick": "Sequencia auto rapida",
+        "autoRunning": "Auto em curso...",
+        "abort": "Abortar",
+        "reset": "Reset",
+        "missionStages": "Etapas da missao",
+        "telemetry": "Telemetria",
+        "telemetryStandby": "Drone em espera · telemetria aparece apos inicio",
+        "manualOverrides": "Controles manuais",
+        "takeoff": "Decolar",
+        "search": "Buscar",
+        "supplyDrop": "Entrega emergencia",
+        "upload": "Upload"
       }
     },
     "gnss": {
@@ -292,7 +322,7 @@
       "featDrone": "Simulação de Drone de Emergência — Decolagem automática, resgate IR, lançamento, sincronização",
       "featEnvKpis": "KPIs Ambientais — NDVI, umidade do solo, análise de estresse hídrico",
       "featWeather": "Inteligência Climática — 5 modelos: Live Weather, Rainfall Radar, Satellite Cloud, Extended Forecast, Special Weather",
-      "feat3DBars": "Análise de Degradação do Solo e Risco — Avaliação Crítico/Severo/Moderado/Baixo + Distribuição Alto/Médio/Baixo",
+      "featRiskAnalysis": "Análise de Degradação do Solo e Risco — Avaliação Crítico/Severo/Moderado/Baixo + Distribuição Alto/Médio/Baixo",
       "techStack": "Stack Tecnológico",
       "techReact": "React 19",
       "techVite": "Vite 8",
@@ -302,7 +332,6 @@
       "techECharts": "ECharts 6",
       "techZustand": "Zustand",
       "techStyledComponents": "styled-components",
-      "techThreeJS": "Three.js",
       "techCanvas2D": "Canvas 2D",
       "dataSources": "Fontes de Dados",
       "dsNasaLabel": "NASA EONET",
@@ -398,11 +427,34 @@
       "chapter6_demo1": "Demo 1 — Painel em Tempo Real",
       "chapter6_demo1_desc": "Monitoramento ao vivo de desastres, inteligência meteorológica, telemetria de drones e skyplot GNSS.",
       "chapter6_demo2": "Demo 2 — Análise Ambiental",
-      "chapter6_demo2_desc": "Visualização NDVI, degradação do solo, estresse hídrico e análise 3D do terreno.",
+      "chapter6_demo2_desc": "Visualização NDVI, degradação do solo, estresse hídrico e análise de risco ambiental.",
       "scroll_hint": "Role para começar",
       "built_for": "Criado para o Hackathon GNSS 4 Redução de Riscos de Desastres",
       "leveraging": "Aproveitando o GNSS europeu (Galileo/EGNOS) para uma África mais segura",
       "author": "Autor: Hoito Cheng · Licença MIT · Código Aberto"
+    },
+    "nav": {
+      "weather": "Camadas de clima",
+      "disaster": "Eventos de desastre",
+      "intro": "Introducao do projeto",
+      "drone": "Resposta drone",
+      "gnss": "Satelites GNSS",
+      "report": "Reportar desastre",
+      "geo": "Contexto geo Africa"
+    },
+    "errorBoundary": {
+      "title": "Algo deu errado",
+      "retry": "Tentar novamente"
+    },
+    "missionSummary": {
+      "kicker": "Missao prioritaria",
+      "meta": "Sinal de desastre ao vivo -> gate de qualidade GNSS -> decisao de resposta drone.",
+      "gnss": "GNSS",
+      "hub": "Hub",
+      "route": "Rota",
+      "eta": "ETA",
+      "confidence": "REAL: EONET + gate Galileo · SIM: execucao drone",
+      "openDrone": "Abrir console drone"
     }
   }
 }

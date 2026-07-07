@@ -1,4 +1,4 @@
-# G4D-RR Dashboard — GNSS for Disaster Risk Reduction
+# G4D-RR Dashboard — GNSS-Guided Disaster Response
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet)](https://leafletjs.com)
@@ -6,387 +6,300 @@
 [![Galileo](https://img.shields.io/badge/GNSS-Galileo-0B5E42)](https://www.gsc-europa.eu/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-> **Hackathon**: GNSS 4 Disaster Risk Reduction — organised by SATNAV AFRICA JPO  
-> **Dual-track submission**: Challenge I (Drones for Emergency) + Challenge II (Environmental Monitoring)  
-> **Prize**: SpaceSTAR 2026 Conference, Tunis (November 2026)
+**One-line pitch:** G4D-RR turns live disaster signals into GNSS-qualified drone response decisions for Africa.
 
----
+This is not only a disaster map. It is a response decision loop:
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Dual-Track Architecture](#dual-track-architecture)
-- [The Challenges We Address](#the-challenges-we-address)
-- [Key Features](#key-features)
-- [How It Works](#how-it-works)
-- [Technology Stack](#technology-stack)
-- [Getting Started](#getting-started)
-- [Data Sources](#data-sources)
-- [GNSS / Galileo Integration](#gnss--galileo-integration)
-- [Demo Walkthrough](#demo-walkthrough)
-- [Judging Criteria Alignment](#judging-criteria-alignment)
-- [Market Potential & Impact](#market-potential--impact)
-- [Sustainability](#sustainability)
-- [Future Roadmap](#future-roadmap)
-- [License](#license)
-
----
-
-## Overview
-
-G4D-RR Dashboard is an interactive geospatial platform that visualises real-time natural disaster events across Africa using **GNSS/Galileo satellite positioning data** and **environmental monitoring metrics**. It provides emergency responders, environmental agencies, and policy-makers with a live situational awareness tool to monitor floods, wildfires, and droughts — enabling faster decision-making for disaster risk reduction.
-
-The platform addresses **both hackathon challenges** simultaneously through two linked dashboards:
-
-- **Demo 1 — Drone Emergency Response (Challenge I):** Interactive map with real EONET disaster events, dynamic drone flight-path simulation, and live GNSS/Galileo satellite skyplot.
-- **Demo 2 — Environmental Monitoring (Challenge II):** KPI dashboard with NDVI, soil moisture, water stress, and environmental health index derived from real geographic baselines.
-
----
-
-## Dual-Track Architecture
-
-```
-┌──────────────┐     ┌──────────────────────────────────┐     ┌──────────────┐
-│   /demo1     │     │        Shared Data Layer         │     │   /demo2     │
-│  Drone Resp. │◄────┤   ┌──────────────────────────┐   ├────►│ Environ.    │
-│              │     │   │  • NASA EONET API         │   │     │ Monitor     │
-│  ┌─────────┐ │     │   │  • GNSS/Galileo Service   │   │     │              │
-│  │Map      │ │     │   │  • Open-Meteo Weather     │   │     │ ┌──────────┐ │
-│  │+ Drones │ │     │   │  • Eco-region Baselines   │   │     │ │Charts    │ │
-│  ├─────────┤ │     │   │  • Zustand Store          │   │     │ │+ KPIs    │ │
-│  │GNSS     │ │     │   └──────────────────────────┘   │     │ └──────────┘ │
-│  │Skyplot  │ │     └──────────────────────────────────┘     │              │
-│  ├─────────┤ │                                              │ ┌──────────┐ │
-│  │Drone    │ │                                              │ │Disaster  │ │
-│  │Console  │ │                                              │ │Events    │ │
-│  └─────────┘ │                                              │ │List      │ │
-└──────────────┘                                              └──────────────┘
+```text
+Live disaster signal -> GNSS quality gate -> nearest hub -> route / ETA / fuel -> drone mission execution
 ```
 
-Both dashboards share the same data sources, Zustand stores, and service layer.
+Built for the **GNSS 4 Disaster Risk Reduction Hackathon** organised by **SATNAV Africa JPO**, with a focus on **Challenge I: Drones for Emergency Applications** and supporting environmental monitoring.
 
 ---
 
-## The Challenges We Address
+## Why It Matters
 
-### Challenge I: Drones for Emergency Applications
+Disaster response teams do not only need to know where an event is. They need to decide whether they can safely dispatch an aircraft, which hub should respond, how long the mission will take, and whether the navigation signal is good enough for the operation.
 
-Drones are transforming emergency response across Africa. Our dashboard pinpoints active disaster zones with **real GNSS coordinates**, enabling:
+G4D-RR connects these decisions in one browser dashboard:
 
-- **Drone route planning** from 4 African hubs (Nairobi, Accra, Johannesburg, Addis Ababa) to actual disaster locations
-- **Galileo satellite visibility** calculated live for any position on the continent
-- **Search & Rescue coordination** with infrared detection simulation and Galileo SAR relay
-- **Emergency supply drops** with sub-3m accuracy using multi-constellation GNSS
+1. NASA EONET or fallback data provides active disaster signals.
+2. GNSS/Galileo quality is computed for the incident location.
+3. The nearest African drone hub is selected.
+4. Route distance, ETA, fuel estimate, and waypoints are generated.
+5. A simulated drone mission demonstrates takeoff, search, supply drop, and data upload.
+6. Weather and environmental indicators provide additional response context.
 
-*"The demand for nimble and fuel efficient cargo delivery options will continue to drive adaptation and innovation."* — Hackathon brief
+---
 
-### Challenge II: Environmental Monitoring
+## Current Dashboard
 
-Africa loses **46% of its land area** to degradation, affecting 485 million people at an annual cost of **US$9.3 billion**. Our platform:
+The project currently ships one focused command dashboard:
 
-- Tracks **drought progression** using eco-region baseline NDVI and soil moisture
-- Monitors **land degradation** across 8 African eco-regions (Sahara, Sahel, Congo Basin, etc.)
-- Provides **composite Environmental Health Index** combining NDVI, soil moisture, water stress, and risk level
-- Displays **real-time disaster statistics** from NASA EONET
+- `/demo1` — Africa Disaster Monitor and Drone Response Console
 
-*"Africa's surface air temperature has been increasing, causing intense heat waves and climate change."* — Hackathon brief
+Main views:
+
+| View | Purpose |
+|---|---|
+| Default dashboard | Live disaster overview, environmental charts, priority mission summary |
+| Project intro | Scrollable explanation of objectives, data sources, mission loop, and users |
+| GNSS view | Galileo/GNSS skyplot, DOP metrics, visible satellite list |
+| Drone view | Mission control console with GNSS gate, route plan, telemetry, manual overrides, mission log |
+| Weather view | Open-Meteo weather intelligence and forecast panels |
+| Report form | Citizen disaster reporting form |
+
+The dashboard uses a **2D Leaflet map**. Any GNSS "Full Fix" or "RTK" wording refers to positioning quality, not 3D rendering.
+
+---
+
+## Data Confidence
+
+The dashboard is explicit about which layers are real, derived, or simulated.
+
+| Layer | Status | Notes |
+|---|---|---|
+| NASA EONET disaster events | Real, with fallback | Live public API; curated African mock data is used when unavailable |
+| Open-Meteo weather | Real, with fallback | Temperature, humidity, pressure, wind, visibility, rainfall, soil moisture |
+| GNSS/Galileo status | Real/simulated hybrid | Celestrak TLE when available; deterministic constellation fallback |
+| Environmental KPIs | Derived | Eco-region baselines for NDVI, soil moisture, water stress, land degradation |
+| Drone mission execution | Simulated | Demonstrates operational workflow; not connected to a real UAV |
+| Citizen reports | Local simulated input | Browser-side demonstration of ground reporting workflow |
+
+This boundary is intentional: the project demonstrates how real disaster and GNSS signals can drive response decisions while keeping the drone execution layer safe and reproducible for a hackathon demo.
 
 ---
 
 ## Key Features
 
-| Feature | Description |
-|---|---|
-| **Live NASA EONET Data** | Real-time disaster events pulled directly from NASA's Earth Observatory Natural Event Tracker |
-| **GNSS/Galileo Skyplot** | Live satellite visibility visualisation with elevation/azimuth polar plot, GDOP/PDOP/HDOP metrics |
-| **Dynamic Drone Simulation** | UAV flight paths from actual African hubs to real disaster events with GNSS telemetry |
-| **Drone Console** | Take-off, rescue, supply drop, and data upload commands with live GNSS status logging |
-| **Environmental KPIs** | NDVI, soil moisture, water stress, land degradation — derived from geographic baselines |
-| **3 Risk Levels** | High (red), Medium (yellow), Low (green) — with concentric warning radius circles |
-| **Search & Filter** | Filter by disaster type (Flood / Wildfire / Drought) or search by location name |
-| **Fly-to Navigation** | Click any event in the sidebar to smoothly animate the map to that location |
-| **Interactive Popups** | Event details including GNSS coordinates, date, source, status & environmental metrics |
-| **Cross-Dashboard Navigation** | Switch between Drone Response and Environmental Monitoring views |
-| **Map Legend** | Clear visual guide to risk levels and disaster types |
+- **Priority Mission Summary** on the default dashboard: selected disaster, GNSS gate, nearest hub, route, ETA, and direct link to the drone console.
+- **GNSS-Guided Drone Console**: full mission sequence, manual overrides, mission log, and GNSS quality gate.
+- **Galileo/GNSS Skyplot**: satellite visibility, elevation/azimuth polar plot, GDOP/PDOP/HDOP, fix quality.
+- **Dynamic Path Planning**: nearest hub selection across Nairobi, Accra, Johannesburg, and Addis Ababa.
+- **Disaster Intelligence**: EONET events mapped to floods, wildfires, droughts, risk levels, and environmental stress.
+- **Weather Intelligence**: Open-Meteo live and forecast data for African operating conditions.
+- **Multi-language UI**: English, French, Arabic, Kiswahili, and Portuguese.
+- **Offline-Resilient Demo**: fallback data keeps the project presentable without network access.
+
+---
+
+## Demo Script
+
+Use this sequence for a short evaluation demo:
+
+1. Open the dashboard.
+2. Point to the default **Priority Mission** card.
+   - Explain: "The system selects a high-priority disaster, checks GNSS quality, chooses the nearest hub, and estimates route and ETA."
+3. Click **Open Drone Console**.
+4. Point to:
+   - GNSS Gate
+   - Hub
+   - Route
+   - ETA
+   - Fuel
+5. Click **Run Full Mission**.
+6. Explain the staged mission:
+   - Incident intake
+   - Operational gates
+   - Mission plan
+   - Launch and execute
+   - Detect and locate
+   - Deliver payload
+   - Sync and report
+7. Switch to the GNSS view to show satellite visibility and DOP metrics.
+8. Switch to Project Intro if the evaluator wants the full data-source explanation.
+
+Suggested opening line:
+
+> "This dashboard turns live disaster signals into GNSS-qualified drone response decisions."
 
 ---
 
 ## How It Works
 
-```
-┌──────────────────┐    ┌───────────────────┐    ┌──────────────────┐
-│   Data Sources    │───▶│   React App       │───▶│   Visualisation  │
-│                   │    │                   │    │                  │
-│ • NASA EONET API  │    │ • Data fetching   │    │ • Leaflet Map    │
-│ • Open-Meteo API  │    │ • GNSS computation │    │ • ECharts panels │
-│ • Celestrak TLE   │    │ • Filtering/Search│    │ • GNSS Skyplot   │
-│ • Eco-region DB   │    │ • Drone simulation│    │ • Drone animation │
-│ • Mock (fallback) │    │ • Theme engine    │    │ • KPI cards      │
-└──────────────────┘    └───────────────────┘    └──────────────────┘
+```text
+NASA EONET / mock events
+        |
+        v
+Disaster normalization + environmental baseline enrichment
+        |
+        v
+Priority target selection
+        |
+        v
+GNSS quality computation at incident coordinates
+        |
+        v
+Nearest drone hub + route / ETA / fuel plan
+        |
+        v
+Drone response console + simulated mission execution
 ```
 
-1. **Data Ingestion** — Live events fetched from NASA EONET API, GNSS status computed from simulated Galileo constellation (or Celestrak TLE fallback)
-2. **Categorisation** — Raw events mapped to disaster taxonomy (Flood, Wildfire, Drought) with risk levels inferred from active/closed status
-3. **Environmental Analysis** — Soil moisture from Open-Meteo API, NDVI and water stress from eco-region baselines
-4. **Visualisation** — Events rendered as interactive markers with risk-radius circles on CartoDB basemap; GNSS panel shows satellite polar plot
-5. **Drone Simulation** — Dynamic path planning from nearest hub to selected disaster event with telemetry streaming
-6. **Interaction** — Users can search, filter, navigate, and toggle between drone and environment dashboards
+Important implementation files:
+
+| Area | Files |
+|---|---|
+| Main dashboard | `src/pages/Demo1` |
+| Disaster store and priority target | `src/pages/Demo1/stores/disaster.ts` |
+| Drone state and mission UI | `src/pages/Demo1/stores/drone.ts`, `src/pages/Demo1/panel/droneConsole.tsx` |
+| Path planning | `src/services/pathPlanningService.ts` |
+| GNSS service | `src/services/gnssService.ts` |
+| EONET data service | `src/services/eonetService.ts` |
+| Weather service | `src/services/weatherService.ts` |
+| Local fallback data | `src/disasterData.ts` |
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: React 19, Vite 8, React-Leaflet, React Router v7
-- **Map Engine**: Leaflet 1.9 with CartoDB tiles (dark/light)
-- **Charts**: ECharts 6 (bar, pie, line, radar, polar)
-- **State Management**: Zustand 5 with subscribeWithSelector
-- **Styling**: styled-components 6 (CSS-in-JS)
-- **GNSS/Galileo**: Custom satellite visibility engine (30 satellites, 3 orbital planes, 56° inclination, 23222 km MEO)
-- **Real-time Data**: NASA EONET API v3 + Open-Meteo API
-- **Mock Data**: 20 curated events across 13 African countries
+- React 19
+- Vite 8
+- TypeScript
+- React Router
+- Leaflet / React-Leaflet
+- ECharts
+- Zustand
+- styled-components
+- satellite.js
+- i18next / react-i18next
+- Vitest + Testing Library
 
 ---
 
 ## Getting Started
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
+```
 
-# Build for production
+Open:
+
+```text
+http://localhost:5173/g4d-rr-dashboard/
+```
+
+Useful commands:
+
+```bash
+npm run lint
+npm run test:run
 npm run build
-
-# Preview production build
 npm run preview
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+The production build uses the base path `/g4d-rr-dashboard/`.
 
 ---
 
-## Data Sources
+## Verification Status
 
-### Primary: NASA EONET API
-- **Free, no registration required**
-- Covers: floods, wildfires, droughts, severe storms, volcanoes, landslides
-- Real-time event stream updated by NASA's Earth Science Division
-- API: `https://eonet.gsfc.nasa.gov/api/v3/events`
+Current validation target:
 
-### GNSS / Galileo: Celestrak TLE (with fallback)
-- Celestrak Galileo TLE feed: `https://celestrak.org/NORAD/elements/gp.php?GROUP=galileo&FORMAT=tle`
-- Built-in simulation: 30 Galileo satellites across 3 orbital planes at 23222 km altitude
-- Satellite visibility calculated using great-circle distance and elevation masking (>10° = visible)
-- DOP computation: GDOP, PDOP, HDOP based on visible satellite count and geometry
-- Fix quality: RTK → Differential → 3D → 2D → No Fix
+```bash
+npm run lint
+npm run test:run
+npm run build
+```
 
-### Environmental: Open-Meteo API
-- Soil moisture (0-10cm and 10-40cm): `https://api.open-meteo.com/v1/forecast`
-- Temperature, humidity, precipitation, wind for 20 African cities
-- **Free, no API key required**
+Expected result:
 
-### Eco-Region Baselines
-When APIs are unavailable, environmental metrics are derived from 8 geographic baselines:
-| Region | NDVI | Soil Moisture | Water Stress |
-|--------|------|--------------|--------------|
-| Sahara Desert | 0.08 | 10% | 92% |
-| Sahel | 0.20 | 18% | 78% |
-| Horn of Africa | 0.15 | 14% | 85% |
-| West Africa | 0.42 | 55% | 45% |
-| Congo Basin | 0.62 | 70% | 30% |
-| East Africa | 0.35 | 40% | 55% |
-| Southern Africa | 0.28 | 30% | 65% |
-| Southern Tip | 0.22 | 25% | 72% |
+- ESLint passes
+- Vitest passes
+- Production build passes
+- No Vite chunk-size warning
 
-### Sample Data (Mock)
-- 20 curated events across 13 African countries
-- Used as fallback when live API is unavailable
-- Located in `src/disasterData.ts`
+The test suite includes coverage for the GNSS skyplot small-canvas regression so hidden or narrow layouts do not crash the app with negative canvas radii.
 
 ---
 
 ## GNSS / Galileo Integration
 
-The platform demonstrates how GNSS signals directly enable disaster response:
+The GNSS layer models how positioning quality affects drone response readiness.
 
-### Galileo Constellation Simulation
-- **30 satellites** in 3 orbital planes (120° separation)
-- **56° inclination**, 23222 km Medium Earth Orbit
-- Realistic orbital progression (0.0042°/s)
-- TLE parsing from Celestrak when available
+### Satellite Visibility
 
-### Skyplot Visualisation
-- Polar plot with concentric elevation rings (10°, 30°, 50°, 70°, 90°)
-- Satellite dots colour-coded: green (visible, >10° elevation) vs grey (below horizon)
-- Cardinal direction labels (N/E/S/W)
-- Auto-refresh every 15 seconds
+- Multi-constellation model including Galileo, GPS, and BeiDou.
+- Galileo fallback uses 30 satellites across 3 orbital planes.
+- Satellite visibility is evaluated from incident coordinates.
+- Skyplot uses elevation rings and azimuth positioning.
 
 ### DOP Metrics
-- **GDOP** (Geometric DOP): Overall positioning quality
-- **PDOP** (Position DOP): 3D position quality  
-- **HDOP** (Horizontal DOP): Horizontal precision
-- Colour-coded: green (<2 excellent), yellow (2-5 moderate), red (>5 poor)
+
+| Metric | Meaning |
+|---|---|
+| GDOP | Overall geometric positioning quality |
+| PDOP | 3D position dilution of precision |
+| HDOP | Horizontal dilution of precision |
 
 ### Fix Quality
-| Fix Type | Requirement | Use Case |
-|----------|-------------|----------|
-| RTK | ≥4 vis, GDOP <2 | Precision agriculture, surveying |
-| Differential | ≥4 vis, GDOP 2-5 | Drone navigation |
-| 3D | ≥4 vis, GDOP 5+ | Basic positioning |
-| 2D | 3 vis | Approximate location |
-| No Fix | <3 vis | Insufficient satellites |
 
-### Drone GNSS Application
-The drone simulation shows how GNSS enables autonomous UAV operations:
-- **Take-off & Route**: Multi-constellation GNSS positions the drone from hub to disaster
-- **SAR Relay**: Galileo Search & Rescue (SAR) payload coordinates confirmed
-- **Supply Drop**: Sub-3m accuracy using RTK corrections
-- **Data Upload**: Geotagged disaster data transmitted to ground station
+| Fix Type | Requirement | Operational Meaning |
+|---|---|---|
+| RTK | Strong geometry and enough visible satellites | Precision operation ready |
+| Differential | Good usable GNSS fix | Drone navigation acceptable |
+| Full Fix | Basic full-position fix | Use with caution |
+| 2D | Limited visible satellites | Degraded positioning |
+| No Fix | Insufficient satellites | Mission should not launch |
 
 ---
 
-## Demo Walkthrough
+## Drone Mission Logic
 
-### Start (Index Page)
-1. Open `http://localhost:5173` — the index page shows a carousel with demo previews
-2. Click "Demo 1" card or navigate to `/demo1`
+The mission planning service:
 
-### Demo 1: Challenge I — Drone Emergency Response
-1. **Map loads** with live NASA EONET disaster markers (fires, floods, droughts)
-2. **GNSS status bar** at the top shows Galileo satellite count, fix type, and GDOP
-3. **Drone Console** (bottom-left) has 4 action buttons:
-   - "自主起飞 & 航线巡检" — dispatches a drone from the nearest hub to the highest-risk disaster
-   - "红外搜救作业" — simulates infrared person detection at the disaster site
-   - "应急物资定点空投" — drops a supply package within 3m accuracy radius
-   - "数据上传G4D仪表盘" — syncs disaster data to the dashboard
-4. Each action triggers an **animated map response** with:
-   - SVG drone marker moving along a dynamic path
-   - Risk/drop zone circles
-   - GNSS telemetry (lat/lng/alt/speed/HDOP) updating in real-time
-   - Popup windows with Galileo satellite info
-5. **Mission Log** panel records every action with GNSS status prefix
-6. Click "🌍 切换环境监测" to switch to Demo 2
+- Finds the nearest response hub.
+- Calculates route distance.
+- Estimates flight time and fuel usage.
+- Generates waypoints.
+- Feeds the drone console and simulated map animation.
 
-### Demo 2: Challenge II — Environmental Monitoring
-1. **6-chart dashboard** displays Africa-wide environmental statistics:
-   - Disaster type distribution (pie + bar)
-   - NDVI & soil moisture trends (auto-scrolling line chart)
-   - Risk & type breakdown (bar chart with auto-tooltip)
-   - Environmental KPI cards (env index, NDVI%, soil moisture, water stress)
-   - Regional impact radar (top 5 countries)
-   - Live event scrollable list
-2. All charts powered by **live EONET data** with eco-region environmental baselines
-3. Click "🚁 Drone Response" to switch back to Demo 1
+Drone execution is intentionally simulated. The value of this demo is the decision chain: GNSS quality and disaster context drive the operational choice.
 
 ---
 
-## Judging Criteria Alignment
+## Sustainability and Transferability
 
-### Originality
-The dashboard combines **real GNSS/Galileo satellite simulation** with **live NASA EONET disaster data** in a single platform addressing both hackathon challenges. The Galileo skyplot visualisation, eco-region baseline system, and dynamic drone path planning are unique contributions not found in standard disaster monitoring tools.
+G4D-RR is designed as a browser-first open data prototype:
 
-### Significance
-With over **485 million Africans affected by land degradation**, frequent climate disasters, and limited GNSS infrastructure awareness, this tool demonstrates how European GNSS (Galileo/EGNOS) can directly support disaster risk reduction across the continent.
+- No backend required for the demo.
+- Public data APIs reduce operating cost.
+- Fallback data makes it robust in low-connectivity demo settings.
+- The architecture can later connect to real UAV telemetry, real incident management systems, or national disaster management platforms.
 
-### Applicability & Transferability
-The platform is built on open standards (React + Leaflet) and open data (NASA EONET, Open-Meteo, Celestrak). It can be:
-- Deployed by **National Disaster Management Organisations** (NDMOs) across Africa
-- Adapted for **real UAV operations** by connecting to actual drone telemetry feeds
-- Extended to **agricultural monitoring** with real soil moisture sensor integration
-- Used as a **Galileo awareness tool** for capacity building in African GNSS downstream services
+Potential users:
 
-### Market Potential & Business Model
-
-#### Target Users
-
-| User Segment | Use Case | Willingness to Pay |
-|--------------|----------|-------------------|
-| **National Disaster Management Agencies** | Real-time disaster monitoring, emergency response coordination | ✅ High (government procurement) |
-| **UN Agencies** (OCHA, WFP, IOM) | Field operation planning, resource allocation | ✅ Medium (project funding) |
-| **Agricultural Insurance Companies** | Risk assessment, premium pricing, claims validation | ✅ High (B2B SaaS) |
-| **Drone Logistics Startups** | Route planning, GNSS-enabled autonomous flight | ✅ Medium (per-flight API fees) |
-| **Telecom Operators** | SMS disaster alerts bundled with service | ✅ Low (white-label integration) |
-| **Universities & Research Institutes** | Climate research, GNSS education, student projects | ⚠️ Low (open-source preferred) |
-| **NGOs** (Red Cross, local CBOs) | Field assessment, community early warning | ⚠️ Low (grant-funded) |
-
-#### Business Model
-
-**Phase 1: Open-Source Foundation (Current — 2026)**
-- 100% free and open-source (MIT License)
-- Community-driven development on GitHub
-- No usage restrictions for humanitarian/educational purposes
-- Goal: Build user base + showcase Galileo/GNSS value in Africa
-
-**Phase 2: Freemium SaaS (2027)**
-
-| Tier | Features | Price |
-|------|----------|-------|
-| **Community** | Basic disaster map, 7-day history, 500 API calls/month | Free |
-| **Professional** | 30-day history, custom alerts, 10K API calls/month, PDF reports | $99/month |
-| **Enterprise** | Unlimited history, white-label, dedicated support, MAVLink integration | $999/month |
-
-**Revenue Streams:**
-1. SaaS Subscriptions — Insurance companies, government agencies
-2. API Usage Fees — Drone operators ($0.01 per route calculation)
-3. Custom Integrations — Connect to client's existing GIS/CAD systems
-4. Training & Consulting — GNSS capacity-building workshops
-
-**Phase 3: African Government Contracts (2028+)**
-- Partner with African Union / Regional Economic Communities
-- Multi-country deployment packages (10 countries × $50K annual license = $500K ARR)
-- Local server installations (air-gapped for national security)
-
-#### Go-to-Market Strategy
-
-1. **Win SATNAV Africa Hackathon** → Credibility + media coverage
-2. **Open-source release** → GitHub stars + tech community adoption
-3. **Pilot with 1 African NDMO** → Case study + testimonial
-4. **Present at SPACE STAR 2026** → Industry connections
-5. **Apply for ESA/EU GNSS grants** → R&D funding for Phase 2
-6. **Launch SaaS beta** → Convert pilot users to paying customers
-
-### Impact Metrics
-
-**Short-term (2026-2027):**
-- 5,000+ GitHub stars
-- 20+ African organizations using the platform
-- 50+ disaster events monitored per month
-- 10+ academic papers citing the tool
-
-**Long-term (2028-2030):**
-- 15% reduction in disaster response time (measured via pilot programs)
-- 500K+ Africans reached via SMS alerts (via telecom partnerships)
-- 20+ drone operators using GNSS route planning API
-- $1M+ in SaaS revenue supporting full-time dev team
+- National disaster management agencies
+- Drone logistics operators
+- Humanitarian organisations
+- Agricultural insurance teams
+- Universities and GNSS training programmes
 
 ---
 
-## Sustainability
+## Roadmap
 
-- **Open source**: The full codebase is available for community contribution
-- **Minimal operational costs**: Runs entirely in the browser; no server infrastructure required
-- **Free data sources**: NASA EONET, Open-Meteo, and OpenStreetMap tiles are freely accessible
-- **Offline fallback**: Built-in eco-region baselines and simulated GNSS ensure the demo works without internet
-- **Modular architecture**: Easy to add new data sources, visualisation layers, or export capabilities
+Completed:
 
----
+- Live or fallback disaster event pipeline
+- Priority mission summary
+- GNSS/Galileo skyplot and DOP metrics
+- Drone route planning and simulated mission execution
+- Weather and environmental context
+- Multi-language UI
+- Responsive mobile-safe drone view
+- Regression test for small-canvas skyplot rendering
 
-## Future Roadmap
+Next:
 
-- [x] Galileo GNSS satellite visibility simulation (skyplot + DOP)
-- [x] Dynamic drone path planning from African hubs
-- [x] Eco-region environmental baselines (8 African regions)
-- [x] Open-Meteo soil moisture integration
-- [x] Cross-dashboard navigation (Challenge I ↔ II)
-- [ ] **Real Celestrak TLE propagation** using satellite.js library
-- [ ] **ArcGIS Living Atlas** integration for additional environmental layers
-- [ ] **Historical time-slider** to compare disaster patterns over months/years
-- [ ] **Export reports** as PDF with disaster statistics and maps
-- [ ] **Real drone telemetry feed** connection via MAVLink
-- [ ] **Mobile-responsive layout** for field deployment
-- [ ] **Multi-language support** (English, French, Arabic, Portuguese — African Union languages)
+- Real MAVLink or drone telemetry integration
+- Exportable mission report
+- Historical disaster time slider
+- Better mobile field layout
+- More official African geospatial data layers
+- Role-specific dashboards for government, drone operator, and humanitarian users
 
 ---
 
@@ -394,8 +307,4 @@ The platform is built on open standards (React + Leaflet) and open data (NASA EO
 
 MIT © G4D-RR Dashboard Contributors
 
----
-
-*Built for the GNSS 4 Disaster Risk Reduction Hackathon — leveraging European GNSS (Galileo/EGNOS) and Earth Observation for a safer Africa.*
-
-*June 2026 — Live for SATNAV AFRICA JPO evaluation*
+Built for the GNSS 4 Disaster Risk Reduction Hackathon, using European GNSS concepts, Earth observation, open weather data, and browser-based response simulation.

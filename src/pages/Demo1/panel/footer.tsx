@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
 import { useDashboardViewStore } from "../stores/dashboardView";
 import { useDroneStore } from "../stores/drone";
 import { useMapLayersStore } from "../stores/mapLayers";
@@ -127,6 +128,7 @@ const Bg = () => (
 );
 
 export default function Footer(props: ComponentProps<typeof Wrapper>) {
+  const { t } = useTranslation();
   const mode = useDashboardViewStore((s) => s.mode);
   const weatherTemplate = useDashboardViewStore((s) => s.weatherTemplate);
   const disasterPanel = useDashboardViewStore((s) => s.disasterPanel);
@@ -202,7 +204,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
       <Bg />
       <Buttons>
         {/* Button 1: Weather - cloud icon */}
-        <Button $active={!mode} onClick={handleWeatherClick}>
+        <Button $active={!mode} onClick={handleWeatherClick} aria-label={t("nav.weather")} title={t("nav.weather")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -213,7 +215,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
         </Button>
 
         {/* Button 2: Disaster list - warning icon */}
-        <Button $active={disasterPanel} onClick={handleDisasterClick}>
+        <Button $active={disasterPanel} onClick={handleDisasterClick} aria-label={t("nav.disaster")} title={t("nav.disaster")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -225,7 +227,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
         </Button>
 
         {/* Button 3: Project intro - document icon */}
-        <Button $active={projectIntro} onClick={handleProjectIntro}>
+        <Button $active={projectIntro} onClick={handleProjectIntro} aria-label={t("nav.intro")} title={t("nav.intro")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -236,7 +238,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
         </Button>
 
         {/* Button 4: Drone - drone icon */}
-        <Button $active={drone} onClick={handleDroneClick}>
+        <Button $active={drone} onClick={handleDroneClick} aria-label={t("nav.drone")} title={t("nav.drone")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -248,7 +250,7 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
         </Button>
 
         {/* Button 5: GNSS Satellites */}
-        <Button $active={bar} onClick={handleGnssClick}>
+        <Button $active={bar} onClick={handleGnssClick} aria-label={t("nav.gnss")} title={t("nav.gnss")}>
           <svg
             fill="currentColor"
             viewBox="0 0 1024 1024"
@@ -259,14 +261,14 @@ export default function Footer(props: ComponentProps<typeof Wrapper>) {
         </Button>
 
         {/* Button 6: Citizen Report */}
-        <Button $active={reportFormOpen} onClick={handleReportForm}>
+        <Button $active={reportFormOpen} onClick={handleReportForm} aria-label={t("nav.report")} title={t("nav.report")}>
           <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
             <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm192 472c0 4.4-3.6 8-8 8H544v152c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V544H328c-4.4 0-8-3.6-8-8v-48c0-4.4 3.6-8 8-8h152V328c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v152h152c4.4 0 8 3.6 8 8v48z"/>
           </svg>
         </Button>
 
         {/* Button 7: Africa Geo Portal */}
-        <Button $active={showAfricaGeo} onClick={handleAfricaGeo}>
+        <Button $active={showAfricaGeo} onClick={handleAfricaGeo} aria-label={t("nav.geo")} title={t("nav.geo")}>
           <svg fill="currentColor" viewBox="0 0 1024 1024" width="24" height="24">
             <path d="M928 160H96c-17.7 0-32 14.3-32 32v640c0 17.7 14.3 32 32 32h832c17.7 0 32-14.3 32-32V192c0-17.7-14.3-32-32-32zm-40 632H136V232h752v560z"/>
             <path d="M512 192c-88.4 0-160 71.6-160 160s71.6 160 160 160 160-71.6 160-160-71.6-160-160-160zm-64 208c-8.8 0-16-7.2-16-16s7.2-16 16-16h128c8.8 0 16 7.2 16 16s-7.2 16-16 16H448z"/>
