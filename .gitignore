@@ -28,3 +28,6 @@ dist-ssr
 demo-audio/
 demo.js
 demo-timed.js
+
+# PPTX inspection tool artifacts
+*.inspect.ndjson
