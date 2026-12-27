@@ -306,7 +306,7 @@ Next:
 ## Contributors
 
 - **Project lead and developer:** [Hoito Cheng](https://github.com/HoitoCheng)
-- **AI development assistants:** OpenAI Codex, Anthropic Claude, and DeepSeek
+- **AI development assistants:** [OpenAI Codex](https://github.com/codex), [Anthropic Claude](https://github.com/claude), and [DeepSeek](https://github.com/deepseek-ai)
 
 ---
 
