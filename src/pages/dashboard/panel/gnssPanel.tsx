@@ -10,9 +10,9 @@ const Container = styled.div`
   padding: 12px;
   height: 100%;
   color: #3d2f28;
-  overflow: hidden;
-  background: rgba(255, 245, 232, 0.65);
-  backdrop-filter: blur(8px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: white;
   border-radius: 4px;
 `;
 
@@ -101,11 +101,11 @@ const Layout = styled.div`
   display: flex;
   flex-direction: column;
   gap: 6px;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 290px;
 `;
 
 const SatList = styled.div`
+  flex: 1 0 130px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -254,8 +254,8 @@ export default function GnssPanel() {
   return (
     <Container>
       <SectionTitle>
-        {t("gnss.galileoGnss")} &middot; {gnssLocation.lat.toFixed(1)}&deg;N,{" "}
-        {gnssLocation.lng.toFixed(1)}&deg;E
+        {t("gnss.galileoGnss")} &middot; {Math.abs(gnssLocation.lat).toFixed(1)}&deg;{gnssLocation.lat < 0 ? "S" : "N"},{" "}
+        {Math.abs(gnssLocation.lng).toFixed(1)}&deg;{gnssLocation.lng < 0 ? "W" : "E"}
       </SectionTitle>
 
       <Layout>

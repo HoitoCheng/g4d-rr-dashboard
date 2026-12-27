@@ -10,6 +10,16 @@
       "update": "temps réel"
     },
     "charts": {
+      "justUpdated": "À l’instant",
+      "updatedAgo": "Mis à jour {{when}}",
+      "refreshFailed": "Échec de mise à jour",
+      "overview": "Aperçu",
+      "analysis": "Analyse",
+      "hide": "Réduire",
+      "cached": "Dernier relevé",
+      "High": "Élevé",
+      "Medium": "Moyen",
+      "Low": "Faible",
       "disastersByType": "Catastrophes par type",
       "typeAnalysis": "ANALYSE PAR TYPE",
       "monthlyTrend": "Tendance mensuelle",
@@ -459,6 +469,8 @@
       "retry": "Reessayer"
     },
     "missionSummary": {
+        "demoData": "Données de démonstration",
+        "simulation": "Simulation",
       "kicker": "Mission prioritaire",
       "meta": "Signal de catastrophe en direct -> qualite GNSS -> decision de lancement local.",
       "gnss": "GNSS",

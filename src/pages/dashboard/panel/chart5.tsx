@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { PieChart } from "echarts/charts";
 import Chart from "@/components/chart";
 import { TooltipComponent } from "echarts/components";
@@ -9,6 +10,7 @@ const DEGRADATION_COLORS: Record<string, string> = {
 };
 
 export default function Chart5() {
+  const { t } = useTranslation();
   const events = useDisasterStore((s) => s.events);
   const counts = getLandDegradationCounts(events as any);
 
@@ -36,7 +38,7 @@ export default function Chart5() {
           animationDuration: 1000,
           animationEasing: "cubicOut",
           data: Object.entries(counts).map(([name, value]) => ({
-            name, value,
+            name: t('metrics.' + name, name), value,
             itemStyle: { color: DEGRADATION_COLORS[name] || "#999" },
           })),
         }],

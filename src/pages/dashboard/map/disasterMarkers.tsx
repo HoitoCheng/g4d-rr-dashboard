@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { useEffect } from "react";
 import { Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useDisasterStore } from "../stores/disaster";
@@ -8,9 +9,9 @@ const riskColors: Record<
   string,
   { dot: string; circle: string | null; radius: number }
 > = {
-  High: { dot: "#EF4444", circle: "#EF4444", radius: 50000 },
-  Medium: { dot: "#EAB308", circle: "#EAB308", radius: 20000 },
-  Low: { dot: "#22C55E", circle: null, radius: 0 },
+  High: { dot: "#ce4139", circle: "#ce4139", radius: 50000 },
+  Medium: { dot: "#e58a1c", circle: "#e58a1c", radius: 20000 },
+  Low: { dot: "#188466", circle: null, radius: 0 },
 };
 
 const DRONE_HUBS = [
@@ -53,14 +54,14 @@ function flightTime(distance: number) {
 }
 
 function envColor(val: number) {
-  return val >= 50 ? "#22C55E" : val >= 25 ? "#EAB308" : "#EF4444";
+  return val >= 50 ? "#188466" : val >= 25 ? "#e58a1c" : "#ce4139";
 }
 
 function DisasterMarker({ data }: { data: DisasterEvent }) {
+  const { t } = useTranslation();
   const c = riskColors[data.riskLevel] || riskColors.Low;
   const hasEnv = data.envIndex !== undefined;
   const { hub, distance } = findNearestHub(data.lat, data.lng);
-  const markerRef = useRef<L.Marker>(null);
   const map = useMap();
   const selectedId = useDisasterStore((s) => s.selectedDisasterId);
   const autoNavigate = useDisasterStore((s) => s.autoNavigate);
@@ -68,9 +69,6 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
   useEffect(() => {
     if (selectedId === data.id && autoNavigate) {
       map.flyTo([data.lat, data.lng], 6, { duration: 1 });
-      if (window.innerWidth >= 900) {
-        setTimeout(() => markerRef.current?.openPopup(), 600);
-      }
       // 一次性导航：触发后自动关闭 autoNavigate
       useDisasterStore.getState().setAutoNavigate(false);
     }
@@ -92,14 +90,16 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
         />
       )}
       <Marker
-        ref={markerRef}
+        eventHandlers={{ click: () => {
+          useDisasterStore.setState({ selectedDisasterId: data.id, autoNavigate: false });
+          void useDisasterStore.getState().fetchGnssStatus(data.lat, data.lng);
+        } }}
         position={[data.lat, data.lng]}
         icon={L.divIcon({
           className: "",
           html: `
             <div style="position:relative;width:28px;height:28px">
-              <div class="disaster-pulse-ripple" style="position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;border:2px solid ${c.dot};animation:disaster-ripple-expand 3s ease-out infinite;opacity:0;z-index:1;"></div>
-              <div style="position:absolute;top:8px;left:8px;width:12px;height:12px;border-radius:50%;background:${c.dot};box-shadow:0 0 8px ${c.dot}88;z-index:2;"></div>
+              <div style="position:absolute;top:8px;left:8px;width:12px;height:12px;border-radius:50%;background:${c.dot};box-shadow:0 0 0 2px white,0 0 0 ${selectedId === data.id ? 7 : 3}px ${c.dot}55;z-index:2;"></div>
             </div>`,
           iconSize: [28, 28],
           iconAnchor: [14, 14],
@@ -124,7 +124,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                 flexWrap: "wrap",
               }}
             >
-              {data.type}
+              {t("report.types."+data.type, data.type)}
               <span
                 style={{
                   display: "inline-block",
@@ -136,7 +136,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   background: c.dot,
                 }}
               >
-                {data.riskLevel}
+                {t("charts."+data.riskLevel, data.riskLevel)}
               </span>
             </div>
             <div style={{ fontSize: 12, color: "#64748B", marginBottom: 6 }}>
@@ -156,10 +156,10 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
               {data.eventDate && (
                 <div>
                   📅 {data.eventDate}
-                  {data.daysAgo !== undefined && ` (${data.daysAgo}d ago)`}
+                  {data.daysAgo !== undefined && " (" + t("disasterList.daysAgo", { days: data.daysAgo }) + ")"}
                 </div>
               )}
-              {data.source && <div>📡 {data.source}</div>}
+              {data.source && <div>📡 {data.source === "Mock" ? t("missionSummary.demoData") : data.source}</div>}
             </div>
 
             {/* Drone response info */}
@@ -178,14 +178,14 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   marginBottom: 3,
                 }}
               >
-                Response Deployment
+                {t("metrics.deployment", "Response Deployment")}
               </div>
               <div style={{ fontSize: 10 }}>
                 <span style={{ color: "#94A3B8" }}>{hub.name}</span>
                 <span style={{ color: "#94A3B8" }}> · {distance}km</span>
                 <span style={{ color: "#94A3B8" }}> · </span>
                 <span style={{ fontWeight: 600, color: "#0F172A" }}>
-                  deploy {flightTime(distance)}
+                  {t("missionSummary.eta")} {flightTime(distance)}
                 </span>
               </div>
             </div>
@@ -207,7 +207,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                     marginBottom: 4,
                   }}
                 >
-                  Environmental Metrics
+                  {t("metrics.environment", "Environmental Metrics")}
                 </div>
                 <div
                   style={{
@@ -217,7 +217,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                     fontSize: 10,
                   }}
                 >
-                  <span style={{ color: "#94A3B8" }}>Health Index</span>
+                  <span style={{ color: "#94A3B8" }}>{t("metrics.health", "Health Index")}</span>
                   <span
                     style={{ fontWeight: 600, color: envColor(data.envIndex!) }}
                   >
@@ -232,7 +232,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   >
                     {(data.ndvi || 0).toFixed(2)}
                   </span>
-                  <span style={{ color: "#94A3B8" }}>Soil Moisture</span>
+                  <span style={{ color: "#94A3B8" }}>{t("metrics.soil", "Soil Moisture")}</span>
                   <span
                     style={{
                       fontWeight: 600,
@@ -241,7 +241,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   >
                     {data.soilMoisture}%
                   </span>
-                  <span style={{ color: "#94A3B8" }}>Water Stress</span>
+                  <span style={{ color: "#94A3B8" }}>{t("metrics.stress", "Water Stress")}</span>
                   <span
                     style={{
                       fontWeight: 600,
@@ -250,19 +250,19 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
                   >
                     {data.waterStress}%
                   </span>
-                  <span style={{ color: "#94A3B8" }}>Land Degr.</span>
+                  <span style={{ color: "#94A3B8" }}>{t("charts.landDegradation")}</span>
                   <span
                     style={{
                       fontWeight: 600,
                       color:
                         data.landDegradation === "Critical"
-                          ? "#EF4444"
+                          ? "#ce4139"
                           : data.landDegradation === "Severe"
                             ? "#F97316"
-                            : "#EAB308",
+                            : "#e58a1c",
                     }}
                   >
-                    {data.landDegradation}
+                    {data.landDegradation && t("metrics."+data.landDegradation, data.landDegradation)}
                   </span>
                 </div>
               </div>

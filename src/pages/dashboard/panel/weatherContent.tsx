@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useDashboardViewStore } from "../stores/dashboardView";
-import { useWeatherData, useWeatherHelpers, type WeatherPoint } from "@/pages/Demo1/components/weatherTemplate";
+import { useWeatherData, useWeatherHelpers, type WeatherPoint } from "@/pages/dashboard/components/weatherTemplate";
 import ErrorBanner from "../components/ErrorBanner";
 import { SkeletonText } from "../components/Skeleton";
 import { FloatEmoji, BounceEmoji, PulseEmoji, FlickerEmoji } from "./emojiAnimations";

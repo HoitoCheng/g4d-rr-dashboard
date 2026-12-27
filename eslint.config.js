@@ -28,9 +28,9 @@ export default defineConfig([
   {
     files: [
       'src/pages/Demo0/panel/index.tsx',
-      'src/pages/Demo1/panel/index.tsx',
+      'src/pages/dashboard/panel/index.tsx',
       'src/pages/Demo2/panel/index.tsx',
-      'src/pages/Demo1/map/cloud.tsx',
+      'src/pages/dashboard/map/cloud.tsx',
     ],
     rules: {
       'react-hooks/exhaustive-deps': 'off',

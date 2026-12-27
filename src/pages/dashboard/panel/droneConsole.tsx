@@ -1,3 +1,4 @@
+import { panelSurface } from "@/styles/panelStyles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
@@ -17,47 +18,12 @@ interface MissionStep {
 }
 
 const Card = styled.div`
-  position: relative;
-  background: rgba(255, 248, 238, 0.9);
-  border: 1px solid rgba(255, 145, 0, 0.3);
-  backdrop-filter: blur(7px);
-  border-radius: 4px;
+  ${panelSurface}
+  box-sizing: border-box;
+  overflow-y: auto;
+  > * { flex-shrink: 0; }
   padding: 15px;
-  display: flex;
-  flex-direction: column;
-  pointer-events: auto;
   z-index: 9999;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 12px; height: 12px;
-    border-top: 2px solid #ea580c;
-    border-left: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0; right: 0;
-    width: 12px; height: 12px;
-    border-bottom: 2px solid #ea580c;
-    border-right: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 103, 21, 0.12);
-  }
-  &:hover::before,
-  &:hover::after {
-    width: 100%; height: 100%;
-    opacity: 0.5;
-  }
 `;
 
 const CardTitle = styled.div`
@@ -321,7 +287,7 @@ const StageTitle = styled.div`
 
 const StageGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
   gap: 5px;
 `;
 
@@ -600,7 +566,7 @@ export default function DroneConsole() {
           <MissionTitle>{t("drone.control.title")}</MissionTitle>
           {targetEvent && missionPlan ? (
             <>
-              <TargetName>{targetEvent.type} · {targetEvent.location}</TargetName>
+              <TargetName>{t("report.types."+targetEvent.type, targetEvent.type)} · {targetEvent.location}</TargetName>
               <TargetMeta>
                 {t("drone.control.summary")}<br />
                 {t("drone.control.launchMeta", {
@@ -611,7 +577,7 @@ export default function DroneConsole() {
               <ReadinessGrid>
                 <ReadinessCell $tone="real">
                   <CellLabel>{t("drone.control.liveSignal")}</CellLabel>
-                  <CellValue>{targetEvent.source}</CellValue>
+                  <CellValue>{targetEvent.source === "Mock" ? t("missionSummary.demoData") : targetEvent.source}</CellValue>
                 </ReadinessCell>
                 <ReadinessCell $tone={missionReady ? "ok" : "warn"}>
                   <CellLabel>{t("drone.control.gnssGate")}</CellLabel>
@@ -635,7 +601,9 @@ export default function DroneConsole() {
                 </ReadinessCell>
               </ReadinessGrid>
               <ConfidenceStrip aria-label="Data confidence">
-                <ConfidenceBadge $kind="real">{t("drone.control.realEonet")}</ConfidenceBadge>
+                {targetEvent.source === "Mock"
+                  ? <ConfidenceBadge $kind="simulated">{t("missionSummary.demoData")}</ConfidenceBadge>
+                  : <ConfidenceBadge $kind="real">{t("drone.control.realEonet")}</ConfidenceBadge>}
                 <ConfidenceBadge $kind="real">{t("drone.control.realWeather")}</ConfidenceBadge>
                 <ConfidenceBadge $kind="derived">{t("drone.control.derivedEco")}</ConfidenceBadge>
                 <ConfidenceBadge $kind="simulated">{t("drone.control.simDrone")}</ConfidenceBadge>
@@ -731,7 +699,7 @@ export default function DroneConsole() {
         </ManualActions>
 
         {/* ── Mission Log Section ── */}
-        <div style={{ flex: 1, minHeight: 0, padding: "8px 15px 10px", display: "flex", flexDirection: "column" }}>
+        <div style={{ flex: "1 0 160px", padding: "8px 15px 10px", display: "flex", flexDirection: "column" }}>
           <CardTitle style={{ marginBottom: 6, fontSize: 16, flexShrink: 0 }}>{t("drone.missionLog.title")}</CardTitle>
           <LogList ref={logRef} style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
             {logs.length === 0 ? (

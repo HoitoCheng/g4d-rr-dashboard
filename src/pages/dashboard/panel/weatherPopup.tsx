@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import { useDashboardViewStore } from "../stores/dashboardView";
-import { useWeatherData, useWeatherHelpers } from "@/pages/Demo1/components/weatherTemplate";
+import { useWeatherData, useWeatherHelpers } from "@/pages/dashboard/components/weatherTemplate";
 
 const Wrapper = styled.div`
   position: absolute;

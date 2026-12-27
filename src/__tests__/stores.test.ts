@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useMapLayersStore } from "@/pages/Demo1/stores/mapLayers";
-import { useDashboardViewStore } from "@/pages/Demo1/stores/dashboardView";
-import { useDroneStore } from "@/pages/Demo1/stores/drone";
-import { useDisasterStore } from "@/pages/Demo1/stores/disaster";
-import { useAfricaGeoStore } from "@/pages/Demo1/stores/africaGeo";
+import { useMapLayersStore } from "@/pages/dashboard/stores/mapLayers";
+import { useDashboardViewStore } from "@/pages/dashboard/stores/dashboardView";
+import { useDroneStore } from "@/pages/dashboard/stores/drone";
+import { useDisasterStore } from "@/pages/dashboard/stores/disaster";
+import { useAfricaGeoStore } from "@/pages/dashboard/stores/africaGeo";
 
 describe("Focused stores", () => {
   beforeEach(() => {
@@ -29,8 +29,10 @@ describe("Focused stores", () => {
     expect(dr.drone).toBe(false);
 
     const ds = useDisasterStore.getState();
-    expect(ds.events).toEqual([]);
-    expect(ds.eventsLoading).toBe(true);
+    expect(dv.projectIntro).toBe(false);
+    expect(ds.events.length).toBeGreaterThan(0);
+    expect(ds.eventsError).toBe("mock");
+    expect(ds.eventsLoading).toBe(false);
     expect(ds.gnssStatus).toBeNull();
   });
 

@@ -35,7 +35,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 // ── Mock emoji animations ──
-vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
+vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
   const mk = (name: string) => {
     const C = ({ children }: { children: React.ReactNode }) =>
       React.createElement("span", { "data-testid": name }, children);
@@ -51,14 +51,14 @@ let storeState = {
   submitCitizenReport: vi.fn(),
 };
 
-vi.mock("@/pages/Demo1/stores/disaster", () => ({
+vi.mock("@/pages/dashboard/stores/disaster", () => ({
   useDisasterStore: (selector?: (s: typeof storeState) => unknown) => {
     if (selector) return selector(storeState);
     return storeState;
   },
 }));
 
-import ReportForm from "@/pages/Demo1/panel/reportForm";
+import ReportForm from "@/pages/dashboard/panel/reportForm";
 
 describe("ReportForm — Rendering", () => {
   beforeEach(() => {

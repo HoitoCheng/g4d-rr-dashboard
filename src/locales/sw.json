@@ -10,6 +10,16 @@
       "update": "wakati halisi"
     },
     "charts": {
+      "justUpdated": "Imesasishwa sasa",
+      "updatedAgo": "Imesasishwa {{when}}",
+      "refreshFailed": "Imeshindwa kusasisha",
+      "overview": "Muhtasari",
+      "analysis": "Uchambuzi",
+      "hide": "Ficha",
+      "cached": "Data ya awali",
+      "High": "Juu",
+      "Medium": "Kati",
+      "Low": "Chini",
       "disastersByType": "Majanga kwa aina",
       "typeAnalysis": "UCHAMBUZI WA AINA",
       "monthlyTrend": "Mwenendo wa kila mwezi",
@@ -459,6 +469,8 @@
       "retry": "Jaribu tena"
     },
     "missionSummary": {
+        "demoData": "Data ya majaribio",
+        "simulation": "Uigaji",
       "kicker": "Misheni ya kipaumbele",
       "meta": "Ishara hai ya maafa -> ubora wa GNSS -> uamuzi wa uzinduzi wa karibu.",
       "gnss": "GNSS",

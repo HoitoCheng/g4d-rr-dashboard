@@ -31,6 +31,7 @@ interface DisasterStore {
   autoNavigate: boolean;
   events: DisasterEvent[];
   eventsLoading: boolean;
+  eventsUpdatedAt: number | null;
   eventsError: string | null; // error or "mock" when using fallback data
   gnssStatus: GnssStatus | null;
   gnssLocation: { lat: number; lng: number };
@@ -53,9 +54,10 @@ interface DisasterStore {
 const defaults = {
   selectedDisasterId: null,
   autoNavigate: true,
-  events: [],
-  eventsLoading: true,
-  eventsError: null,
+  events: [...mockData],
+  eventsLoading: false,
+  eventsUpdatedAt: null,
+  eventsError: "mock",
   gnssStatus: null,
   gnssLocation: { lat: 5.0, lng: 20.0 },
   gnssError: null,
@@ -100,49 +102,41 @@ function getDefaultMissionTarget(events: DisasterEvent[]) {
   })[0] ?? [...events].sort(byPriority)[0] ?? null;
 }
 
-async function loadGnssForMissionTarget(events: DisasterEvent[], set: (state: Partial<DisasterStore>) => void) {
-  const target = getDefaultMissionTarget(events);
-  if (!target) return;
-
-  set({
-    selectedDisasterId: target.id,
-    gnssLocation: { lat: target.lat, lng: target.lng },
-  });
-
-  try {
-    const status = await computeGnssStatus(target.lat, target.lng);
-    set({ gnssStatus: status, gnssError: null });
-  } catch (e) {
-    set({ gnssError: e instanceof Error ? e.message : "GNSS fetch failed" });
-  }
-}
-
-export const useDisasterStore = create<DisasterStore>((set, _get) => ({
+export const useDisasterStore = create<DisasterStore>((set, get) => ({
   ...defaults,
   setSelectedDisasterId: (id) => set({ selectedDisasterId: id }),
   setAutoNavigate: (v) => set({ autoNavigate: v }),
   fetchEvents: async () => {
-    const fallbackEvents = [...mockData];
-    set({ events: fallbackEvents, eventsLoading: false, eventsError: "mock" });
-    void loadGnssForMissionTarget(fallbackEvents, set);
+    const selectTarget = (events: DisasterEvent[]) => {
+      const target = events.find(e => e.id === get().selectedDisasterId) ?? getDefaultMissionTarget(events);
+      if (!target) return;
+      set({ selectedDisasterId: target.id });
+      void get().fetchGnssStatus(target.lat, target.lng);
+    };
+    if (!get().selectedDisasterId) selectTarget(get().events);
 
     try {
       const live = await fetchEonetEvents(60);
       if (live.length > 0) {
-        set({ events: live, eventsError: null });
-        void loadGnssForMissionTarget(live, set);
-      } else {
+        set({ events: live, eventsLoading: false, eventsError: null, eventsUpdatedAt: Date.now() });
+        selectTarget(live);
+      } else if (get().eventsError !== "mock") {
         set({ eventsError: "empty" });
       }
     } catch {
-      // Keep mock data if API fails
+      if (get().eventsUpdatedAt !== null) set({ eventsError: "network" });
     }
   },
   fetchGnssStatus: async (lat: number, lng: number) => {
+    const previous = get().gnssLocation;
+    const location = { lat, lng };
+    const moved = previous.lat !== lat || previous.lng !== lng;
+    set({ gnssLocation: location, gnssError: null, ...(moved && { gnssStatus: null }) });
     try {
       const status = await computeGnssStatus(lat, lng);
-      set({ gnssStatus: status, gnssLocation: { lat, lng }, gnssError: null });
+      if (get().gnssLocation === location) set({ gnssStatus: status, gnssError: null });
     } catch (e) {
+      if (get().gnssLocation !== location) return;
       set({ gnssError: e instanceof Error ? e.message : "GNSS fetch failed" });
     }
   },

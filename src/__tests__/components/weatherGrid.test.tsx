@@ -69,11 +69,11 @@ vi.mock("@/components/chart", () => ({
 }));
 
 // ── Mock Skeleton & ErrorBanner ──
-vi.mock("@/pages/Demo1/components/Skeleton", () => ({
+vi.mock("@/pages/dashboard/components/Skeleton", () => ({
   SkeletonWeatherGrid: () =>
     React.createElement("div", { "data-testid": "skeleton-weather-grid" }, "Loading skeleton"),
 }));
-vi.mock("@/pages/Demo1/components/ErrorBanner", () => ({
+vi.mock("@/pages/dashboard/components/ErrorBanner", () => ({
   default: ({ title, message }: { title: string; message: string }) =>
     React.createElement("div", { "data-testid": "error-banner" }, `${title}: ${message}`),
 }));
@@ -89,7 +89,7 @@ vi.mock("@/styles/theme", () => ({
   },
   radius: "4px",
 }));
-vi.mock("@/styles/panelStyles", () => ({ panelHoverMotion: {} }));
+vi.mock("@/styles/panelStyles", () => ({ panelSurface: {} }));
 
 // ── Weather data mocks ──
 interface WeatherPoint {
@@ -118,7 +118,7 @@ const mockForecast = Array.from({ length: 7 }, (_, i) => ({
   windSpeed: 10 + i * 2,
 }));
 
-vi.mock("@/pages/Demo1/components/weatherTemplate", () => ({
+vi.mock("@/pages/dashboard/components/weatherTemplate", () => ({
   useWeatherData: () => ({
     weather: makeWeather(),
     forecast: mockForecast,
@@ -140,14 +140,14 @@ vi.mock("@/pages/Demo1/components/weatherTemplate", () => ({
 
 // ── Store mock ──
 let storeState = { weatherTemplate: 0 };
-vi.mock("@/pages/Demo1/stores/dashboardView", () => ({
+vi.mock("@/pages/dashboard/stores/dashboardView", () => ({
   useDashboardViewStore: (selector?: (s: typeof storeState) => unknown) => {
     if (selector) return selector(storeState);
     return storeState;
   },
 }));
 
-import WeatherGrid from "@/pages/Demo1/panel/weatherGrid";
+import WeatherGrid from "@/pages/dashboard/panel/weatherGrid";
 
 describe("WeatherGrid — Rendering", () => {
   beforeEach(() => {
@@ -211,7 +211,7 @@ describe("WeatherGrid — Rendering", () => {
 
   it("shows ErrorBanner when error is set", async () => {
     // Re-mock useWeatherData to simulate error
-    vi.doMock("@/pages/Demo1/components/weatherTemplate", () => ({
+    vi.doMock("@/pages/dashboard/components/weatherTemplate", () => ({
       useWeatherData: () => ({
         weather: [],
         forecast: [],

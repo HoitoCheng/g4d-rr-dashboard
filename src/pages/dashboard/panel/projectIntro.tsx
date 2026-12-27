@@ -1,54 +1,10 @@
+import { panelSurface } from "@/styles/panelStyles";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 
 const Card = styled.div`
-  position: relative;
-  background: rgba(255, 245, 232, 0.65);
-  border: 1px solid rgba(255, 145, 0, 0.3);
-  backdrop-filter: blur(4px);
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  pointer-events: auto;
+  ${panelSurface}
   height: calc(100% - 72px);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 12px;
-    height: 12px;
-    border-top: 2px solid #ea580c;
-    border-left: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 12px;
-    height: 12px;
-    border-bottom: 2px solid #ea580c;
-    border-right: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 103, 21, 0.12);
-  }
-  &:hover::before,
-  &:hover::after {
-    width: 100%;
-    height: 100%;
-    opacity: 0.5;
-  }
 `;
 
 const CardInner = styled.div`

@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import { colors, radius } from "@/styles/theme";
-import { panelHoverMotion } from "@/styles/panelStyles";
+import { colors } from "@/styles/theme";
+import { panelSurface } from "@/styles/panelStyles";
 
 export const GridWrapper = styled.div`
   flex: 1;
@@ -27,18 +27,9 @@ export const ContentFade = styled.div`
 `;
 
 export const Card = styled.div`
-  position: relative;
-  background: ${colors.cream};
-  border: 1px solid ${colors.orangeBorder};
+  ${panelSurface}
   padding: 15px;
-  backdrop-filter: blur(4px);
-  border-radius: ${radius};
-  display: flex;
-  flex-direction: column;
-  pointer-events: auto;
-  z-index: 9999;
-
-  ${panelHoverMotion}
+  overflow: hidden;
 `;
 
 export const CardTitle = styled.div`

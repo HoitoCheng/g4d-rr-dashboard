@@ -10,6 +10,16 @@
       "update": "real-time"
     },
     "charts": {
+      "justUpdated": "Just updated",
+      "updatedAgo": "Updated {{when}}",
+      "refreshFailed": "Refresh failed",
+      "overview": "Overview",
+      "analysis": "Analysis",
+      "hide": "Collapse panel",
+      "cached": "Last update",
+      "High": "High",
+      "Medium": "Medium",
+      "Low": "Low",
       "disastersByType": "Disasters by Type",
       "typeAnalysis": "TYPE ANALYSIS",
       "monthlyTrend": "Monthly Trend",
@@ -462,6 +472,8 @@
       "retry": "Retry"
     },
     "missionSummary": {
+        "demoData": "Demo data",
+        "simulation": "Simulation",
       "kicker": "Priority Mission",
       "meta": "Live disaster signal -> GNSS quality gate -> local launch decision.",
       "gnss": "GNSS",

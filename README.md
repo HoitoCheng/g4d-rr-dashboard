@@ -141,9 +141,9 @@ Important implementation files:
 
 | Area | Files |
 |---|---|
-| Main dashboard | `src/pages/Demo1` |
-| Disaster store and priority target | `src/pages/Demo1/stores/disaster.ts` |
-| Drone state and mission UI | `src/pages/Demo1/stores/drone.ts`, `src/pages/Demo1/panel/droneConsole.tsx` |
+| Main dashboard | `src/pages/dashboard` |
+| Disaster store and priority target | `src/pages/dashboard/stores/disaster.ts` |
+| Drone state and mission UI | `src/pages/dashboard/stores/drone.ts`, `src/pages/dashboard/panel/droneConsole.tsx` |
 | Path planning | `src/services/pathPlanningService.ts` |
 | GNSS service | `src/services/gnssService.ts` |
 | EONET data service | `src/services/eonetService.ts` |

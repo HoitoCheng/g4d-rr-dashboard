@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Chart from "@/components/chart";
 import { BarChart } from "echarts/charts";
 import { TooltipComponent, GridComponent } from "echarts/components";
@@ -6,6 +7,7 @@ import { useDisasterStore } from "../stores/disaster";
 import { getAvgEnvIndex, getEnvStats } from "@/disasterData";
 
 export default function Chart4() {
+  const { t } = useTranslation();
   const events = useDisasterStore((s) => s.events);
   const avgEnv = getAvgEnvIndex(events);
   const envStats = getEnvStats(events);
@@ -15,7 +17,7 @@ export default function Chart4() {
       <div style={{ display: "flex", gap: 12, justifyContent: "center", marginBottom: 8 }}>
         <div style={{ textAlign: "center" }}>
           <NumberAnimation value={avgEnv} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#EA580C" }} />
-          <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>Avg Env Index</div>
+          <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>{t("metrics.avg", "Avg Env Index")}</div>
         </div>
         <div style={{ textAlign: "center" }}>
           <NumberAnimation value={Math.round(Number(envStats.avgNdvi) * 100)} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#22C55E" }} />
@@ -23,7 +25,7 @@ export default function Chart4() {
         </div>
         <div style={{ textAlign: "center" }}>
           <NumberAnimation value={envStats.avgMoisture} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#3B82F6" }} />
-          <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>Soil H₂O</div>
+          <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>{t("metrics.soil", "Soil H₂O")}</div>
         </div>
       </div>
       <Chart
@@ -32,7 +34,7 @@ export default function Chart4() {
           grid: { top: 5, bottom: 5, left: 5, right: 5, containLabel: true },
           xAxis: {
             type: "category",
-            data: ["NDVI", "Moisture", "Water Stress"],
+            data: ["NDVI", t("metrics.soil", "Moisture"), t("metrics.stress", "Water Stress")],
             axisLabel: { color: "#5a4a42", fontSize: 11 },
             axisLine: { lineStyle: { color: "rgba(0,0,0,0.1)" } },
             axisTick: { show: false },

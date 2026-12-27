@@ -20,7 +20,7 @@ vi.mock("react-i18next", () => ({
     i18n: { language: "en" },
   }),
 }));
-vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
+vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
   const mk = (name: string) => {
     const C = ({ children }: { children: React.ReactNode }) =>
       React.createElement("span", { "data-testid": name }, children);
@@ -87,14 +87,14 @@ interface GnssStat {
 
 let storeState: { gnssStatus: GnssStat | null } = { gnssStatus: null };
 
-vi.mock("@/pages/Demo1/stores/disaster", () => ({
+vi.mock("@/pages/dashboard/stores/disaster", () => ({
   useDisasterStore: (selector?: (s: typeof storeState) => unknown) => {
     if (selector) return selector(storeState);
     return storeState;
   },
 }));
 
-import GnssModules from "@/pages/Demo1/panel/gnssModules";
+import GnssModules from "@/pages/dashboard/panel/gnssModules";
 
 function makeStatus(overrides: Partial<GnssStat> = {}): GnssStat {
   const sats: GnssSat[] = [];

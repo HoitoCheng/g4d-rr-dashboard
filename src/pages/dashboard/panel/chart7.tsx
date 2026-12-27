@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Chart from "@/components/chart";
 import { LineChart } from "echarts/charts";
 import { TooltipComponent, GridComponent, LegendComponent } from "echarts/components";
@@ -26,6 +27,7 @@ const SERIES_DEFAULTS = {
 const DISASTER_TYPES = ["Flood", "Wildfire", "Drought"] as const;
 
 export default function Chart7() {
+  const { t } = useTranslation();
   const events = useDisasterStore((s) => s.events);
   const monthlyData = getMonthlyCounts(events, 6, 42);
 
@@ -42,7 +44,7 @@ export default function Chart7() {
           borderRadius: 4,
         },
         legend: {
-          data: [...DISASTER_TYPES],
+          data: DISASTER_TYPES.map(name => t("report.types."+name, name)),
           textStyle: { color: colors.textPrimary, fontSize: 11 },
           top: 5,
           icon: "circle",
@@ -62,7 +64,7 @@ export default function Chart7() {
         },
         series: DISASTER_TYPES.map(name => ({
           ...SERIES_DEFAULTS,
-          name,
+          name: t("report.types."+name, name),
           itemStyle: { color: TYPE_COLORS[name] },
           data: monthlyData.map(d => d[name]),
         })),

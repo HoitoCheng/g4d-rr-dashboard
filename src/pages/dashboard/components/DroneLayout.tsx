@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import styled from "styled-components";
 import DroneConsole from "../panel/droneConsole";
 import GnssPanel from "../panel/gnssPanel";
-import { Card } from "@/pages/Demo1/components/contentLayout";
+import { Card } from "@/pages/dashboard/components/contentLayout";
 
 const GnssSideCard = styled(Card)`
   grid-area: 1 / 4 / 7 / 5;

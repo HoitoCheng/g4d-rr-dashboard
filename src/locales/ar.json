@@ -10,6 +10,16 @@
       "update": "فوري"
     },
     "charts": {
+      "justUpdated": "تم التحديث الآن",
+      "updatedAgo": "تم التحديث {{when}}",
+      "refreshFailed": "تعذّر التحديث",
+      "overview": "نظرة عامة",
+      "analysis": "تحليل",
+      "hide": "إخفاء",
+      "cached": "آخر تحديث",
+      "High": "مرتفع",
+      "Medium": "متوسط",
+      "Low": "منخفض",
       "disastersByType": "الكوارث حسب النوع",
       "typeAnalysis": "تحليل النوع",
       "monthlyTrend": "الاتجاه الشهري",
@@ -459,6 +469,8 @@
       "retry": "إعادة المحاولة"
     },
     "missionSummary": {
+        "demoData": "بيانات تجريبية",
+        "simulation": "محاكاة",
       "kicker": "مهمة ذات اولوية",
       "meta": "إشارة كارثة مباشرة -> جودة GNSS -> قرار إطلاق محلي.",
       "gnss": "GNSS",

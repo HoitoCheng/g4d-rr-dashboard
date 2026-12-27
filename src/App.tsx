@@ -4,7 +4,7 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from "@/components/errorBoundary";
 
-const Demo1 = lazy(() => import("./pages/Demo1"));
+const Demo1 = lazy(() => import("./pages/dashboard"));
 
 const Fallback = styled.div`
   width: 100vw;

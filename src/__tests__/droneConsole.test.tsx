@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { act } from "@testing-library/react";
-import { useDroneStore, type DroneTelemetry } from "@/pages/Demo1/stores/drone";
+import { useDroneStore, type DroneTelemetry } from "@/pages/dashboard/stores/drone";
 
 /**
  * HDOP gate logic tests for drone console.

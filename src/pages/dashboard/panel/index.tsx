@@ -1,7 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
-import useMoveTo from "@/hooks/useMoveTo";
 import AutoFit from "@/components/autoFit";
 import { useDashboardViewStore } from "../stores/dashboardView";
 import { useDroneStore } from "../stores/drone";
@@ -14,11 +13,16 @@ import { SkeletonWeatherGrid } from "../components/Skeleton";
 import ReportForm from "./reportForm";
 
 // Lazy-load layout variants that pull in echarts (~620 kB) or other heavy deps.
-const WeatherLayout = lazy(() => import("@/pages/Demo1/components/WeatherLayout"));
-const ChartsLayout = lazy(() => import("@/pages/Demo1/components/ChartsLayout"));
-const IntroLayout = lazy(() => import("@/pages/Demo1/components/IntroLayout"));
-const GnssLayout = lazy(() => import("@/pages/Demo1/components/GnssLayout"));
-const DroneLayout = lazy(() => import("@/pages/Demo1/components/DroneLayout"));
+const WeatherLayout = lazy(() => import("@/pages/dashboard/components/WeatherLayout"));
+const ChartsLayout = lazy(() => import("@/pages/dashboard/components/ChartsLayout"));
+const IntroLayout = lazy(() => import("@/pages/dashboard/components/IntroLayout"));
+const GnssLayout = lazy(() => import("@/pages/dashboard/components/GnssLayout"));
+const DroneLayout = lazy(() => import("@/pages/dashboard/components/DroneLayout"));
+
+const MapOverlay = styled.div`
+  position:relative; height:100%; display:flex; flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+`;
 
 const GridWrapper = styled.div`
   flex: 1;
@@ -27,7 +31,8 @@ const GridWrapper = styled.div`
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(6, minmax(0, 1fr));
   gap: 20px;
-  padding: 20px;
+  padding: 16px 16px 92px;
+  @media (max-width: 650px) { padding: 10px 10px 82px; }
   animation: fadeIn 0.35s ease-out;
 
   @keyframes fadeIn {
@@ -43,34 +48,12 @@ export default function Content() {
   const drone = useDroneStore((s) => s.drone);
   const bar = useMapLayersStore((s) => s.bar);
   const reportFormOpen = useDisasterStore((s) => s.reportFormOpen);
-  const topBox = useMoveTo("toBottom", 0.6);
-  const bottomBox = useMoveTo("toTop", 0.8, 0.5);
-
-  useEffect(() => {
-    // Trigger entrance animations on mount
-    topBox.restart();
-    bottomBox.restart();
-  }, []);
-
-  useEffect(() => {
-    const unMapPlaySub = useDashboardViewStore.subscribe(
-      (s) => s.mode,
-      (v) => {
-        if (v) {
-          topBox.restart();
-          bottomBox.restart();
-        }
-      }
-    );
-
-    return () => {
-      unMapPlaySub();
-    };
-  }, []);
+  const Frame = mode && !projectIntro && !bar ? Fragment : AutoFit;
 
   return (
-    <AutoFit>
-      <Header ref={topBox.ref} />
+    <MapOverlay>
+      <Header />
+      <Frame>
       <Suspense fallback={<GridWrapper><SkeletonWeatherGrid /></GridWrapper>}>
         {projectIntro ? (
           <IntroLayout />
@@ -90,8 +73,9 @@ export default function Content() {
           </>
         )}
       </Suspense>
-      <Footer ref={bottomBox.ref} />
+      </Frame>
+      <Footer />
       {reportFormOpen && <ReportForm />}
-    </AutoFit>
+    </MapOverlay>
   );
 }

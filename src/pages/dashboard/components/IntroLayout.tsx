@@ -1,5 +1,5 @@
 import ProjectIntro from "../panel/projectIntro";
-import { GridWrapper } from "@/pages/Demo1/components/contentLayout";
+import { GridWrapper } from "@/pages/dashboard/components/contentLayout";
 
 export default function IntroLayout() {
   return (

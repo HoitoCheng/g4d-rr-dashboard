@@ -7,11 +7,11 @@ import {
   GridComponent,
 } from "echarts/components";
 import { useDashboardViewStore } from "../stores/dashboardView";
-import { useWeatherData, useWeatherHelpers } from "@/pages/Demo1/components/weatherTemplate";
+import { useWeatherData, useWeatherHelpers } from "@/pages/dashboard/components/weatherTemplate";
 import { SkeletonWeatherGrid } from "../components/Skeleton";
 import ErrorBanner from "../components/ErrorBanner";
-import { colors, radius } from "@/styles/theme";
-import { panelHoverMotion } from "@/styles/panelStyles";
+import { colors } from "@/styles/theme";
+import { panelSurface } from "@/styles/panelStyles";
 
 const WeatherWrapper = styled.div`
   display: grid;
@@ -24,18 +24,9 @@ const WeatherWrapper = styled.div`
 `;
 
 const cardBase = css`
-  position: relative;
-  background: ${colors.cream};
-  border: 1px solid ${colors.orangeBorder};
-  padding: 14px;
-  backdrop-filter: blur(6px);
-  border-radius: ${radius};
-  display: flex;
-  flex-direction: column;
-  pointer-events: auto;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-
-  ${panelHoverMotion}
+  ${panelSurface}
+  padding: 15px;
+  overflow: hidden;
 `;
 
 const Card = styled.div`

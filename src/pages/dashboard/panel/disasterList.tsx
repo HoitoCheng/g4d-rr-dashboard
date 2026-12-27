@@ -10,15 +10,11 @@ const Wrapper = styled.div`
   width: 100%;
   height: 100%;
   pointer-events: none;
-  padding: 10px 0 10px 10px;
+
 `;
 
 const Inner = styled.div`
-  background: rgba(255, 245, 232, 0.65);
-  border: 1px solid rgba(255, 145, 0, 0.25);
-  border-left: none;
-  backdrop-filter: blur(8px);
-  border-radius: 0 8px 8px 0;
+  background: white;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -252,14 +248,14 @@ export default function DisasterList() {
             <Item
               key={e.id}
               $active={selected === e.id}
-              $risk={e.riskLevel}
+              $risk={t("charts."+e.riskLevel, e.riskLevel)}
               $index={i}
               onClick={() =>
                 setSelected(selected === e.id ? null : e.id)
               }
             >
               <ItemTitle>
-                {TypeIcon[e.type] || <PulseEmoji>📍</PulseEmoji>} {t(`report.types.${e.type}`)}
+                {TypeIcon[e.type] || <PulseEmoji>📍</PulseEmoji>} {t(`report.types.${e.type}`, e.type)}
                 <Badge $color={riskColor[e.riskLevel] || "#94a3b8"}>
                   {e.riskLevel}
                 </Badge>

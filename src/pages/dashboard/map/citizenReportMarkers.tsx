@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import { useDisasterStore, type CitizenReport } from "../stores/disaster";
@@ -30,6 +31,7 @@ const REPORT_EMOJI: Record<string, string> = {
 };
 
 function CitizenMarker({ report }: { report: CitizenReport }) {
+  const { t } = useTranslation();
   const daysAgo = Math.round(
     (Date.now() - new Date(report.createdAt).getTime()) / 86400000
   );
@@ -44,7 +46,7 @@ function CitizenMarker({ report }: { report: CitizenReport }) {
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
             <span style={{ fontSize: 18 }}>{REPORT_EMOJI[report.type] || "📌"}</span>
             <span style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
-              Citizen Report: {report.type}
+              {t("geoPopup.report", "Citizen Report")} · {t("report.types." + report.type, report.type)}
             </span>
           </div>
           <div style={{
@@ -57,17 +59,17 @@ function CitizenMarker({ report }: { report: CitizenReport }) {
             background: STATUS_COLORS[report.status] || "#94a3b8",
             marginBottom: 6,
           }}>
-            {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+            {t("disasterList.status." + report.status, report.status)}
           </div>
           <div style={{ fontSize: 12, color: "#64748B", marginBottom: 8 }}>
             {report.description}
           </div>
           <div style={{ fontSize: 11, color: "#94A3B8", borderTop: "1px solid #E2E8F0", paddingTop: 6 }}>
             <div>📍 {report.lat.toFixed(4)}, {report.lng.toFixed(4)}</div>
-            <div>📅 {daysAgo === 0 ? "Today" : `${daysAgo}d ago`}</div>
+            <div>📅 {daysAgo === 0 ? t("weather.today") : t("disasterList.daysAgo", { days: daysAgo })}</div>
             {report.reporterName && <div>👤 {report.reporterName}</div>}
             <div style={{ marginTop: 4 }}>
-              ✅ {report.upvotes} upvotes
+              ✅ {t("geoPopup.votes", { count: report.upvotes, defaultValue: "{{count}} upvotes" })}
             </div>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { panelSurface } from "@/styles/panelStyles";
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { useDisasterStore } from "../stores/disaster";
@@ -7,52 +9,9 @@ import { SpinEmoji } from "./emojiAnimations";
 /* ─── Shared card styling ─── */
 
 const Card = styled.div`
-  position: relative;
-  background: rgba(255, 245, 232, 0.65);
-  border: 1px solid rgba(255, 145, 0, 0.3);
+  ${panelSurface}
   padding: 15px;
-  backdrop-filter: blur(4px);
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  pointer-events: auto;
   z-index: 9999;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 12px;
-    height: 12px;
-    border-top: 2px solid #ea580c;
-    border-left: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 12px;
-    height: 12px;
-    border-bottom: 2px solid #ea580c;
-    border-right: 2px solid #ea580c;
-    transition: all 0.3s ease;
-    pointer-events: none;
-  }
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 103, 21, 0.12);
-  }
-  &:hover::before,
-  &:hover::after {
-    width: 100%;
-    height: 100%;
-    opacity: 0.5;
-  }
 `;
 
 const CardTitle = styled.div`
@@ -81,7 +40,7 @@ const FloatingPanel = styled.div`
   left: 12px;
   bottom: 100px;
   width: 420px;
-  background: rgba(255, 245, 232, 0.65);
+  background: #fff;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 145, 0, 0.25);
   border-radius: 8px;
@@ -112,6 +71,7 @@ const DOT_COLORS: Record<string, string> = {
 };
 
 function LeftPanel({ status }: { status: GnssStatus }) {
+  const { t } = useTranslation();
   const items = Object.entries(CONSTEL_COLORS).map(([name, color]) => {
     const cnt = status.satellites.filter((s: GnssSatellite) => s.constellation === name && s.visible).length;
     const tot = status.satellites.filter((s: GnssSatellite) => s.constellation === name).length;
@@ -132,12 +92,12 @@ function LeftPanel({ status }: { status: GnssStatus }) {
   return (
     <FloatingPanel>
       <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 12, paddingLeft: 10, borderLeft: "4px solid #fdb961", color: "#5a4a42", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
-        <SpinEmoji>🛰️</SpinEmoji> GNSS Satellite Data
+        <SpinEmoji>🛰️</SpinEmoji> {t("metrics.sat", "GNSS Satellite Data")}
         <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: "normal" }}>{status.visibleCount}/{status.totalCount} · HDOP {status.hdop.toFixed(1)}</span>
       </div>
 
       {/* Constellation */}
-      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>Constellation Stats</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>{t("metrics.constellation", "Constellation Stats")}</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 12, flexShrink: 0 }}>
         {items.map(({ name, color, cnt, tot }) => (
           <div key={name} style={{ flex: 1, background: "rgba(255,245,232,0.5)", borderRadius: 6, padding: "8px 6px", textAlign: "center" }}>
@@ -150,7 +110,7 @@ function LeftPanel({ status }: { status: GnssStatus }) {
       </div>
 
       {/* Signal */}
-      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>Signal Strength · Avg {avgSignal} dBm</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>{t("metrics.signal", "Signal Strength · Avg")} {avgSignal} dBm</div>
       <div style={{ display: "flex", gap: 5, marginBottom: 12, flexShrink: 0 }}>
         {ranges.map((r) => {
           const count = visible.filter((s: GnssSatellite) => s.signalStrength >= r.min && s.signalStrength < r.max).length;
@@ -168,7 +128,7 @@ function LeftPanel({ status }: { status: GnssStatus }) {
       </div>
 
       {/* DOP */}
-      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>Positioning Quality</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0 }}>{t("metrics.quality", "Positioning Quality")}</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 12, flexShrink: 0 }}>
         {(["gdop", "pdop", "hdop"] as const).map((key) => {
           const val = status[key];
@@ -181,15 +141,15 @@ function LeftPanel({ status }: { status: GnssStatus }) {
           );
         })}
         <div style={{ flex: 1, textAlign: "center", padding: "6px 0", background: "rgba(255,245,232,0.4)", borderRadius: 4 }}>
-          <div style={{ fontSize: 12, color: "#94a3b8" }}>FIX</div>
+          <div style={{ fontSize: 12, color: "#94a3b8" }}>{t("metrics.fix", "FIX")}</div>
           <div style={{ fontSize: 15, fontWeight: 700, color: status.fixQuality >= 4 ? "#22c55e" : status.fixQuality >= 2 ? "#eab308" : "#ea580c" }}>{status.fixType}</div>
         </div>
       </div>
 
-      {/* Satellite List */}
+      {/* {t("metrics.list", "Satellite List")} */}
       <div style={{ fontSize: 15, fontWeight: 600, color: "rgba(90,74,66,0.65)", marginBottom: 6, flexShrink: 0, display: "flex", justifyContent: "space-between" }}>
         <span>Satellite List</span>
-        <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: "normal" }}>Name · Elev · Azim · Signal</span>
+        <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: "normal" }}>{t("metrics.columns", "Name · Elev · Azim · Signal")}</span>
       </div>
       <div style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
         {status.satellites.map((sat: GnssSatellite) => {
@@ -214,6 +174,7 @@ function LeftPanel({ status }: { status: GnssStatus }) {
 /* ─── Skyplot Card (unchanged) ─── */
 
 function SkyplotCard({ status }: { status: GnssStatus }) {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -301,10 +262,10 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
 
   return (
     <div style={{ position: "absolute", right: 12, top: 100, width: 340, height: 380, zIndex: 9999 }}>
-      <Card style={{ height: "100%", background: "rgba(255, 245, 232, 0.8)" }}>
+      <Card style={{ height: "100%", background: "#fff" }}>
         <CardTitle>
-          <SpinEmoji>🛰️</SpinEmoji> Polar Skyplot
-          <span>ELEVATION / AZIMUTH</span>
+          <SpinEmoji>🛰️</SpinEmoji> {t("metrics.sky", "Polar Skyplot")}
+          <span>{t("metrics.angles", "ELEVATION / AZIMUTH")}</span>
         </CardTitle>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
           <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
@@ -312,10 +273,10 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
           </div>
           <div style={{ display: "flex", justifyContent: "center", gap: 18, marginTop: 6, flexShrink: 0 }}>
             <span style={{ fontSize: 12, color: "#94a3b8", display: "flex", alignItems: "center", gap: 4 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22c55e", display: "inline-block" }} /> Visible
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#22c55e", display: "inline-block" }} /> {t("gnss.visible")}
             </span>
             <span style={{ fontSize: 12, color: "#94a3b8", display: "flex", alignItems: "center", gap: 4 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "rgba(90,74,66,0.25)", display: "inline-block" }} /> Masked
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "rgba(90,74,66,0.25)", display: "inline-block" }} /> {t("metrics.masked", "Masked")}
             </span>
             <span style={{ fontSize: 12, color: "#94a3b8" }}>
               GDOP: <strong style={{ color: status.gdop < 3 ? "#22c55e" : "#ea580c" }}>{status.gdop.toFixed(1)}</strong>
@@ -330,6 +291,7 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
 /* ─── Main export ─── */
 
 export default function GnssModules() {
+  const { t } = useTranslation();
   const gnssStatus = useDisasterStore((s) => s.gnssStatus);
   const gnssError = useDisasterStore((s) => s.gnssError);
 
@@ -350,7 +312,7 @@ export default function GnssModules() {
         {gnssError ? (
           <span style={{ color: "#ef4444", fontSize: 12 }}>{gnssError}</span>
         ) : (
-          <><SpinEmoji>🛰️</SpinEmoji> Fetching satellite data...</>
+          <><SpinEmoji>🛰️</SpinEmoji> {t("metrics.fetch", "Fetching satellite data...")}</>
         )}
       </div>
     );

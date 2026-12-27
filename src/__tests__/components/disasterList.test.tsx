@@ -27,7 +27,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 // ── Mock emoji animations ──
-vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
+vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
   const mk = (name: string) => {
     const C = ({ children }: { children: React.ReactNode }) =>
       React.createElement("span", { "data-testid": name }, children);
@@ -38,7 +38,7 @@ vi.mock("@/pages/Demo1/panel/emojiAnimations", () => {
 });
 
 // ── Mock Skeleton ──
-vi.mock("@/pages/Demo1/components/Skeleton", () => ({
+vi.mock("@/pages/dashboard/components/Skeleton", () => ({
   SkeletonList: ({ rows }: { rows?: number }) =>
     React.createElement("div", { "data-testid": "skeleton-list" }, `SkeletonList rows=${rows ?? 8}`),
 }));
@@ -51,7 +51,7 @@ let storeState: Record<string, unknown> = {
   eventsLoading: false,
 };
 
-vi.mock("@/pages/Demo1/stores/disaster", () => ({
+vi.mock("@/pages/dashboard/stores/disaster", () => ({
   useDisasterStore: Object.assign(
     (selector?: (s: typeof storeState) => unknown) => {
       if (selector) return selector(storeState);
@@ -61,7 +61,7 @@ vi.mock("@/pages/Demo1/stores/disaster", () => ({
   ),
 }));
 
-import DisasterList from "@/pages/Demo1/panel/disasterList";
+import DisasterList from "@/pages/dashboard/panel/disasterList";
 
 describe("DisasterList — Rendering", () => {
   beforeEach(() => {
