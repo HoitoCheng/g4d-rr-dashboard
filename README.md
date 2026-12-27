@@ -303,6 +303,13 @@ Next:
 
 ---
 
+## Contributors
+
+- **Project lead and developer:** [Hoito Cheng](https://github.com/HoitoCheng)
+- **AI development assistants:** OpenAI Codex, Anthropic Claude, and DeepSeek
+
+---
+
 ## License
 
 MIT © G4D-RR Dashboard Contributors
