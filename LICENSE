@@ -1,21 +1,57 @@
-MIT License
+G4D-RR Dashboard | Copyright and display terms
+G4D-RR Dashboard | 版权声明与展示条款
 
-Copyright (c) 2026 G4D-RR Dashboard Contributors
+Copyright © 2026 Hoito Cheng. All rights reserved.
+版权所有 © 2026 Hoito Cheng。保留所有权利。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Scope / 适用范围
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+These terms apply from the commit introducing this notice to original work
+in G4D-RR Dashboard for which Hoito Cheng holds the relevant rights, including
+code, interface designs, graphics and documentation. The exceptions in
+section 3 apply throughout.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本条款自引入本声明的提交起生效，适用于 G4D-RR Dashboard 中由 Hoito Cheng
+享有相应权利的原创代码、界面设计、图形和文档。第 3 条的例外适用于全文。
+
+2. Viewing and demonstration / 查看与演示
+
+You may view this repository and interact with the official online demo.
+You may share links to both. Except as stated in section 3, prior written
+permission from Hoito Cheng is required to copy, modify, redistribute,
+republish, deploy, sublicense or commercially exploit the covered work,
+in whole or in part. Giving credit alone is not permission.
+
+你可以查看本仓库、体验官方在线演示并分享两者的链接。除第 3 条所列情形外，
+未经 Hoito Cheng 事先书面许可，不得复制、修改、分发、再发布、另行部署、
+转授权或商业利用受本条款保护的全部或部分作品。仅注明出处不等于获得许可。
+
+Do not claim another person's work as your own. Do not submit the covered
+work as your own in competitions, coursework or research assessments.
+
+请勿将他人成果冒充为本人原创。不得将受本条款保护的作品冒充为自己的成果
+用于参赛、课程作业或科研评审。
+
+3. Existing rights and exceptions / 既有权利与例外
+
+These terms do not revoke or narrow any earlier MIT grant. Material already
+released under MIT remains available under those terms, including when
+that material appears in later versions. See docs/legacy-mit.txt and the
+last revision before this notice:
+https://github.com/HoitoCheng/g4d-rr-dashboard/tree/d7dbf8e4b6f43d79a7067f95034da148151bef49
+
+本条款不撤销或缩减此前已授予的 MIT 许可。已按 MIT 许可发布的内容仍适用原许可，
+即使这些内容也出现在后续版本中。原许可全文见 docs/legacy-mit.txt，
+本声明生效前的最后一个版本见上方链接。
+
+Third-party code, templates, dependencies, maps, imagery, data and other
+materials remain subject to their respective terms. Nothing here limits
+rights granted by GitHub's Terms of Service, including viewing and forking
+a public repository on GitHub, or rights provided by applicable law.
+
+第三方代码、模板、依赖库、地图、影像、数据及其他素材仍按各自条款使用。
+本声明不限制 GitHub 服务条款允许的站内查看、派生公开仓库（Fork）等权利，
+也不限制适用法律赋予的权利。
+
+Permission requests / 授权咨询
+https://github.com/HoitoCheng/g4d-rr-dashboard/issues

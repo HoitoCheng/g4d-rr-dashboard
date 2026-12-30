@@ -383,7 +383,7 @@
       "partner4": "<strong>Déploiement terrain & validation</strong> — Agences Nationales de Gestion des Catastrophes fournissant données terrain et retours opérationnels",
       "footerBuiltFor": "<strong>Conçu pour le Hackathon GNSS 4 Réduction des Risques de Catastrophes · Juin 2026</strong>",
       "footerLeveraging": "Exploitant le GNSS européen (Galileo/EGNOS) pour une Afrique plus sûre",
-      "footerAuthor": "Auteur : Hoito Cheng · Licence MIT · Open Source",
+      "footerAuthor": "© 2026 Hoito Cheng · Tous droits réservés · Démonstration uniquement",
       "footerContact": "GNSS pour la Réduction des Risques de Catastrophes · SATNAV Africa JPO",
       "missionDecisionLoop": "Boucle de decision mission",
       "dataConfidence": "Confiance des donnees",
@@ -454,7 +454,7 @@
       "scroll_hint": "Faites défiler pour commencer",
       "built_for": "Conçu pour le Hackathon GNSS 4 Réduction des Risques de Catastrophes",
       "leveraging": "Exploitant le GNSS européen (Galileo/EGNOS) pour une Afrique plus sûre",
-      "author": "Auteur : Hoito Cheng · Licence MIT · Open Source"
+      "author": "© 2026 Hoito Cheng · Tous droits réservés · Démonstration uniquement"
     },
     "nav": {
       "weather": "Couches meteo",

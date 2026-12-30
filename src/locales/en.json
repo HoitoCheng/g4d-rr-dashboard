@@ -386,7 +386,7 @@
       "partner4": "<strong>On-ground deployment & validation</strong> — National Disaster Management Agencies across Africa providing field data and operational feedback",
       "footerBuiltFor": "<strong>Built for GNSS 4 Disaster Risk Reduction Hackathon · June 2026</strong>",
       "footerLeveraging": "Leveraging European GNSS (Galileo/EGNOS) for a safer Africa",
-      "footerAuthor": "Author: Hoito Cheng · MIT License · Open Source",
+      "footerAuthor": "© 2026 Hoito Cheng · All rights reserved · For demonstration only",
       "footerContact": "GNSS for Disaster Risk Reduction · SATNAV Africa JPO",
       "missionDecisionLoop": "Mission Decision Loop",
       "dataConfidence": "Data Confidence",
@@ -457,7 +457,7 @@
       "scroll_hint": "Scroll to begin",
       "built_for": "Built for GNSS 4 Disaster Risk Reduction Hackathon",
       "leveraging": "Leveraging European GNSS (Galileo/EGNOS) for a safer Africa",
-      "author": "Author: Hoito Cheng · MIT License · Open Source"
+      "author": "© 2026 Hoito Cheng · All rights reserved · For demonstration only"
     },
     "nav": {
       "weather": "Weather layers",

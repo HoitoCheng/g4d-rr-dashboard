@@ -1,6 +1,7 @@
 {
   "name": "g4d-rr-dashboard",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "version": "1.0.0",
   "description": "GNSS-powered disaster risk reduction dashboard",
   "type": "module",

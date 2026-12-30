@@ -10,7 +10,7 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet)](https://leafletjs.com)
 [![NASA EONET](https://img.shields.io/badge/Data-NASA_EONET-02569B)](https://eonet.gsfc.nasa.gov/)
 [![Galileo](https://img.shields.io/badge/GNSS-Galileo-0B5E42)](https://www.gsc-europa.eu/)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Copyright: All rights reserved](https://img.shields.io/badge/Copyright-All%20rights%20reserved-344951)](LICENSE)
 
 G4D-RR maps disasters across Africa and helps response teams assess whether GNSS positioning is reliable enough for a drone mission.
 
@@ -326,8 +326,18 @@ Next:
 
 ---
 
-## License
+## Originality and Copyright | 原创与版权声明
 
-MIT © G4D-RR Dashboard Contributors
+**© 2026 Hoito Cheng · All rights reserved | 保留所有权利**
+
+Hoito Cheng led the design and development of G4D-RR Dashboard with AI assistance. The repository is public for viewing and demonstration. Copying, modifying, redistributing or independently deploying protected original work requires prior written permission. Do not present this project as your own in competitions or academic submissions.
+
+G4D-RR Dashboard 由 Hoito Cheng 主导设计与开发，开发过程中使用了 AI 辅助工具。本仓库公开供查看与演示。未经事先书面许可，不得复制、修改、再发布或另行部署受保护的原创内容。请勿将本项目冒充为个人原创成果参赛或提交作业、论文。
+
+Earlier MIT grants, third-party licenses, GitHub platform rights and statutory rights remain unaffected.
+
+此前的 MIT 授权、第三方许可、GitHub 平台允许的操作及法定权利均不受影响。
+
+[Full terms / 完整条款](LICENSE) · [Prior MIT license / 历史 MIT 许可](docs/legacy-mit.txt) · [Request permission / 申请授权](https://github.com/HoitoCheng/g4d-rr-dashboard/issues)
 
 Built for the GNSS 4 Disaster Risk Reduction Hackathon, using European GNSS concepts, Earth observation, open weather data, and browser-based response simulation.

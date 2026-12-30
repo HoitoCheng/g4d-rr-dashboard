@@ -502,7 +502,7 @@
       "partner4": "<strong>現場部署與驗證</strong>，提供一線資料和使用反饋",
       "footerBuiltFor": "<strong>為 GNSS 4 Disaster Risk Reduction 駭客鬆開發 · 2026 年 6 月</strong>",
       "footerLeveraging": "利用歐洲衛星導航系統（Galileo/EGNOS）提升非洲防災能力",
-      "footerAuthor": "作者：Hoito Cheng · MIT 許可 · 開源",
+      "footerAuthor": "© 2026 Hoito Cheng · 保留所有權利 · 僅供展示",
       "footerContact": "衛星導航與減災 · SATNAV Africa JPO",
       "missionDecisionLoop": "任務決策流程",
       "dataConfidence": "資料可信度",
@@ -573,7 +573,7 @@
       "scroll_hint": "滾動開始",
       "built_for": "為 GNSS 4 Disaster Risk Reduction 駭客鬆開發",
       "leveraging": "利用歐洲衛星導航系統提升非洲防災能力",
-      "author": "作者：Hoito Cheng · MIT 許可 · 開源"
+      "author": "© 2026 Hoito Cheng · 保留所有權利 · 僅供展示"
     },
     "nav": {
       "weather": "天氣圖層",
