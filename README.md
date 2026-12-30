@@ -1,4 +1,10 @@
-# G4D-RR Dashboard — GNSS-Guided Disaster Response
+<p align="center">
+  <a href="https://hoitocheng.github.io/g4d-rr-dashboard/">
+    <img src="public/icon-512.png" width="176" height="176" alt="G4D-RR logo: a satellite orbiting Africa">
+  </a>
+</p>
+
+<h1 align="center">G4D-RR Dashboard — GNSS-Guided Disaster Response</h1>
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet)](https://leafletjs.com)
