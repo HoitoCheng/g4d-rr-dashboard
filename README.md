@@ -6,7 +6,13 @@
 [![Galileo](https://img.shields.io/badge/GNSS-Galileo-0B5E42)](https://www.gsc-europa.eu/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-**One-line pitch:** G4D-RR turns live disaster signals into GNSS-qualified drone response decisions for Africa.
+G4D-RR maps disasters across Africa and helps response teams assess whether GNSS positioning is reliable enough for a drone mission.
+
+**[Open the dashboard](https://hoitocheng.github.io/g4d-rr-dashboard/#/demo1)** · [Explore the analysis view](#current-dashboard) · [See a simulated flight](#demo-script)
+
+![Satellite overview of Africa with disaster risk levels and a priority drought response in Khartoum](docs/g4d-overview.jpg)
+
+*These screenshots use the dashboard’s demo dataset. Drone missions are simulated.*
 
 This is not only a disaster map. It is a response decision loop:
 
@@ -35,9 +41,9 @@ G4D-RR connects these decisions in one browser dashboard:
 
 ## Current Dashboard
 
-The project currently ships one focused command dashboard:
+The **Analysis** tab shows monthly trends, environmental indicators and land degradation alongside regional alerts on the Positron map.
 
-- `/demo1` — Africa Disaster Monitor and Drone Response Console
+![Analysis charts and regional alerts across Africa on the light Positron basemap](docs/g4d-analysis.jpg)
 
 Main views:
 
@@ -85,6 +91,10 @@ This boundary is intentional: the project demonstrates how real disaster and GNS
 ---
 
 ## Demo Script
+
+![Simulated drone flight toward a wildfire near Jos, Nigeria, with telemetry and a Galileo satellite skyplot](docs/g4d-mission.jpg)
+
+The solid teal line shows the route already flown. The orange dashed line leads to the incident near Jos, Nigeria.
 
 Use this sequence for a short evaluation demo:
 
