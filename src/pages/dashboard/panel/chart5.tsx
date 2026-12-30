@@ -6,7 +6,7 @@ import { useDisasterStore } from "../stores/disaster";
 import { getLandDegradationCounts } from "@/disasterData";
 
 const DEGRADATION_COLORS: Record<string, string> = {
-  Critical: "#EF4444", Severe: "#F97316", Moderate: "#EAB308", Low: "#22C55E",
+  Critical: "#ce4139", Severe: "#c45316", Moderate: "#EAB308", Low: "#188466",
 };
 
 export default function Chart5() {
@@ -20,7 +20,7 @@ export default function Chart5() {
       option={{
         tooltip: {
           trigger: "item",
-          textStyle: { color: "#5a4a42" },
+          textStyle: { color: "#52646b" },
           backgroundColor: "rgba(255,245,232,0.95)",
           borderColor: "rgba(255,145,0,0.3)",
           borderWidth: 1,
@@ -33,7 +33,7 @@ export default function Chart5() {
           center: ["50%", "55%"],
           avoidLabelOverlap: true,
           itemStyle: { borderRadius: 4, borderColor: "#fff5e8", borderWidth: 2 },
-          label: { color: "#5a4a42", fontSize: 12 },
+          label: { color: "#52646b", fontSize: 12 },
           labelLine: { lineStyle: { color: "rgba(0,0,0,0.15)" } },
           animationDuration: 1000,
           animationEasing: "cubicOut",

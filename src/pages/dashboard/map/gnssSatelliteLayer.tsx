@@ -106,7 +106,7 @@ export default function GnssSatelliteLayer() {
       m.bindTooltip(
         `<b>${sat.name}</b><br/>Constellation: ${CONSTELLATION_LABELS[sat.constellation] || sat.constellation}<br/>` +
         `Elevation: ${sat.elevation}° | Azimuth: ${sat.azimuth}°<br/>Signal: ${sat.signalStrength} dBm<br/>` +
-        `${vis ? "✅ Visible" : "❌ Not Visible"}`,
+        `${vis ? "Visible" : "Not Visible"}`,
         { direction: "top", offset: L.point(0, -8) }
       );
       layer.addLayer(m);

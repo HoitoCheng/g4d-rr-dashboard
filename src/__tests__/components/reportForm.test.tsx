@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import React from "react";
 import { act } from "react";
 
 // ── Mock i18n ──
@@ -34,16 +33,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-// ── Mock emoji animations ──
-vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
-  const mk = (name: string) => {
-    const C = ({ children }: { children: React.ReactNode }) =>
-      React.createElement("span", { "data-testid": name }, children);
-    C.displayName = name;
-    return C;
-  };
-  return { PulseEmoji: mk("PulseEmoji"), SpinEmoji: mk("SpinEmoji"), FlickerEmoji: mk("FlickerEmoji") };
-});
 
 // ── Mutable store state ──
 let storeState = {

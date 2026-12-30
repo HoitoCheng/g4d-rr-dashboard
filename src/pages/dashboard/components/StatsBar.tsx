@@ -14,9 +14,10 @@ function estimateAffectedPopulation(events: DisasterEvent[]): number {
 }
 
 const Container = styled.div`
-  display:flex; align-items:center; gap:22px; color:#516168;
+  display:flex; align-items:center; gap:24px; color:#516168;
   font-size:13px; border-inline-end:1px solid #dce2e3; padding-inline-end:20px;
-  strong { font-size:17px; color:#212e34; font-variant-numeric:tabular-nums; }
+  span { display:grid; gap:2px; line-height:1.25; font-size:12px; }
+  strong { font-size:18px; color:#212e34; font-variant-numeric:tabular-nums; }
   @media(max-width:1100px){display:none}
 `;
 

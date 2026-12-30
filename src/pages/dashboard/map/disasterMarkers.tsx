@@ -1,3 +1,4 @@
+import { MapPin, CalendarDays, Database } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { Marker, Popup, Circle, useMap } from "react-leaflet";
@@ -64,6 +65,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
   const { hub, distance } = findNearestHub(data.lat, data.lng);
   const map = useMap();
   const selectedId = useDisasterStore((s) => s.selectedDisasterId);
+  const ring = selectedId === data.id ? "7px #dc2626bb" : `3px ${c.dot}55`;
   const autoNavigate = useDisasterStore((s) => s.autoNavigate);
 
   useEffect(() => {
@@ -99,7 +101,7 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
           className: "",
           html: `
             <div style="position:relative;width:28px;height:28px">
-              <div style="position:absolute;top:8px;left:8px;width:12px;height:12px;border-radius:50%;background:${c.dot};box-shadow:0 0 0 2px white,0 0 0 ${selectedId === data.id ? 7 : 3}px ${c.dot}55;z-index:2;"></div>
+              <div style="position:absolute;top:8px;left:8px;width:12px;height:12px;border-radius:50%;background:${c.dot};box-shadow:0 0 0 2px white,0 0 0 ${ring};z-index:2;"></div>
             </div>`,
           iconSize: [28, 28],
           iconAnchor: [14, 14],
@@ -151,15 +153,15 @@ function DisasterMarker({ data }: { data: DisasterEvent }) {
               }}
             >
               <div>
-                📍 {data.lat.toFixed(4)}, {data.lng.toFixed(4)}
+                <MapPin size={14} aria-hidden style={{verticalAlign:"middle"}}/> {data.lat.toFixed(4)}, {data.lng.toFixed(4)}
               </div>
               {data.eventDate && (
                 <div>
-                  📅 {data.eventDate}
+                  <CalendarDays size={14} aria-hidden style={{verticalAlign:"middle"}}/> {data.eventDate}
                   {data.daysAgo !== undefined && " (" + t("disasterList.daysAgo", { days: data.daysAgo }) + ")"}
                 </div>
               )}
-              {data.source && <div>📡 {data.source === "Mock" ? t("missionSummary.demoData") : data.source}</div>}
+              {data.source && <div><Database size={14} aria-hidden style={{verticalAlign:"middle"}}/> {data.source === "Mock" ? t("missionSummary.demoData") : data.source}</div>}
             </div>
 
             {/* Drone response info */}

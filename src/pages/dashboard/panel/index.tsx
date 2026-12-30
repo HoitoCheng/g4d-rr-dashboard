@@ -21,7 +21,7 @@ const DroneLayout = lazy(() => import("@/pages/dashboard/components/DroneLayout"
 
 const MapOverlay = styled.div`
   position:relative; height:100%; display:flex; flex-direction:column;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","PingFang TC","Microsoft YaHei","Segoe UI",sans-serif;
 `;
 
 const GridWrapper = styled.div`
@@ -32,17 +32,18 @@ const GridWrapper = styled.div`
   grid-template-rows: repeat(6, minmax(0, 1fr));
   gap: 20px;
   padding: 16px 16px 92px;
-  @media (max-width: 650px) { padding: 10px 10px 82px; }
-  animation: fadeIn 0.35s ease-out;
+  @media (max-width: 650px) { padding: 10px 10px 92px; }
+  font-variant-numeric: tabular-nums;
+  @media(prefers-reduced-motion:no-preference){animation: fadeIn .16s ease-out;}
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 `;
 
 export default function Content() {
-  useTranslation();
+  const { i18n } = useTranslation();
   const mode = useDashboardViewStore((s) => s.mode);
   const projectIntro = useDashboardViewStore((s) => s.projectIntro);
   const drone = useDroneStore((s) => s.drone);
@@ -51,7 +52,7 @@ export default function Content() {
   const Frame = mode && !projectIntro && !bar ? Fragment : AutoFit;
 
   return (
-    <MapOverlay>
+    <MapOverlay lang={i18n.language} dir={i18n.dir()}>
       <Header />
       <Frame>
       <Suspense fallback={<GridWrapper><SkeletonWeatherGrid /></GridWrapper>}>

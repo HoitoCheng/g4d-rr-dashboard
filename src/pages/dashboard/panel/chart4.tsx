@@ -13,18 +13,18 @@ export default function Chart4() {
   const envStats = getEnvStats(events);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", color: "#5a4a42" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", color: "#52646b" }}>
       <div style={{ display: "flex", gap: 12, justifyContent: "center", marginBottom: 8 }}>
         <div style={{ textAlign: "center" }}>
           <NumberAnimation value={avgEnv} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#EA580C" }} />
           <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>{t("metrics.avg", "Avg Env Index")}</div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <NumberAnimation value={Math.round(Number(envStats.avgNdvi) * 100)} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#22C55E" }} />
+          <NumberAnimation value={Math.round(Number(envStats.avgNdvi) * 100)} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#188466" }} />
           <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>NDVI %</div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <NumberAnimation value={envStats.avgMoisture} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#3B82F6" }} />
+          <NumberAnimation value={envStats.avgMoisture} duration={1.5} options={{}} style={{ fontSize: 28, fontWeight: 700, color: "#437887" }} />
           <div style={{ fontSize: 12, color: "rgba(0,0,0,0.4)" }}>{t("metrics.soil", "Soil H₂O")}</div>
         </div>
       </div>
@@ -35,13 +35,13 @@ export default function Chart4() {
           xAxis: {
             type: "category",
             data: ["NDVI", t("metrics.soil", "Moisture"), t("metrics.stress", "Water Stress")],
-            axisLabel: { color: "#5a4a42", fontSize: 11 },
+            axisLabel: { color: "#52646b", fontSize: 11 },
             axisLine: { lineStyle: { color: "rgba(0,0,0,0.1)" } },
             axisTick: { show: false },
           },
           yAxis: {
             type: "value", max: 100,
-            axisLabel: { color: "#5a4a42", fontSize: 11 },
+            axisLabel: { color: "#52646b", fontSize: 11 },
             splitLine: { lineStyle: { color: "rgba(0,0,0,0.05)" } },
           },
           series: [{
@@ -50,9 +50,9 @@ export default function Chart4() {
             animationDuration: 800,
             animationEasing: "cubicOut",
             data: [
-              { value: Math.round(Number(envStats.avgNdvi) * 100), itemStyle: { color: "#22C55E" } },
-              { value: envStats.avgMoisture, itemStyle: { color: "#3B82F6" } },
-              { value: envStats.avgWaterStress, itemStyle: { color: "#F97316" } },
+              { value: Math.round(Number(envStats.avgNdvi) * 100), itemStyle: { color: "#188466" } },
+              { value: envStats.avgMoisture, itemStyle: { color: "#437887" } },
+              { value: envStats.avgWaterStress, itemStyle: { color: "#c45316" } },
             ],
           }],
         }}

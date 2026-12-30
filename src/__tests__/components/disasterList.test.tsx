@@ -26,16 +26,6 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-// ── Mock emoji animations ──
-vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
-  const mk = (name: string) => {
-    const C = ({ children }: { children: React.ReactNode }) =>
-      React.createElement("span", { "data-testid": name }, children);
-    C.displayName = name;
-    return C;
-  };
-  return { PulseEmoji: mk("PulseEmoji"), SpinEmoji: mk("SpinEmoji"), FlickerEmoji: mk("FlickerEmoji") };
-});
 
 // ── Mock Skeleton ──
 vi.mock("@/pages/dashboard/components/Skeleton", () => ({

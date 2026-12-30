@@ -1,348 +1,139 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { useDroneStore } from "../stores/drone";
 import { useDisasterStore } from "../stores/disaster";
 import { planMission } from "@/services/pathPlanningService";
+import { aircraft, base, confirmed, delivery, destination, sweep } from "./flightIcons";
 
-function svgIcon(svg: string, size: number) {
-  return L.divIcon({
-    className: "",
-    html: `<div style="width:${size}px;height:${size}px;line-height:1">${svg}</div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+function flightPath(start: L.LatLng, end: L.LatLng) {
+  const local = start.distanceTo(end) < 100;
+  const longitudeScale = Math.cos(start.lat * Math.PI / 180);
+  const path = Array.from({ length: 121 }, (_, i) => {
+    const t = i / 120;
+    // A local survey circuit when the launch site and incident share a city centre.
+    const arc = local ? 0 : Math.sin(t * Math.PI) * 0.085;
+    const north = local ? 160 * Math.sin(t * 2 * Math.PI) / 111320
+      : arc * (end.lng - start.lng) * longitudeScale;
+    const east = local ? 160 * (1 - Math.cos(t * 2 * Math.PI)) / 111320
+      : -arc * (end.lat - start.lat);
+    return L.latLng(start.lat + (end.lat - start.lat) * t + north,
+      start.lng + (end.lng - start.lng) * t + east / longitudeScale);
   });
+  return { path, local, longitudeScale };
 }
 
-const DRONE_SVG = `<svg viewBox="0 0 64 64" fill="none"><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity=".35"/></filter><g filter="url(#s)"><circle cx="32" cy="32" r="29" fill="#fff" opacity=".92"/><ellipse cx="32" cy="42" rx="13" ry="4" fill="#ff6715" opacity="0.85"/><rect x="28" y="22" width="8" height="18" rx="3" fill="#ff6715"/><line x1="13" y1="28" x2="28" y2="25" stroke="#ff6715" stroke-width="3" stroke-linecap="round"/><line x1="51" y1="28" x2="36" y2="25" stroke="#ff6715" stroke-width="3" stroke-linecap="round"/><ellipse cx="11" cy="24" rx="9" ry="3" fill="#ff6715" opacity="0.7"/><ellipse cx="53" cy="24" rx="9" ry="3" fill="#ff6715" opacity="0.7"/><rect x="31" y="29" width="2" height="8" rx="0.5" fill="#fff"/><rect x="29" y="32" width="6" height="2" rx="0.5" fill="#fff"/><circle cx="32" cy="20" r="3" fill="#e74c3c" opacity="0.95"/></g></svg>`;
-const FIRE_SVG = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 4C24 4 12 18 12 28C12 34.627 17.373 40 24 40C30.627 40 36 34.627 36 28C36 18 24 4 24 4Z" fill="#e74c3c" opacity="0.85"/><path d="M24 10C24 10 16 20 16 28C16 32.418 19.582 36 24 36C28.418 36 32 32.418 32 28C32 20 24 10 24 10Z" fill="#ff6715" opacity="0.7"/><path d="M24 16C24 16 20 23 20 28C20 30.209 21.791 32 24 32C26.209 32 28 30.209 28 28C28 23 24 16 24 16Z" fill="#fdb961" opacity="0.6"/></svg>`;
-const PERSON_SVG = `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="14" r="6" fill="#27ae60" opacity="0.9"/><path d="M12 42C12 33.716 17.373 28 24 28C30.627 28 36 33.716 36 42" fill="#27ae60" opacity="0.8"/><rect x="23" y="10" width="2" height="8" rx="0.5" fill="#fff"/><rect x="20" y="13" width="8" height="2" rx="0.5" fill="#fff"/><circle cx="24" cy="28" r="14" stroke="#e74c3c" stroke-width="1.5" fill="none" opacity="0.5" stroke-dasharray="3,3"/></svg>`;
-const DROP_SVG = `<svg viewBox="0 0 48 48" fill="none"><path d="M24 8C14.627 8 8 14.627 8 20H40C40 14.627 33.373 8 24 8Z" fill="#3498db" opacity="0.7"/><line x1="24" y1="20" x2="24" y2="32" stroke="#3498db" stroke-width="1.2"/><rect x="18" y="30" width="12" height="10" rx="2" fill="#e67e22"/><rect x="21" y="33" width="6" height="4" rx="1" fill="#fff" opacity="0.5"/></svg>`;
-const SYNC_SVG = `<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="36" rx="8" ry="5" fill="#9b59b6" opacity="0.6"/><rect x="22" y="8" width="4" height="18" rx="1" fill="#9b59b6"/><path d="M14 26C14 26 20 20 24 20C28 20 34 26 34 26" fill="none" stroke="#9b59b6" stroke-width="2" opacity="0.8"/><path d="M16 16C16 16 20 12 24 12C28 12 32 16 32 16" fill="none" stroke="#9b59b6" stroke-width="1.5" opacity="0.5"/></svg>`;
-
-const DRONE_ACTIVE_ICON = svgIcon(DRONE_SVG, 52);
-const FIRE_ICON = svgIcon(FIRE_SVG, 32);
-const PERSON_ICON = svgIcon(PERSON_SVG, 32);
-const DROP_ICON = svgIcon(DROP_SVG, 32);
-const SYNC_ICON = svgIcon(SYNC_SVG, 40);
-
-type ManagedLayers = L.Layer[] & { _cleanup?: () => void };
-
-/** Generate smooth curved path points between two coordinates */
-function buildFlightPath(fromLat: number, fromLng: number, toLat: number, toLng: number, steps: number) {
-  const points: [number, number][] = [];
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    // S-curve offset for a realistic curved path
-    const curve = Math.sin(t * Math.PI) * 0.4;
-    const lat = fromLat + (toLat - fromLat) * t + curve * (toLng - fromLng) * 0.15;
-    const lng = fromLng + (toLng - fromLng) * t - curve * (toLat - fromLat) * 0.15;
-    points.push([lat, lng]);
-  }
-  points.push([toLat, toLng]);
-  return points;
-}
+const durations: Record<string, number> = { takeoff: 6500, rescue: 4000, drop: 3000, upload: 2400 };
 
 export default function DroneSimulation() {
   const map = useMap();
-  const drone = useDroneStore((s) => s.drone);
-  const droneAction = useDroneStore((s) => s.droneAction);
-  const layersRef = useRef<L.Layer[]>([]);
+  const drone = useDroneStore(s => s.drone);
+  const action = useDroneStore(s => s.droneAction);
 
   useEffect(() => {
-    if (!drone || !droneAction) {
-      layersRef.current.forEach((l) => l.remove());
-      layersRef.current = [];
-      return;
-    }
-
-    layersRef.current.forEach((l) => l.remove());
-    layersRef.current = [];
-    const allLayers: ManagedLayers = [];
-    const type = droneAction.split("-")[0];
-
-    // Read events and gnssStatus directly from store — non-reactively,
-    // so this effect only re-runs when drone/droneAction actually changes
-    const { events, gnssStatus, selectedDisasterId } = useDisasterStore.getState();
-
-    const highRiskEvents = events.filter((e) => e.riskLevel === "High");
-    const selectedEvent = events.find((event) => event.id === selectedDisasterId);
-    const target = selectedEvent ?? (highRiskEvents.length > 0 ? highRiskEvents[0] : events[0]);
+    if (!drone || !action) return;
+    const [phase, mode] = action.split("-");
+    const { events, selectedDisasterId, gnssStatus } = useDisasterStore.getState();
+    const target = useDroneStore.getState().missionTarget
+      ?? events.find(e => e.id === selectedDisasterId)
+      ?? events.find(e => e.riskLevel === "High") ?? events[0];
     if (!target) return;
 
-    const missionPlan = planMission({ lat: target.lat, lng: target.lng });
-    const launch = missionPlan.sortieLaunch;
-    const gnssInfo = gnssStatus
-      ? `Galileo: ${gnssStatus.visibleCount}/30 | GDOP: ${gnssStatus.gdop.toFixed(1)}`
-      : "Acquiring GNSS...";
-
-    // ── Common: flight path from local launch site to target ──
-    const flightPath = buildFlightPath(launch.lat, launch.lng, target.lat, target.lng, 90);
-
-    // Planned route (dashed line)
-    const route = L.polyline(
-      [[launch.lat, launch.lng], [target.lat, target.lng]],
-      { color: "#ff6715", weight: 3, dashArray: "8, 6", opacity: 0.68, interactive: false }
-    ).addTo(map);
-    allLayers.push(route);
-
-    const launchMarker = L.circleMarker([launch.lat, launch.lng], {
-      radius: 8,
-      color: "#16a34a",
-      fillColor: "#22c55e",
-      fillOpacity: 0.9,
-      weight: 2,
-      interactive: false,
-    }).addTo(map);
-    allLayers.push(launchMarker);
-
-    // Disaster zone indicator
-    const zone = L.circle([target.lat, target.lng], {
-      radius: 60000,
-      color: "#e74c3c",
-      fillColor: "#e74c3c",
-      fillOpacity: 0.06,
-      weight: 1,
-      opacity: 0.4,
-      interactive: false,
-    }).addTo(map);
-    allLayers.push(zone);
-
-    // Disaster marker at target
-    const eventMarker = L.marker([target.lat, target.lng], {
-      icon: target.type === "Wildfire" ? FIRE_ICON : DROP_ICON,
-    }).addTo(map);
-    eventMarker.bindPopup(
-      `<b>${target.type}</b><br/>${target.location}<br/>Risk: ${target.riskLevel}`
-    );
-    allLayers.push(eventMarker);
-
-    if (type === "preview") {
-      const standby = L.marker([launch.lat, launch.lng], { icon: DRONE_ACTIVE_ICON }).addTo(map);
-      standby.bindPopup(
-        `<b>${missionPlan.sortieLaunchName}</b><br/>Civil drone ready<br/>${missionPlan.sortieDistanceKm} km sortie → ${target.location}`
-      );
-      allLayers.push(standby);
-      map.fitBounds([[launch.lat, launch.lng], [target.lat, target.lng]], {
-        padding: [120, 120],
-        maxZoom: 10,
-        animate: true,
-        duration: 1.2,
+    const plan = planMission(target);
+    const start = L.latLng(plan.sortieLaunch.lat, plan.sortieLaunch.lng);
+    const end = L.latLng(target.lat, target.lng);
+    const { path, local, longitudeScale } = flightPath(start, end);
+    const layers = L.layerGroup().addTo(map);
+    const marker = (point: L.LatLng, icon: L.DivIcon, zIndexOffset: number) =>
+      L.marker(point, { icon, zIndexOffset, interactive: false, keyboard: false }).addTo(layers);
+    const flying = phase === "preview" || phase === "takeoff";
+    const frameMap = () => {
+      const { x: w, y: h } = map.getSize();
+      const phone = w <= 650;
+      const left = phone ? 28 : Math.min(w * .55, 456);
+      const right = w > 1100 ? w / 4 + 36 : 28;
+      const rtl = document.querySelector("header")?.matches(":dir(rtl)");
+      const top = Math.min(184, h * .24);
+      const bottom = phone ? Math.max(104, (h - 160) * .54 + 110) : 124;
+      const bounds = flying ? L.latLngBounds(path) : L.latLngBounds([end]);
+      map.fitBounds(bounds, {
+        paddingTopLeft: [rtl ? right : left, top],
+        paddingBottomRight: [rtl ? left : right, Math.min(bottom, h - top - 56)],
+        maxZoom: local ? 16 : flying ? 15 : 12,
+        animate: false,
       });
-    }
-
-    // ── Takeoff: smooth 60fps animated flight ──
-    if (type === "takeoff") {
-      const trail = L.polyline([], {
-        color: "#ff6715", weight: 3, opacity: 0.7, interactive: false,
-      }).addTo(map);
-      allLayers.push(trail);
-
-      const droneMarker = L.marker([launch.lat, launch.lng], { icon: DRONE_ACTIVE_ICON }).addTo(map);
-      allLayers.push(droneMarker);
-
-      // Persistent pulse ring (reuse instead of recreate)
-      const pulse = L.circleMarker(flightPath[0], {
-        radius: 10, color: "#ff6715", fillColor: "#ff6715",
-        fillOpacity: 0.15, weight: 1, opacity: 0.3, interactive: false,
-      }).addTo(map);
-      allLayers.push(pulse);
-
-      const totalSteps = flightPath.length;
-      const startTime = performance.now();
-      let animId = 0;
-
-      function frame(now: number) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / (totalSteps * 55), 1); // visible flight, about 5s
-        const idx = Math.min(Math.floor(progress * totalSteps), totalSteps - 1);
-
-        const pt = flightPath[idx];
-        droneMarker.setLatLng(pt);
-        trail.setLatLngs(flightPath.slice(0, idx + 1));
-        pulse.setLatLng(pt);
-        pulse.setRadius(10 + Math.sin(progress * 16) * 5);
-
-        // Telemetry
-        const speed = 55 + Math.round(Math.sin(progress * 20) * 12);
-        const heading = idx < totalSteps - 1
-          ? Math.abs(Math.round(Math.atan2(
-              flightPath[idx + 1][1] - pt[1], flightPath[idx + 1][0] - pt[0]
-            ) * 180 / Math.PI)) % 360
-          : 0;
-
-        useDroneStore.setState({
-          droneTelemetry: {
-            lat: pt[0], lng: pt[1], alt: 80 + Math.round(Math.sin(progress * 12) * 30),
-            speed, heading, hdop: gnssStatus?.hdop ?? 1.2,
-          },
-        });
-
-        if (progress < 1) {
-          animId = requestAnimationFrame(frame);
-        } else {
-          useDroneStore.setState({ droneAnimDone: true });
-        }
-      }
-
-      animId = requestAnimationFrame(frame);
-      allLayers._cleanup = () => cancelAnimationFrame(animId);
-      map.fitBounds([[launch.lat, launch.lng], [target.lat, target.lng]], {
-        padding: [120, 120],
-        maxZoom: 10,
-        animate: true,
-        duration: 1.2,
-      });
-    }
-
-    // ── Rescue: IR scan with rotating scan line ──
-    if (type === "rescue") {
-      const person = L.marker([target.lat + 0.08, target.lng - 0.08], {
-        icon: PERSON_ICON,
-      }).addTo(map);
-      person.bindPopup(`IR Target Found<br/>${target.location}<br/>Galileo SAR Confirmed`);
-      allLayers.push(person);
-
-      // Scanning ring that pulses (40 cycles then complete)
-      let scanStep = 0;
-      const scan = setInterval(() => {
-        if (scanStep >= 40) {
-          clearInterval(scan);
-          useDroneStore.setState({ droneAnimDone: true });
-          return;
-        }
-        // Remove old scan ring
-        if (allLayers.length > 4) {
-          const old = allLayers[4];
-          if (old && "_isScan" in old) {
-            old.remove();
-            allLayers.splice(4, 1);
-          }
-        }
-        const r = 3000 + (scanStep % 20) * 1500;
-        const scanRing = L.circle([target.lat + 0.08, target.lng - 0.08], {
-          radius: r,
-          color: "#e74c3c",
-          fillColor: "#e74c3c",
-          fillOpacity: Math.max(0, 0.12 - (scanStep % 20) * 0.006),
-          weight: 1.5,
-          opacity: Math.max(0, 0.5 - (scanStep % 20) * 0.025),
-          interactive: false,
-        });
-        Object.assign(scanRing, { _isScan: true });
-        scanRing.addTo(map);
-        allLayers.push(scanRing);
-        scanStep++;
-      }, 100);
-
-      allLayers._cleanup = () => clearInterval(scan);
-      map.flyTo([target.lat, target.lng], 9, { duration: 1.5 });
-    }
-
-    // ── Supply drop ──
-    if (type === "drop") {
-      // Animate parachute drop
-      const startAlt = L.marker([target.lat, target.lng + 0.05], {
-        icon: DROP_ICON,
-      }).addTo(map);
-      allLayers.push(startAlt);
-
-      let dropStep = 0;
-      const drop = setInterval(() => {
-        if (dropStep > 15) {
-          clearInterval(drop);
-          startAlt.setLatLng([target.lat, target.lng]);
-          // Drop zone confirmation
-          const zone2 = L.circle([target.lat, target.lng], {
-            radius: 2000,
-            color: "#27ae60",
-            fillColor: "#27ae60",
-            fillOpacity: 0.15,
-            weight: 2,
-            opacity: 0.6,
-            interactive: false,
-          }).addTo(map);
-          allLayers.push(zone2);
-
-          // Success flash
-          const flash = L.circleMarker([target.lat, target.lng], {
-            radius: 20,
-            color: "#27ae60",
-            fillColor: "#27ae60",
-            fillOpacity: 0.4,
-            weight: 0,
-            interactive: false,
-          }).addTo(map);
-          allLayers.push(flash);
-          setTimeout(() => flash.remove(), 800);
-
-          useDroneStore.setState({
-            droneTelemetry: {
-              lat: target.lat, lng: target.lng, alt: 0,
-              speed: 0, heading: 0, hdop: gnssStatus?.hdop ?? 1.2,
-            },
-            droneAnimDone: true,
-          });
-          return;
-        }
-        const t = dropStep / 15;
-        const eased = 1 - Math.pow(1 - t, 1.5);
-        const offset = 0.05 * (1 - eased);
-        startAlt.setLatLng([target.lat + offset * 0.3, target.lng + offset * 0.3]);
-        useDroneStore.setState({
-          droneTelemetry: {
-            lat: target.lat, lng: target.lng, alt: Math.round(150 * (1 - eased)),
-            speed: 12 + dropStep * 2, heading: 180, hdop: gnssStatus?.hdop ?? 1.2,
-          },
-        });
-        dropStep++;
-      }, 100);
-
-      allLayers._cleanup = () => clearInterval(drop);
-      map.flyTo([target.lat, target.lng], 10, { duration: 1.5 });
-    }
-
-    // ── Upload to G4D ──
-    if (type === "upload") {
-      // Scanning upload animation
-      let upStep = 0;
-      const upload = setInterval(() => {
-        if (upStep > 30) {
-          clearInterval(upload);
-          useDroneStore.setState({ droneAnimDone: true });
-          return;
-        }
-        // Expanding ring from center
-        const c = map.getCenter();
-        const ring = L.circle(c, {
-          radius: upStep * 10000,
-          color: "#9b59b6",
-          fillColor: "#9b59b6",
-          fillOpacity: Math.max(0, 0.06 - upStep * 0.002),
-          weight: 1,
-          opacity: Math.max(0, 0.3 - upStep * 0.01),
-          interactive: false,
-        }).addTo(map);
-        allLayers.push(ring);
-
-        if (upStep === 15) {
-          const sync = L.marker(c, { icon: SYNC_ICON }).addTo(map);
-          sync.bindPopup(`Data Sync Complete<br/>${events.length} events uploaded<br/>${gnssInfo}`);
-          allLayers.push(sync);
-        }
-        upStep++;
-      }, 80);
-
-      allLayers._cleanup = () => clearInterval(upload);
-    }
-
-    layersRef.current = allLayers;
-
-    return () => {
-      allLayers._cleanup?.();
-      allLayers.forEach((l) => l.remove());
     };
-  }, [drone, droneAction, map]);
+    frameMap();
+    map.on("resize", frameMap);
+    const line = { interactive:false, smoothFactor:0.3 };
+    L.polyline(path, { ...line, weight:6, color:"#fff", opacity:.9 }).addTo(layers);
+    L.polyline(path, { ...line, weight:3, color:"#b74309", dashArray:"7 7" }).addTo(layers);
+    const trail = L.polyline(flying ? [] : path, { ...line, weight:3, color:"#00756b" }).addTo(layers);
+    if (!local) marker(start, base, 1500);
+    marker(end, destination, 1600);
+    const vehicle = marker(flying ? start : end, aircraft, 2400);
+    const body = vehicle.getElement()!;
+    const radar = phase === "rescue" ? marker(end, sweep, 1200) : null;
+    const parcel = phase === "drop" ? marker(end, delivery, 2500) : null;
+    const duration = durations[phase] * (mode === "quick" ? .48 : 1);
+    const started = performance.now();
+    let frameId = 0;
+    let lastUpdate = -Infinity;
+    const bearing = (i: number) => {
+      const a = path[i], b = path[i+1];
+      return (Math.round(Math.atan2((b.lng-a.lng)*longitudeScale, b.lat-a.lat)*180/Math.PI)+360)%360;
+    };
+    body.style.setProperty("--bearing", bearing(flying ? 0 : path.length-2) + "deg");
+    function hover(amount: number) {
+      body.style.setProperty("--lift", -52 * amount + "px");
+      body.style.setProperty("--drift", -60 * amount + "px");
+    }
+    if (!flying) hover(1);
+    if (phase === "preview") body.classList.add("idle");
 
+    function animate(now: number) {
+      const t = Math.max(0, Math.min((now-started)/duration, 1));
+      const distance = t*t*(3-2*t) * (path.length-1);
+      const i = Math.min(Math.floor(distance), path.length-2);
+      const a = path[i], b = path[i+1];
+      const position = flying ? L.latLng(a.lat+(b.lat-a.lat)*(distance-i), a.lng+(b.lng-a.lng)*(distance-i)) : end;
+      const heading = bearing(flying ? i : path.length-2);
+      if (flying) {
+        vehicle.setLatLng(position);
+        body.style.setProperty("--bearing", heading + "deg");
+        hover(Math.max(0, (t-.88)/.12));
+        trail.setLatLngs([...path.slice(0,i+1),position]);
+      }
+      radar?.getElement()?.style.setProperty("--scan", t*720 + "deg");
+      parcel?.getElement()?.style.setProperty("--fall", -112*(1-t) + "px");
+      if (t === 1) {
+        radar?.remove();
+        parcel?.remove();
+        if (!flying) marker(end, confirmed, 2600);
+        if (phase === "upload") body.classList.add("idle");
+      }
+      // The map moves at display rate; numeric readouts only need ten updates per second.
+      if (now-lastUpdate >= 100 || t === 1) {
+        lastUpdate = now;
+        const altitude = plan.optimalAltitudeM * (flying ? Math.min(1,t*6) : 1);
+        useDroneStore.setState({
+          actionProgress: Math.floor(t*100),
+          droneAnimDone: t === 1,
+          droneTelemetry: {
+            lat:position.lat, lng:position.lng, alt:Math.round(altitude),
+            speed:flying ? Math.round(19.4*Math.min(1,t*6,(1-t)*6)*10)/10 : 0,
+            heading, hdop:gnssStatus?.hdop ?? 1.2,
+          },
+        });
+      }
+      if (t < 1) frameId = requestAnimationFrame(animate);
+    }
+    if (duration) frameId = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frameId);
+      map.off("resize", frameMap);
+      layers.remove();
+    };
+  }, [drone, action, map]);
   return null;
 }

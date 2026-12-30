@@ -9,6 +9,7 @@
       "population": "African population affected",
       "update": "real-time"
     },
+    "basemap": { "map": "Map", "satellite": "Satellite" },
     "charts": {
       "justUpdated": "Just updated",
       "updatedAgo": "Updated {{when}}",
@@ -61,26 +62,26 @@
         "altitude": "Altitude",
         "speed": "Speed",
         "heading": "Heading",
-        "inFlight": "✈ In Flight",
-        "complete": "✅ Complete",
-        "standby": "🛸 Standby",
+        "inFlight": "In Flight",
+        "complete": "Complete",
+        "standby": "Standby",
         "droneStandby": "Drone Standby",
         "telemetryNote": "Real-time telemetry will appear after mission start"
       },
       "quickActions": {
         "title": "Quick Actions",
         "subtitle": "MISSION CONTROL",
-        "autoTakeoff": "🚁 Auto Takeoff & Patrol",
-        "infraredRescue": "🔍 Infrared Search & Rescue",
-        "supplyDrop": "📦 Emergency Supply Drop",
-        "uploadData": "☁️ Upload to G4D-RR Dashboard",
-        "runMission": "▶ Run Full Mission",
-        "running": "⏳ Running...",
-        "abort": "⏹ Abort",
-        "reset": "🔄 Reset",
-        "missionComplete": "✅ Mission Complete",
-        "autoQuickMission": "⚡ Auto Quick Mission",
-        "autoQuickRunning": "⚡ Running..."
+        "autoTakeoff": "Auto Takeoff & Patrol",
+        "infraredRescue": "Infrared Search & Rescue",
+        "supplyDrop": "Emergency Supply Drop",
+        "uploadData": "Upload to G4D-RR Dashboard",
+        "runMission": "Run Full Mission",
+        "running": "Running...",
+        "abort": "Abort",
+        "reset": "Reset",
+        "missionComplete": "Mission Complete",
+        "autoQuickMission": "Auto Quick Mission",
+        "autoQuickRunning": "Running..."
       },
       "missionLog": {
         "title": "Mission Log",
@@ -95,22 +96,22 @@
         "upload": "Upload to G4D-RR"
       },
       "mission": {
-        "initiated": "🛰️ Mission sequence initiated",
-        "disaster": "📍 Disaster: {{type}} @ {{location}}",
-        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
-        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
-        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
-        "waypoints": "🛤️ Waypoints: {{count}} nodes calculated",
+        "initiated": "Mission sequence initiated",
+        "disaster": "Disaster: {{type}} @ {{location}}",
+        "hub": "Regional response hub: {{name}}, {{country}}",
+        "distance": "Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
+        "waypoints": "Waypoints: {{count}} nodes calculated",
         "gnssRef": "GNSS reference frame established",
-        "aborted": "🛑 Mission aborted by operator",
-        "reset": "🔄 Mission state reset",
-        "complete": "🏁 Mission complete · All objectives achieved",
-        "synced": "📊 Drone telemetry and sensor data synced to G4D-RR dashboard",
-        "takeoff": "🚁 {{label}} | Multi-GNSS positioning active",
-        "rescue": "📡 {{label}} | Thermal imaging + AI detection",
-        "drop": "📦 {{label}} | Precision air-drop < 3m CEP",
-        "upload": "☁️ {{label}} | {{count}} events synced",
-        "target": "🎯 {{type}} @ {{location}}",
+        "aborted": "Mission aborted by operator",
+        "reset": "Mission state reset",
+        "complete": "Mission complete · All objectives achieved",
+        "synced": "Drone telemetry and sensor data synced to G4D-RR dashboard",
+        "takeoff": "{{label}} | Multi-GNSS positioning active",
+        "rescue": "{{label}} | Thermal imaging + AI detection",
+        "drop": "{{label}} | Precision air-drop < 3m CEP",
+        "upload": "{{label}} | {{count}} events synced",
+        "target": "{{type}} @ {{location}}",
         "consoleReady": "Drone console ready",
         "preFlight": "G4D-RR drone module · pre-flight checks pending",
         "intake": "Incident intake",
@@ -127,9 +128,9 @@
         "deliverDetail": "Precision drop of comms relay, medical kit or sensor node.",
         "sync": "Sync & report",
         "syncDetail": "Upload telemetry, imagery, detection logs to G4D-RR dashboard.",
-        "autoQuickStart": "⚡ Auto quick mission sequence started",
-        "autoQuickComplete": "⚡ Auto quick mission complete",
-        "launchSite": "🚁 Local launch: {{name}}, {{country}} ({{kind}})"
+        "autoQuickStart": "Auto quick mission sequence started",
+        "autoQuickComplete": "Auto quick mission complete",
+        "launchSite": "Local launch: {{name}}, {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS OK · Ready for Takeoff",
@@ -303,13 +304,13 @@
       "compHeader": "City · Temp · Wind · Vis · Cloud",
       "alertsDetail": "Alerts Detail",
       "alertsTag": "ALERTS",
-      "alertHeat": "🔴 Heat: {{count}} cities >35°C",
-      "alertNoHeat": "✅ No extreme heat",
-      "alertWind": "🟡 Wind: {{count}} cities",
-      "alertNoWind": "✅ No strong wind",
-      "alertVis": "🟠 Low vis: {{count}} cities",
-      "alertNormalVis": "✅ Normal visibility",
-      "estimatedData": "⚠ Estimated — API unreachable"
+      "alertHeat": "Heat: {{count}} cities >35°C",
+      "alertNoHeat": "No extreme heat",
+      "alertWind": "Wind: {{count}} cities",
+      "alertNoWind": "No strong wind",
+      "alertVis": "Low vis: {{count}} cities",
+      "alertNormalVis": "Normal visibility",
+      "estimatedData": "Estimated — API unreachable"
     },
     "project": {
       "title": "G4D-RR Dashboard",
@@ -397,7 +398,7 @@
       "loopAssess": "<strong>Assess</strong> Weather and environmental risk inform the response decision."
     },
     "language": {
-      "selector": "🌐 Language"
+      "selector": "Language"
     },
     "common": {
       "noData": "No data available",

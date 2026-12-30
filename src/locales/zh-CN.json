@@ -122,6 +122,7 @@
       "population": "人受影响（估算）",
       "update": "实时"
     },
+    "basemap": { "map": "地图", "satellite": "卫星影像" },
     "charts": {
       "justUpdated": "刚刚更新",
       "updatedAgo": "{{when}}更新",

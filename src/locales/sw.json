@@ -9,6 +9,7 @@
       "population": "watu wa Afrika walioathirika",
       "update": "wakati halisi"
     },
+    "basemap": { "map": "Ramani", "satellite": "Setilaiti" },
     "charts": {
       "justUpdated": "Imesasishwa sasa",
       "updatedAgo": "Imesasishwa {{when}}",
@@ -61,24 +62,24 @@
         "altitude": "Mwinuko",
         "speed": "Kasi",
         "heading": "Mwelekeo",
-        "inFlight": "✈ Angani",
-        "complete": "✅ Imekamilika",
-        "standby": "🛸 Tayari",
+        "inFlight": "Angani",
+        "complete": "Imekamilika",
+        "standby": "Tayari",
         "droneStandby": "Ndege Iko Tayari",
         "telemetryNote": "Vipimo vya wakati halisi vitaonekana baada ya kuanza misheni"
       },
       "quickActions": {
         "title": "Vitendo vya Haraka",
         "subtitle": "UDHIBITI WA MISHENI",
-        "autoTakeoff": "🚁 Kupaa Kiotomatiki na Doria",
-        "infraredRescue": "🔍 Utafutaji na Uokoaji wa IR",
-        "supplyDrop": "📦 Kushusha Vifaa vya Dharura",
-        "uploadData": "☁️ Pakia kwenye G4D-RR",
-        "runMission": "▶ Anzisha Misheni Kamili",
-        "running": "⏳ Inaendelea...",
-        "abort": "⏹ Sitisha",
-        "reset": "🔄 Weka Upya",
-        "missionComplete": "✅ Misheni Imekamilika"
+        "autoTakeoff": "Kupaa Kiotomatiki na Doria",
+        "infraredRescue": "Utafutaji na Uokoaji wa IR",
+        "supplyDrop": "Kushusha Vifaa vya Dharura",
+        "uploadData": "Pakia kwenye G4D-RR",
+        "runMission": "Anzisha Misheni Kamili",
+        "running": "Inaendelea...",
+        "abort": "Sitisha",
+        "reset": "Weka Upya",
+        "missionComplete": "Misheni Imekamilika"
       },
       "missionLog": {
         "title": "Kumbukumbu ya Misheni",
@@ -93,22 +94,22 @@
         "upload": "Pakia kwenye G4D-RR"
       },
       "mission": {
-        "initiated": "🛰️ Mlolongo wa misheni umeanzishwa",
-        "disaster": "📍 Janga: {{type}} @ {{location}}",
-        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
-        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
-        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
-        "waypoints": "🛤️ Njia: {{count}} nodi zimehesabiwa",
+        "initiated": "Mlolongo wa misheni umeanzishwa",
+        "disaster": "Janga: {{type}} @ {{location}}",
+        "hub": "Regional response hub: {{name}}, {{country}}",
+        "distance": "Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
+        "waypoints": "Njia: {{count}} nodi zimehesabiwa",
         "gnssRef": "Muundo wa kumbukumbu wa GNSS umeanzishwa",
-        "aborted": "🛑 Misheni imesitishwa na mwendeshaji",
-        "reset": "🔄 Hali ya misheni imewekwa upya",
-        "complete": "🏁 Misheni imekamilika · Malengo yote yamefikiwa",
-        "synced": "📊 Data za ndege na sensor zimesawazishwa kwenye G4D-RR",
-        "takeoff": "🚁 {{label}} | Nafasi ya Multi-GNSS iko hai",
-        "rescue": "📡 {{label}} | Picha za joto + utambuzi wa AI",
-        "drop": "📦 {{label}} | Kushusha kwa usahihi < 3m CEP",
-        "upload": "☁️ {{label}} | Matukio {{count}} yamesawazishwa",
-        "target": "🎯 {{type}} @ {{location}}",
+        "aborted": "Misheni imesitishwa na mwendeshaji",
+        "reset": "Hali ya misheni imewekwa upya",
+        "complete": "Misheni imekamilika · Malengo yote yamefikiwa",
+        "synced": "Data za ndege na sensor zimesawazishwa kwenye G4D-RR",
+        "takeoff": "{{label}} | Nafasi ya Multi-GNSS iko hai",
+        "rescue": "{{label}} | Picha za joto + utambuzi wa AI",
+        "drop": "{{label}} | Kushusha kwa usahihi < 3m CEP",
+        "upload": "{{label}} | Matukio {{count}} yamesawazishwa",
+        "target": "{{type}} @ {{location}}",
         "consoleReady": "Dashibodi ya ndege iko tayari",
         "preFlight": "Moduli ya ndege ya G4D-RR · ukaguzi wa kabla ya kuruka unasubiri",
         "intake": "Upokeaji wa tukio",
@@ -125,9 +126,9 @@
         "deliverDetail": "Kushusha kwa usahihi relay ya mawasiliano, kitanda cha matibabu au nodi ya sensor.",
         "sync": "Sawazisha na ripoti",
         "syncDetail": "Pakia vipimo vya ndege, picha na kumbukumbu za utambuzi kwenye dashibodi ya G4D-RR.",
-        "autoQuickStart": "⚡ Msururu wa misheni ya haraka ya kiotomatiki imeanza",
-        "autoQuickComplete": "⚡ Misheni ya haraka ya kiotomatiki imekamilika",
-        "launchSite": "🚁 Uzinduzi wa karibu: {{name}}, {{country}} ({{kind}})"
+        "autoQuickStart": "Msururu wa misheni ya haraka ya kiotomatiki imeanza",
+        "autoQuickComplete": "Misheni ya haraka ya kiotomatiki imekamilika",
+        "launchSite": "Uzinduzi wa karibu: {{name}}, {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS Iko Tayari · Tayari kwa Safari",
@@ -301,12 +302,12 @@
       "compHeader": "Mji · Joto · Upepo · Mwonekano · Mawingu",
       "alertsDetail": "Maelezo ya Tahadhari",
       "alertsTag": "TAHADHARI",
-      "alertHeat": "🔴 Joto: {{count}} miji >35°C",
-      "alertNoHeat": "✅ Hakuna joto kali",
-      "alertWind": "🟡 Upepo: {{count}} miji",
-      "alertNoWind": "✅ Hakuna upepo mkali",
-      "alertVis": "🟠 Mwonekano duni: {{count}} miji",
-      "alertNormalVis": "✅ Mwonekano wa kawaida"
+      "alertHeat": "Joto: {{count}} miji >35°C",
+      "alertNoHeat": "Hakuna joto kali",
+      "alertWind": "Upepo: {{count}} miji",
+      "alertNoWind": "Hakuna upepo mkali",
+      "alertVis": "Mwonekano duni: {{count}} miji",
+      "alertNormalVis": "Mwonekano wa kawaida"
     },
     "project": {
       "title": "Dashibodi ya G4D-RR",
@@ -394,7 +395,7 @@
       "loopAssess": "<strong>Tathmini</strong> Hali ya hewa na hatari ya mazingira huongoza uamuzi."
     },
     "language": {
-      "selector": "🌐 Lugha"
+      "selector": "Lugha"
     },
     "common": {
       "noData": "Hakuna data",

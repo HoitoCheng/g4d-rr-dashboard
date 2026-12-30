@@ -221,7 +221,7 @@ function extractLocation(title: string): string {
     cleaned = cleaned.replace(pattern, "");
   }
   // If cleaning removed nothing, just use the raw title
-  return cleaned.trim() || title;
+  return (cleaned.trim() || title).replace(/&#0*39;|&apos;/gi, "'");
 }
 
 // ── EONET → DisasterEvent mapping ──

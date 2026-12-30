@@ -3,7 +3,7 @@ import { useDashboardViewStore } from "../stores/dashboardView";
 import { useWeatherData, useWeatherHelpers, type WeatherPoint } from "@/pages/dashboard/components/weatherTemplate";
 import ErrorBanner from "../components/ErrorBanner";
 import { SkeletonText } from "../components/Skeleton";
-import { FloatEmoji, BounceEmoji, PulseEmoji, FlickerEmoji } from "./emojiAnimations";
+import { Cloud, Droplet } from "lucide-react";
 
 const degToCompass = (d: number) => {
   const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -287,7 +287,7 @@ export default function WeatherContent({
             .map((w, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0", borderBottom: "1px solid rgba(0,0,0,0.04)", fontSize: 12 }}>
                 <span>{w.location.split(",")[0]}</span>
-                <span><FloatEmoji>☁️</FloatEmoji> {w.cloudCover}% · <BounceEmoji>💧</BounceEmoji> {w.precipitation.toFixed(1)}mm</span>
+                <span><Cloud size={14} aria-hidden/> {w.cloudCover}% · <Droplet size={14} aria-hidden/> {w.precipitation.toFixed(1)}mm</span>
               </div>
             ))}
         </div>
@@ -484,11 +484,11 @@ export default function WeatherContent({
     if (cardIndex === 5)
       return (
         <div style={{ ...scrollStyle, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-          <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>Alerts Summary</div>
-          <div style={{ fontSize: 11, color: "#5a4a42", textAlign: "center" }}>
-            {heatRisk > 0 ? <><FlickerEmoji>🔴</FlickerEmoji> Heat alert: {heatRisk} cities &gt;35°C</> : <><PulseEmoji>✅</PulseEmoji> No extreme heat</>}{"\n"}
-            {strongWind > 0 ? <><FlickerEmoji>🟡</FlickerEmoji> Wind alert: {strongWind} cities</> : <><PulseEmoji>✅</PulseEmoji> No strong wind</>}{"\n"}
-            {lowVis > 0 ? <><FlickerEmoji>🟠</FlickerEmoji> Low visibility: {lowVis} cities</> : <><PulseEmoji>✅</PulseEmoji> Normal visibility</>}
+          <div style={{ fontSize: 13, color: "#52646b", marginBottom: 8 }}>{t("weather.alertsDetail")}</div>
+          <div style={{ fontSize: 12, color: "#344951", lineHeight: 1.7 }}>
+            <div>{heatRisk ? t("weather.alertHeat", { count: heatRisk }) : t("weather.alertNoHeat")}</div>
+            <div>{strongWind ? t("weather.alertWind", { count: strongWind }) : t("weather.alertNoWind")}</div>
+            <div>{lowVis ? t("weather.alertVis", { count: lowVis }) : t("weather.alertNormalVis")}</div>
           </div>
         </div>
       );

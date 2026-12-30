@@ -1,33 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render } from "@testing-library/react";
-import React from "react";
 
-// ── Mock i18next ──
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const map: Record<string, string> = {
-        "gnss.satelliteData": "GNSS Satellite Data",
-        "gnss.constellationStats": "Constellation Stats",
-        "gnss.signalStrength": "Signal Strength",
-        "gnss.positioningQuality": "Positioning Quality",
-        "gnss.satelliteList": "Satellite List",
-        "gnss.polarSkyplot": "Polar Skyplot",
-        "gnss.fetching": "Fetching satellite data...",
-      };
-      return map[key] || key;
-    },
-    i18n: { language: "en" },
-  }),
-}));
-vi.mock("@/pages/dashboard/panel/emojiAnimations", () => {
-  const mk = (name: string) => {
-    const C = ({ children }: { children: React.ReactNode }) =>
-      React.createElement("span", { "data-testid": name }, children);
-    C.displayName = name;
-    return C;
-  };
-  return { PulseEmoji: mk("PulseEmoji"), SpinEmoji: mk("SpinEmoji"), FlickerEmoji: mk("FlickerEmoji") };
+vi.mock("react-i18next", async () => {
+  const { createInstance } = await import("i18next");
+  const { default: en } = await import("../../locales/en.json");
+  const i18n = createInstance();
+  await i18n.init({ lng: "en", resources: { en } });
+  return { useTranslation: () => ({ t: i18n.t, i18n }) };
 });
 
 // ── Mock canvas context ──

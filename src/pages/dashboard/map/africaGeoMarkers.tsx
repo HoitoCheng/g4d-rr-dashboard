@@ -1,25 +1,19 @@
 import { useTranslation } from "react-i18next";
-import { useEffect } from "react";
+import DisasterIcon from "../components/DisasterIcon";
+import { createPortal } from "react-dom";
+import { useEffect, useMemo } from "react";
 import { Marker, Popup, Circle } from "react-leaflet";
 import L from "leaflet";
 import { useAfricaGeoStore } from "../stores/africaGeo";
 import type { AfricaGeoEvent } from "@/services/africaGeoService";
 
-const TYPE_STYLES: Record<string, { color: string; emoji: string }> = {
-  Flood: { color: "#06B6D4", emoji: "🌊" },
-  Wildfire: { color: "#F97316", emoji: "🔥" },
-  Drought: { color: "#EAB308", emoji: "🏜️" },
-  Storm: { color: "#8B5CF6", emoji: "🌀" },
-  Displacement: { color: "#EC4899", emoji: "🚶" },
-  FoodInsecurity: { color: "#F59E0B", emoji: "🍞" },
-};
-
-const SOURCE_TAGS: Record<string, string> = {
-  HDX: "🇺🇳 HDX",
-  AfricaGeoPortal: "🌍 Africa GeoPortal",
-  ARC: "📊 ARC",
-  WFP: "🍽️ WFP",
-  OCHA: "🆘 OCHA",
+const TYPE_STYLES: Record<string, { color: string }> = {
+  Flood: { color: "#06B6D4" },
+  Wildfire: { color: "#F97316" },
+  Drought: { color: "#EAB308" },
+  Storm: { color: "#8B5CF6" },
+  Displacement: { color: "#EC4899" },
+  FoodInsecurity: { color: "#F59E0B" },
 };
 
 function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
@@ -30,10 +24,19 @@ function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
   const population = (value: number) => i18n.language.startsWith("zh")
     ? t("geoPopup.people", { count: value.toLocaleString(i18n.language) })
     : Math.round(value / 1000) + "K";
-  const style = TYPE_STYLES[event.type] || { color: "#94a3b8", emoji: "📍" };
+  const style = TYPE_STYLES[event.type] || { color: "#94a3b8" };
+
+  const marker = useMemo(() => {
+    const node = document.createElement("div");
+    node.style.cssText = "display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;border:2px solid;border-radius:50%;background:white";
+    node.style.borderColor = style.color;
+    const icon = L.divIcon({ className: "", html: node, iconSize: [28,28], iconAnchor: [14,14] });
+    return { node, icon };
+  }, [style.color]);
 
   return (
     <>
+      {createPortal(<DisasterIcon type={event.type} size={16}/>, marker.node)}
       {event.affectedPopulation && event.affectedPopulation > 50000 && (
         <Circle
           center={[event.lat, event.lng]}
@@ -50,22 +53,12 @@ function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
       )}
       <Marker
         position={[event.lat, event.lng]}
-        icon={L.divIcon({
-          className: "",
-          html: `
-            <div style="position:relative;width:26px;height:26px">
-              <div style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:${style.color}22;border:3px solid ${style.color};display:flex;align-items:center;justify-content:center;font-size:12px;">
-                ${style.emoji}
-              </div>
-            </div>`,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13],
-        })}
+        icon={marker.icon}
       >
         <Popup>
           <div style={{ fontFamily: "-apple-system,BlinkMacSystemFont,Inter,sans-serif", minWidth: 220 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 16 }}>{style.emoji}</span>
+              <DisasterIcon type={event.type}/>
               <span style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>
                 {t(["geoPopup." + event.type, "report.types." + event.type], event.type)}
               </span>
@@ -82,7 +75,7 @@ function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
               </span>
             </div>
             <div style={{ fontSize: 11, color: "#64748B", marginBottom: 4 }}>
-              {t("geoPopup.sources." + event.source, SOURCE_TAGS[event.source] || event.source)}
+              {t("geoPopup.sources." + event.source, event.source === "AfricaGeoPortal" ? "Africa GeoPortal" : event.source)}
               {event.id.startsWith("af-mock-") && " · " + t("missionSummary.demoData")}
             </div>
             <div style={{ fontSize: 12, color: "#0F172A", marginBottom: 8 }}>
@@ -90,24 +83,24 @@ function AfricaGeoMarker({ event }: { event: AfricaGeoEvent }) {
             </div>
 
             {/* Africa-specific metadata */}
-            <div style={{ fontSize: 11, color: "#526470", borderTop: "1px solid #E2E8F0", paddingTop: 6 }}>
-              {region && region !== location && <div>📍 {region}</div>}
-              {event.eventDate && <div>📅 {event.eventDate} · {t("disasterList.daysAgo", { days: event.daysAgo })}</div>}
+            <div style={{ fontSize: 12, lineHeight: 1.65, color: "#526470", borderTop: "1px solid #E2E8F0", paddingTop: 6 }}>
+              {region && region !== location && <div>{region}</div>}
+              {event.eventDate && <div>{event.eventDate} · {t("disasterList.daysAgo", { days: event.daysAgo })}</div>}
               {event.affectedPopulation && (
-                <div>👥 {t("geoPopup.affected", "Affected")} · <strong>{population(event.affectedPopulation)}</strong></div>
+                <div>{t("geoPopup.affected", "Affected")} · <strong>{population(event.affectedPopulation)}</strong></div>
               )}
               {event.displacement && (
-                <div>🚶 {t("geoPopup.displaced", "Displaced")} · <strong>{population(event.displacement)}</strong></div>
+                <div>{t("geoPopup.displaced", "Displaced")} · <strong>{population(event.displacement)}</strong></div>
               )}
               {event.foodInsecurity !== undefined && (
                 <div>
-                  🍞 {t("geoPopup.phase", "IPC Phase")} · <strong style={{ color: event.foodInsecurity >= 4 ? "#EF4444" : "#EAB308" }}>
+                  {t("geoPopup.phase", "IPC Phase")} · <strong style={{ color: event.foodInsecurity >= 4 ? "#EF4444" : "#EAB308" }}>
                     {event.foodInsecurity}/5
                   </strong>
                 </div>
               )}
               {event.waterAccess !== undefined && (
-                <div>💧 {t("geoPopup.water", "Safe water")} · <strong>{event.waterAccess}%</strong></div>
+                <div>{t("geoPopup.water", "Safe water")} · <strong>{event.waterAccess}%</strong></div>
               )}
             </div>
 

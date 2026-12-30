@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import styled, { css } from "styled-components";
 import { useTranslation } from "react-i18next";
 import Chart from "@/components/chart";
@@ -229,7 +230,7 @@ export default function WeatherGrid() {
   if (template === 0) {
     return (
       <WeatherWrapper>
-        {hasMockData && <MockDataBanner>⚠️ {t("weather.estimatedData")}</MockDataBanner>}
+        {hasMockData && <MockDataBanner><TriangleAlert size={14} aria-hidden style={{verticalAlign:"middle"}}/> {t("weather.estimatedData")}</MockDataBanner>}
         <G i={0}>
           <CardTitle>{t("weather.temperature")} <span>{t("weather.tempTag")}</span></CardTitle>
           <MetricRow>
@@ -288,7 +289,7 @@ export default function WeatherGrid() {
     const byRain = sorted((w) => w.precipitation);
     return (
       <WeatherWrapper>
-        {hasMockData && <MockDataBanner>⚠️ {t("weather.estimatedData")}</MockDataBanner>}
+        {hasMockData && <MockDataBanner><TriangleAlert size={14} aria-hidden style={{verticalAlign:"middle"}}/> {t("weather.estimatedData")}</MockDataBanner>}
         <G i={0}>
           <CardTitle>{t("weather.precipitation")} <span>{t("weather.rainTag")}</span></CardTitle>
           <MetricRow>
@@ -339,7 +340,7 @@ export default function WeatherGrid() {
     const dates = forecast.map((d,i)=>i===0 ? t("weather.today") : dayNames[new Date(d.date).getDay()]);
     return (
       <WeatherWrapper>
-        {hasMockData && <MockDataBanner>⚠️ {t("weather.estimatedData")}</MockDataBanner>}
+        {hasMockData && <MockDataBanner><TriangleAlert size={14} aria-hidden style={{verticalAlign:"middle"}}/> {t("weather.estimatedData")}</MockDataBanner>}
         <G i={0}>
           <CardTitle>{t("weather.daysForecast", { days: 7 })} <span>{t("weather.forecastTag")}</span></CardTitle>
           <ChartCard use={[BarChart,TooltipComponent,GridComponent]} option={{...BAR_COMMON, xAxis:{...BAR_COMMON.xAxis,data:dates.slice(0,7)}, tooltip:{trigger:"axis" as const, axisPointer:{type:"shadow" as const}, formatter:(params:any)=>{const d=forecast[params[0].dataIndex];return `${dates[params[0].dataIndex]}: ${d.tempMax}°/${d.tempMin}° · ${d.precipitation}mm`}}, series:[{type:"bar",name:t("weather.high"),data:forecast.slice(0,7).map((d)=>({value:d.tempMax,itemStyle:{color:COLORS.temp}})), barWidth:10},{type:"bar",name:t("weather.low"),data:forecast.slice(0,7).map((d)=>({value:d.tempMin,itemStyle:{color:COLORS.humid}})), barWidth:10}]}} />
@@ -379,7 +380,7 @@ export default function WeatherGrid() {
   const lowVis = weather.filter((w) => w.visibility < 4000).length;
   return (
     <WeatherWrapper>
-      {hasMockData && <MockDataBanner>⚠️ {t("weather.estimatedData")}</MockDataBanner>}
+      {hasMockData && <MockDataBanner><TriangleAlert size={14} aria-hidden style={{verticalAlign:"middle"}}/> {t("weather.estimatedData")}</MockDataBanner>}
       <G i={0}>
         <CardTitle>{t("weather.alertsOverview")} <span>{t("weather.warningsTag")}</span></CardTitle>
         <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:10}}>

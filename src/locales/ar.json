@@ -9,6 +9,7 @@
       "population": "السكان الأفارقة المتأثرين",
       "update": "فوري"
     },
+    "basemap": { "map": "الخريطة", "satellite": "صور الأقمار الصناعية" },
     "charts": {
       "justUpdated": "تم التحديث الآن",
       "updatedAgo": "تم التحديث {{when}}",
@@ -61,24 +62,24 @@
         "altitude": "الارتفاع",
         "speed": "السرعة",
         "heading": "الاتجاه",
-        "inFlight": "✈ في الجو",
-        "complete": "✅ مكتمل",
-        "standby": "🛸 استعداد",
+        "inFlight": "في الجو",
+        "complete": "مكتمل",
+        "standby": "استعداد",
         "droneStandby": "الطائرة في وضع الاستعداد",
         "telemetryNote": "ستظهر بيانات القياس عن بعد بعد بدء المهمة"
       },
       "quickActions": {
         "title": "إجراءات سريعة",
         "subtitle": "التحكم في المهمة",
-        "autoTakeoff": "🚁 إقلاع تلقائي ودورية",
-        "infraredRescue": "🔍 البحث والإنقاذ بالأشعة تحت الحمراء",
-        "supplyDrop": "📦 إسقاط إمدادات طارئة",
-        "uploadData": "☁️ تحميل إلى G4D-RR",
-        "runMission": "▶ تشغيل المهمة الكاملة",
-        "running": "⏳ جاري التنفيذ...",
-        "abort": "⏹ إلغاء",
-        "reset": "🔄 إعادة تعيين",
-        "missionComplete": "✅ المهمة مكتملة"
+        "autoTakeoff": "إقلاع تلقائي ودورية",
+        "infraredRescue": "البحث والإنقاذ بالأشعة تحت الحمراء",
+        "supplyDrop": "إسقاط إمدادات طارئة",
+        "uploadData": "تحميل إلى G4D-RR",
+        "runMission": "تشغيل المهمة الكاملة",
+        "running": "جاري التنفيذ...",
+        "abort": "إلغاء",
+        "reset": "إعادة تعيين",
+        "missionComplete": "المهمة مكتملة"
       },
       "missionLog": {
         "title": "سجل المهمة",
@@ -93,22 +94,22 @@
         "upload": "تحميل إلى G4D-RR"
       },
       "mission": {
-        "initiated": "🛰️ بدء تسلسل المهمة",
-        "disaster": "📍 كارثة: {{type}} @ {{location}}",
-        "hub": "🏢 Regional response hub: {{name}}, {{country}}",
-        "distance": "📏 Deployment corridor: {{distance}} km | ETA: {{eta}} min",
-        "fuel": "🔋 Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
-        "waypoints": "🛤️ نقاط المسار: {{count}} عقدة محسوبة",
+        "initiated": "بدء تسلسل المهمة",
+        "disaster": "كارثة: {{type}} @ {{location}}",
+        "hub": "Regional response hub: {{name}}, {{country}}",
+        "distance": "Deployment corridor: {{distance}} km | ETA: {{eta}} min",
+        "fuel": "Local sortie: {{distance}} km | Battery: {{fuel}}% | Altitude: {{alt}}m",
+        "waypoints": "نقاط المسار: {{count}} عقدة محسوبة",
         "gnssRef": "تم إنشاء الإطار المرجعي GNSS",
-        "aborted": "🛑 تم إلغاء المهمة من قبل المشغل",
-        "reset": "🔄 تمت إعادة تعيين حالة المهمة",
-        "complete": "🏁 المهمة مكتملة · تم تحقيق جميع الأهداف",
-        "synced": "📊 تمت مزامنة بيانات القياس عن بعد والاستشعار إلى G4D-RR",
-        "takeoff": "🚁 {{label}} | تحديد المواقع متعدد GNSS نشط",
-        "rescue": "📡 {{label}} | تصوير حراري + كشف بالذكاء الاصطناعي",
-        "drop": "📦 {{label}} | إسقاط دقيق < 3م",
-        "upload": "☁️ {{label}} | {{count}} حدث تمت مزامنته",
-        "target": "🎯 {{type}} @ {{location}}",
+        "aborted": "تم إلغاء المهمة من قبل المشغل",
+        "reset": "تمت إعادة تعيين حالة المهمة",
+        "complete": "المهمة مكتملة · تم تحقيق جميع الأهداف",
+        "synced": "تمت مزامنة بيانات القياس عن بعد والاستشعار إلى G4D-RR",
+        "takeoff": "{{label}} | تحديد المواقع متعدد GNSS نشط",
+        "rescue": "{{label}} | تصوير حراري + كشف بالذكاء الاصطناعي",
+        "drop": "{{label}} | إسقاط دقيق < 3م",
+        "upload": "{{label}} | {{count}} حدث تمت مزامنته",
+        "target": "{{type}} @ {{location}}",
         "consoleReady": "وحدة تحكم الطائرة جاهزة",
         "preFlight": "وحدة طائرة G4D-RR · فحوصات ما قبل الطيران معلقة",
         "intake": "استلام الحادث",
@@ -125,9 +126,9 @@
         "deliverDetail": "إسقاط دقيق لمرحل اتصالات أو حقيبة طبية أو عقدة استشعار.",
         "sync": "المزامنة والتقرير",
         "syncDetail": "تحميل القياس عن بعد والصور وسجلات الكشف إلى لوحة تحكم G4D-RR.",
-        "autoQuickStart": "⚡ بدء تسلسل المهمة السريعة التلقائية",
-        "autoQuickComplete": "⚡ اكتملت المهمة السريعة التلقائية",
-        "launchSite": "🚁 إطلاق محلي: {{name}}، {{country}} ({{kind}})"
+        "autoQuickStart": "بدء تسلسل المهمة السريعة التلقائية",
+        "autoQuickComplete": "اكتملت المهمة السريعة التلقائية",
+        "launchSite": "إطلاق محلي: {{name}}، {{country}} ({{kind}})"
       },
       "gnss": {
         "qualityOk": "GNSS جاهز · جاهز للإقلاع",
@@ -301,12 +302,12 @@
       "compHeader": "المدينة · الحرارة · الرياح · الرؤية · السحب",
       "alertsDetail": "تفاصيل التنبيهات",
       "alertsTag": "تنبيهات",
-      "alertHeat": "🔴 حرارة: {{count}} مدينة >35°م",
-      "alertNoHeat": "✅ لا توجد حرارة شديدة",
-      "alertWind": "🟡 رياح: {{count}} مدينة",
-      "alertNoWind": "✅ لا توجد رياح قوية",
-      "alertVis": "🟠 رؤية منخفضة: {{count}} مدينة",
-      "alertNormalVis": "✅ رؤية طبيعية"
+      "alertHeat": "حرارة: {{count}} مدينة >35°م",
+      "alertNoHeat": "لا توجد حرارة شديدة",
+      "alertWind": "رياح: {{count}} مدينة",
+      "alertNoWind": "لا توجد رياح قوية",
+      "alertVis": "رؤية منخفضة: {{count}} مدينة",
+      "alertNormalVis": "رؤية طبيعية"
     },
     "project": {
       "title": "لوحة تحكم G4D-RR",
@@ -394,7 +395,7 @@
       "loopAssess": "<strong>التقييم</strong> الطقس والمخاطر البيئية يدعمان قرار الاستجابة."
     },
     "language": {
-      "selector": "🌐 اللغة"
+      "selector": "اللغة"
     },
     "common": {
       "noData": "لا توجد بيانات",

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
 interface MapLayersStore {
+  satelliteImagery: boolean;
   mapPlayComplete: boolean;
   cloud: boolean;
   bar: boolean;
@@ -13,6 +14,7 @@ interface MapLayersStore {
 }
 
 const defaults = {
+  satelliteImagery: false,
   mapPlayComplete: false,
   cloud: false,
   bar: false,

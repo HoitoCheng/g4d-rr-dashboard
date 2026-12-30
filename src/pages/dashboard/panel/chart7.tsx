@@ -53,13 +53,13 @@ export default function Chart7() {
         xAxis: {
           type: "category",
           data: monthlyData.map(d => `M${d.month}`),
-          axisLabel: { color: "#5a4a42", fontSize: 11 },
+          axisLabel: { color: "#52646b", fontSize: 11 },
           axisLine: { lineStyle: { color: `${colors.textMuted}` } },
           axisTick: { show: false },
         },
         yAxis: {
           type: "value",
-          axisLabel: { color: "#5a4a42", fontSize: 11 },
+          axisLabel: { color: "#52646b", fontSize: 11 },
           splitLine: { lineStyle: { color: "rgba(0,0,0,0.05)" } },
         },
         series: DISASTER_TYPES.map(name => ({

@@ -1,8 +1,9 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { useDisasterStore, type ReportType } from "../stores/disaster";
-import { PulseEmoji, SpinEmoji, FlickerEmoji } from "./emojiAnimations";
+import { X } from "lucide-react";
+import DisasterIcon from "../components/DisasterIcon";
 
 const Overlay = styled.div`
   position: fixed;
@@ -23,14 +24,16 @@ const Overlay = styled.div`
 `;
 
 const Card = styled.div`
-  background: #fffaf3;
-  border: 1px solid rgba(255, 145, 0, 0.3);
-  border-radius: 12px;
-  width: 480px;
+  background: #fff;
+  border: 1px solid #dde5e7;
+  border-radius: 8px;
+  box-sizing:border-box;
+  width: 536px;
   max-width: 90vw;
   max-height: 85vh;
   overflow-y: auto;
-  padding: 28px;
+  padding: 24px;
+  @media(max-width:520px){padding:16px}
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
   animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -43,13 +46,13 @@ const Card = styled.div`
 const Title = styled.div`
   font-size: 22px;
   font-weight: 700;
-  color: #3a2a1a;
+  color: #223238;
   margin-bottom: 4px;
 `;
 
 const Subtitle = styled.div`
   font-size: 13px;
-  color: #94a3b8;
+  color: #52646b;
   margin-bottom: 20px;
 `;
 
@@ -57,33 +60,23 @@ const Label = styled.label`
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #5a4a42;
+  color: #223238;
   margin-bottom: 6px;
   margin-top: 16px;
 `;
 
 const Row = styled.div`
-  display: flex;
-  gap: 8px;
+  display:grid; gap:8px; grid-template-columns:repeat(5,minmax(0,1fr));
+  @media(max-width:520px){grid-template-columns:repeat(3,minmax(0,1fr))}
 `;
 
-const TypeBtn = styled.button<{ $active: boolean; $color: string }>`
-  flex: 1;
-  padding: 10px 6px;
-  border-radius: 8px;
-  border: 2px solid ${(p) => (p.$active ? p.$color : "rgba(0,0,0,0.08)")};
-  background: ${(p) => (p.$active ? p.$color + "15" : "rgba(255,255,255,0.5)")};
-  color: ${(p) => (p.$active ? p.$color : "#94a3b8")};
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.15s ease-out;
-
-  &:hover {
-    border-color: ${(p) => p.$color};
-    color: ${(p) => p.$color};
-  }
+const TypeBtn = styled.button`
+  display:grid; justify-items:center; align-content:center; gap:6px;
+  padding:12px 4px; border:1px solid #d2dcde; border-radius:6px;
+  background:white; color:#344951; font-size:13px; cursor:pointer;
+  overflow-wrap:anywhere;
+  &:hover {background:#f3f6f7}
+  &[aria-pressed=true] {border-color:#b74108; color:#a83906; background:#fff3ea}
 `;
 
 const Input = styled.input`
@@ -93,7 +86,7 @@ const Input = styled.input`
   border-radius: 8px;
   font-size: 14px;
   background: rgba(255, 255, 255, 0.7);
-  color: #3a2a1a;
+  color: #223238;
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.15s ease-out;
@@ -110,7 +103,7 @@ const Textarea = styled.textarea`
   border-radius: 8px;
   font-size: 14px;
   background: rgba(255, 255, 255, 0.7);
-  color: #3a2a1a;
+  color: #223238;
   outline: none;
   box-sizing: border-box;
   resize: vertical;
@@ -146,7 +139,7 @@ const SubmitBtn = styled.button<{ $disabled: boolean }>`
   font-size: 15px;
   font-weight: 700;
   color: #fff;
-  background: ${(p) => (p.$disabled ? "#ccc" : "linear-gradient(135deg, #ea580c, #ff8c00)")};
+  background: ${(p) => (p.$disabled ? "#ccc" : "#b74108")};
   cursor: ${(p) => (p.$disabled ? "not-allowed" : "pointer")};
   transition: opacity 0.15s;
   &:hover { opacity: ${(p) => (p.$disabled ? 1 : 0.9)}; }
@@ -167,8 +160,8 @@ const CancelBtn = styled.button`
 
 const CloseBtn = styled.button`
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 0;
+  inset-inline-end: 0;
   width: 32px;
   height: 32px;
   border: none;
@@ -179,18 +172,10 @@ const CloseBtn = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: #52646b;
   transition: all 0.15s;
-  &:hover { background: rgba(0, 0, 0, 0.08); color: #5a4a42; }
+  &:hover { background: rgba(0, 0, 0, 0.08); color: #223238; }
 `;
-
-const TYPE_CONFIG: Record<ReportType, { color: string; emoji: ReactNode }> = {
-  Flood: { color: "#3B82F6", emoji: <PulseEmoji>🌊</PulseEmoji> },
-  Wildfire: { color: "#EF4444", emoji: <PulseEmoji>🔥</PulseEmoji> },
-  Drought: { color: "#EAB308", emoji: <PulseEmoji>🏜️</PulseEmoji> },
-  Storm: { color: "#8B5CF6", emoji: <SpinEmoji>🌀</SpinEmoji> },
-  Other: { color: "#64748B", emoji: <PulseEmoji>📌</PulseEmoji> },
-};
 
 const REPORT_TYPES: ReportType[] = ["Flood", "Wildfire", "Drought", "Storm", "Other"];
 
@@ -227,21 +212,18 @@ export default function ReportForm() {
     <Overlay onClick={close}>
       <Card onClick={(e) => e.stopPropagation()}>
         <div style={{ position: "relative" }}>
-          <CloseBtn onClick={close}><FlickerEmoji>✕</FlickerEmoji></CloseBtn>
+          <CloseBtn aria-label={t("report.cancel")} onClick={close}><X size={18}/></CloseBtn>
           <Title>{t("report.title")}</Title>
           <Subtitle>{t("report.subtitle")}</Subtitle>
         </div>
 
         <Label>{t("report.disasterType")}</Label>
         <Row>
-          {REPORT_TYPES.map((key) => {
-            const cfg = TYPE_CONFIG[key];
-            return (
-              <TypeBtn key={key} $active={type === key} $color={cfg.color} onClick={() => setType(key)}>
-                {cfg.emoji} {t(`report.types.${key}`)}
-              </TypeBtn>
-            );
-          })}
+          {REPORT_TYPES.map(key => (
+            <TypeBtn key={key} aria-pressed={type === key} onClick={() => setType(key)}>
+              <DisasterIcon type={key} size={20}/> {t(`report.types.${key}`)}
+            </TypeBtn>
+          ))}
         </Row>
 
         <Label>{t("report.location")}</Label>

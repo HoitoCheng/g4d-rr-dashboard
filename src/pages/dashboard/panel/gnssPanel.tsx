@@ -9,7 +9,7 @@ const Container = styled.div`
   gap: 8px;
   padding: 12px;
   height: 100%;
-  color: #3d2f28;
+  color: #223238;
   box-sizing: border-box;
   overflow-y: auto;
   background: white;
@@ -19,9 +19,9 @@ const Container = styled.div`
 const SectionTitle = styled.div`
   font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 0;
   color: rgba(0, 0, 0, 0.6);
-  border-bottom: 1px solid rgba(255, 145, 0, 0.4);
+  border-bottom: 1px solid #dde5e7;
   padding-bottom: 4px;
   margin-bottom: 4px;
   font-weight: 600;
@@ -63,8 +63,8 @@ const DOPBox = styled.div`
   text-align: center;
   padding: 4px;
   border-radius: 3px;
-  background: rgba(255, 245, 232, 0.7);
-  border: 1px solid rgba(234, 88, 12, 0.2);
+  background: #f3f6f7;
+  border: 1px solid #dde5e7;
 `;
 
 const DOPValue = styled.div<{ $good: boolean }>`
@@ -79,7 +79,7 @@ const FixBadge = styled.div<{ $quality: number }>`
   border-radius: 4px;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0;
   background: ${({ $quality }) =>
     $quality >= 4
       ? "rgba(34, 197, 94, 0.15)"
@@ -115,7 +115,7 @@ const SatList = styled.div`
     width: 3px;
   }
   &::-webkit-scrollbar-thumb {
-    background: rgba(255, 145, 0, 0.3);
+    background: #dde5e7;
     border-radius: 2px;
   }
 `;
@@ -188,7 +188,7 @@ export default function GnssPanel() {
     }
 
     // Cardinal directions
-    ctx.fillStyle = "#3d2f28";
+    ctx.fillStyle = "#223238";
     ctx.font = "600 10px monospace";
     ctx.textAlign = "center";
     ctx.fillText("N", cx, cy - r - 2);
@@ -224,7 +224,7 @@ export default function GnssPanel() {
 
       // Label
       if (sat.visible) {
-        ctx.fillStyle = "#3d2f28";
+        ctx.fillStyle = "#223238";
         ctx.font = "600 8px monospace";
         ctx.textAlign = "center";
         ctx.fillText(sat.id, sx, sy - 6);

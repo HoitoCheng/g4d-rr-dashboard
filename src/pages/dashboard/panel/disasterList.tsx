@@ -1,9 +1,9 @@
-import { type ReactNode } from "react";
+import { LocateFixed, LocateOff } from "lucide-react";
 import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { useDisasterStore } from "../stores/disaster";
 import { SkeletonList } from "../components/Skeleton";
-import { PulseEmoji, SpinEmoji } from "./emojiAnimations";
+import DisasterIcon from "../components/DisasterIcon";
 
 const Wrapper = styled.div`
   position: relative;
@@ -23,136 +23,53 @@ const Inner = styled.div`
 `;
 
 const Header = styled.div`
-  padding: 14px 16px 10px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #5a4a42;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
-
-  span {
-    font-size: 13px;
-    color: #94a3b8;
-    font-weight: normal;
-  }
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  gap:8px; padding:16px; border-bottom:1px solid #dde5e7;
+  font-size:16px; font-weight:600;
+  small {display:block; margin-top:4px; font-size:12px; font-weight:400; color:#52646b}
 `;
 
-const HeaderRight = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-`;
-
-const NavToggle = styled.button<{ $active: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid ${({ $active }) => $active ? "rgba(234, 88, 12, 0.35)" : "rgba(148, 163, 184, 0.35)"};
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  background: ${({ $active }) => $active ? "rgba(234, 88, 12, 0.1)" : "rgba(148, 163, 184, 0.08)"};
-  color: ${({ $active }) => $active ? "#ea580c" : "#94a3b8"};
-  pointer-events: auto;
-  transition: all 0.2s;
-  white-space: nowrap;
-  line-height: 1;
-
-  &:hover {
-    background: ${({ $active }) => $active ? "rgba(234, 88, 12, 0.18)" : "rgba(148, 163, 184, 0.16)"};
-  }
+const NavToggle = styled.button`
+  && {display:flex; align-items:center; gap:6px; padding:8px;
+    font-size:13px; font-weight:500; color:#52646b; border-radius:4px}
+  &&[aria-pressed=true] {color:#a83906; background:#fff3ea}
 `;
 
 const List = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  padding: 4px 0;
+  flex:1; overflow-y:auto;
 `;
 
-const Item = styled.div<{ $active?: boolean; $risk?: string; $index?: number }>`
-  padding: 12px 16px;
-  cursor: pointer;
-  border-left: 3px solid transparent;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
-  animation: itemFadeIn 0.4s ease-out both;
-  animation-delay: ${(p) => ((p.$index ?? 0) % 15) * 30}ms;
-
-  border-left-color: ${(p) =>
-    p.$risk === "High" ? "#ef4444" : p.$risk === "Medium" ? "#eab308" : "transparent"};
-
-  background: ${(p) => (p.$active ? "rgba(234,88,12,0.08)" : "transparent")};
-
-  &:hover {
-    background: rgba(234, 88, 12, 0.08);
-    transform: translateX(4px);
-  }
-
-  @keyframes itemFadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+const Item = styled.button`
+  && {display:block; width:100%; padding:12px 16px; text-align:start;
+    border-bottom:1px solid #edf0f1; line-height:1.5; overflow-wrap:anywhere}
+  &&[aria-pressed=true] {background:#fff3ea; box-shadow:inset 3px 0 #b74108}
+  &&[aria-pressed=true]:dir(rtl) {box-shadow:inset -3px 0 #b74108}
 `;
 
-const ItemTitle = styled.div`
-  font-size: 16px;
-  font-weight: 600;
-  color: #3a2a1a;
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+const ItemTitle = styled.span`
+  display:flex; align-items:center; gap:8px; font-weight:600;
+  svg {color:#47636c}
 `;
 
 const Badge = styled.span<{ $color: string }>`
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-  background: ${(p) => p.$color};
+  display:inline-flex; align-items:center; gap:6px; margin-inline-start:auto;
+  font-size:12px; font-weight:500; color:#344951;
+  &::before {content:""; width:8px; height:8px; border-radius:50%; background:${p=>p.$color}; flex-shrink:0}
 `;
 
-const ItemMeta = styled.div`
-  font-size: 13px;
-  color: #94a3b8;
-  display: flex;
-  gap: 10px;
+const ItemMeta = styled.span`
+  display:grid; grid-template-columns:1fr auto; align-items:start; gap:12px;
+  margin-top:4px; padding-inline-start:26px; font-size:13px; color:#52646b;
+  span:last-child {white-space:nowrap}
 `;
-
-const TypeIcon: Record<string, ReactNode> = {
-  Flood: <PulseEmoji>🌊</PulseEmoji>,
-  Wildfire: <PulseEmoji>🔥</PulseEmoji>,
-  Drought: <PulseEmoji>🏜️</PulseEmoji>,
-};
-
-const ReportTypeIcon: Record<string, ReactNode> = {
-  Flood: <PulseEmoji>🌊</PulseEmoji>,
-  Wildfire: <PulseEmoji>🔥</PulseEmoji>,
-  Drought: <PulseEmoji>🏜️</PulseEmoji>,
-  Storm: <SpinEmoji>🌀</SpinEmoji>,
-  Other: <PulseEmoji>📌</PulseEmoji>,
-};
 
 const riskColor: Record<string, string> = {
-  High: "#ef4444",
-  Medium: "#eab308",
-  Low: "#22C55E",
+  High: "#ce4139", Medium: "#e58a1c", Low: "#188466",
 };
 
 const SectionLabel = styled.div`
-  font-size: 11px;
-  font-weight: 600;
-  color: #94a3b8;
-  padding: 8px 16px 4px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-size:12px; font-weight:600; color:#47636c;
+  padding:8px 16px; background:#f3f6f7;
 `;
 
 export default function DisasterList() {
@@ -188,28 +105,24 @@ export default function DisasterList() {
     <Wrapper>
       <Inner>
         <Header>
-          {t("disasterList.title")}
-          <HeaderRight>
-            <NavToggle
-              $active={autoNavigate}
-              onClick={() => setAutoNavigate(!autoNavigate)}
-              title={autoNavigate ? t("disasterList.autoNavigateOn") : t("disasterList.autoNavigateOff")}
-            >
-              {autoNavigate ? "🛰️ " + (t("disasterList.autoNavigateOn")) : "📍 " + (t("disasterList.autoNavigateOff"))}
-            </NavToggle>
-            <span>{t("disasterList.activeCount", { count: events.length + activeCitizenReports.length })}</span>
-          </HeaderRight>
+          <div>
+            {t("disasterList.title")}
+            <small>{t("disasterList.activeCount", { count: events.length + activeCitizenReports.length })}</small>
+          </div>
+          <NavToggle aria-pressed={autoNavigate} onClick={() => setAutoNavigate(!autoNavigate)}>
+            {autoNavigate ? <LocateFixed size={16}/> : <LocateOff size={16}/>}
+            {t(autoNavigate ? "disasterList.autoNavigateOn" : "disasterList.autoNavigateOff")}
+          </NavToggle>
         </Header>
         <List>
           {/* Citizen Reports section */}
           {activeCitizenReports.length > 0 && (
             <>
-              <SectionLabel><PulseEmoji>📱</PulseEmoji> {t("disasterList.citizenReports", { count: activeCitizenReports.length })}</SectionLabel>
-              {activeCitizenReports.map((r, i) => (
+              <SectionLabel>{t("disasterList.citizenReports", { count: activeCitizenReports.length })}</SectionLabel>
+              {activeCitizenReports.map((r) => (
                 <Item
                   key={r.id}
-                  $active={selected === r.id}
-                  $index={i}
+                  aria-pressed={selected === r.id}
                   onClick={() => {
                     const nextId = selected === r.id ? null : r.id;
                     useDisasterStore.setState({
@@ -217,10 +130,9 @@ export default function DisasterList() {
                       autoNavigate: nextId !== null,
                     });
                   }}
-                  style={{ borderLeftColor: "#0891B2" }}
                 >
                   <ItemTitle>
-                    {ReportTypeIcon[r.type] || <PulseEmoji>📌</PulseEmoji>} {t(`report.types.${r.type}`)}
+                    <DisasterIcon type={r.type}/> {t(`report.types.${r.type}`)}
                     <Badge $color={
                       r.status === "pending" ? "#F59E0B"
                       : r.status === "verified" ? "#0891B2"
@@ -228,11 +140,9 @@ export default function DisasterList() {
                     }>
                       {t(`disasterList.status.${r.status}`)}
                     </Badge>
-                    <span style={{ fontSize: 10, color: "#94a3b8", fontWeight: 400 }}>{t("disasterList.citizen")}</span>
                   </ItemTitle>
                   <ItemMeta>
                     <span>{r.description.substring(0, 40)}{r.description.length > 40 ? "..." : ""}</span>
-                    <span>·</span>
                     <span>
                       {t("disasterList.daysAgo", { days: Math.round((Date.now() - new Date(r.createdAt).getTime()) / 86400000) })}
                     </span>
@@ -243,26 +153,23 @@ export default function DisasterList() {
           )}
 
           {/* EONET Events section */}
-          <SectionLabel><SpinEmoji>🛰️</SpinEmoji> {t("disasterList.eonetEvents", { count: events.length })}</SectionLabel>
-          {events.map((e, i) => (
+          <SectionLabel>{t("disasterList.eonetEvents", { count: events.length })}</SectionLabel>
+          {events.map((e) => (
             <Item
               key={e.id}
-              $active={selected === e.id}
-              $risk={t("charts."+e.riskLevel, e.riskLevel)}
-              $index={i}
+              aria-pressed={selected === e.id}
               onClick={() =>
                 setSelected(selected === e.id ? null : e.id)
               }
             >
               <ItemTitle>
-                {TypeIcon[e.type] || <PulseEmoji>📍</PulseEmoji>} {t(`report.types.${e.type}`, e.type)}
+                <DisasterIcon type={e.type}/> {t(`report.types.${e.type}`, e.type)}
                 <Badge $color={riskColor[e.riskLevel] || "#94a3b8"}>
-                  {e.riskLevel}
+                  {t("charts." + e.riskLevel, e.riskLevel)}
                 </Badge>
               </ItemTitle>
               <ItemMeta>
                 <span>{e.location}</span>
-                <span>·</span>
                 <span>{t("disasterList.daysAgo", { days: e.daysAgo })}</span>
               </ItemMeta>
             </Item>

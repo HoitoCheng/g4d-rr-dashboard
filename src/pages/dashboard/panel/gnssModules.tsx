@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import styled from "styled-components";
 import { useDisasterStore } from "../stores/disaster";
 import type { GnssStatus, GnssSatellite } from "@/services/gnssService";
-import { SpinEmoji } from "./emojiAnimations";
+import { Satellite, Radar } from "lucide-react";
 
 /* ─── Shared card styling ─── */
 
@@ -92,7 +92,7 @@ function LeftPanel({ status }: { status: GnssStatus }) {
   return (
     <FloatingPanel>
       <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 12, paddingLeft: 10, borderLeft: "4px solid #fdb961", color: "#5a4a42", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
-        <SpinEmoji>🛰️</SpinEmoji> {t("metrics.sat", "GNSS Satellite Data")}
+        <Satellite size={18} aria-hidden style={{verticalAlign:"middle"}}/> {t("metrics.sat", "GNSS Satellite Data")}
         <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: "normal" }}>{status.visibleCount}/{status.totalCount} · HDOP {status.hdop.toFixed(1)}</span>
       </div>
 
@@ -264,7 +264,7 @@ function SkyplotCard({ status }: { status: GnssStatus }) {
     <div style={{ position: "absolute", right: 12, top: 100, width: 340, height: 380, zIndex: 9999 }}>
       <Card style={{ height: "100%", background: "#fff" }}>
         <CardTitle>
-          <SpinEmoji>🛰️</SpinEmoji> {t("metrics.sky", "Polar Skyplot")}
+          <Radar size={18} aria-hidden style={{verticalAlign:"middle"}}/> {t("metrics.sky", "Polar Skyplot")}
           <span>{t("metrics.angles", "ELEVATION / AZIMUTH")}</span>
         </CardTitle>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
@@ -312,7 +312,7 @@ export default function GnssModules() {
         {gnssError ? (
           <span style={{ color: "#ef4444", fontSize: 12 }}>{gnssError}</span>
         ) : (
-          <><SpinEmoji>🛰️</SpinEmoji> {t("metrics.fetch", "Fetching satellite data...")}</>
+          <><Satellite size={18} aria-hidden style={{verticalAlign:"middle"}}/> {t("metrics.fetch", "Fetching satellite data...")}</>
         )}
       </div>
     );

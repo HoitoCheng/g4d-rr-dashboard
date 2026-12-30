@@ -2,7 +2,7 @@ html, body, #root {
   margin: 0;
   width: 100%;
   height: 100%;
-  background: #fff5e8;
+  background: #edf2f3;
   /* Prevent iOS text size adjust */
   -webkit-text-size-adjust: 100%;
   /* Prevent double-tap zoom on buttons */
@@ -116,11 +116,7 @@ body {
     min-width: 140px;
   }
 
-  /* Ensure footer buttons don't get cut off */
-  [class*="Buttons"] {
-    gap: 16px !important;
-    padding-bottom: 12px !important;
-  }
+
 }
 
 /* ── Extra small screens (viewport < 400px) ── */
@@ -133,3 +129,7 @@ body {
     font-size: 8px !important;
   }
 }
+
+:lang(zh) { line-break: strict; }
+.leaflet-container { background: #dce6e7; }
+button:focus-visible, select:focus-visible { outline: 2px solid #176674; outline-offset: -2px; }
